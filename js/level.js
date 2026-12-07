@@ -71,12 +71,13 @@ export function makeLevel(level, start) {
     z -= 24;
   }
 
-  // vapenlådan: skjut sönder den så får truppen vapnet (eller mynt om man redan har ett bättre)
+  // vapenlådan: truppen måste springa in i den och offra soldater (hp = priset). Har man redan ett bättre vapen blir det mynt.
   function crate() {
     const can = WEAPONS.filter(w => w.tier > 0 && w.from <= level);
     const w = rnd() < 0.6 ? can[can.length - 1] : pick(can);
-    const x = pick([-3.2, 0, 3.2]);
-    add({ kind: 'crate', x, z: z - 4, r: 1.0, hp: Math.round(fireAt(est) * (2.0 + hard * 1.2)), weapon: w.id, coins: 15 + level * 2 });
+    const x = pick([-3.2, 3.2]);
+    const price = Math.round(est * (0.4 + hard * 0.15) + 8 + level * 1.5);
+    add({ kind: 'crate', x, z: z - 4, r: 1.0, hp: price, weapon: w.id, coins: 15 + level * 2 });
     z -= 24;
   }
 

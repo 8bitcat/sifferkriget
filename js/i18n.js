@@ -1,0 +1,40 @@
+// ADD & CONQUER (Sifferkriget) — texterna på engelska och svenska. Svenska om telefonen är på svenska, annars engelska.
+const SV = /^sv/i.test(navigator.language || '');
+export const LANG = SV ? 'sv' : 'en';
+const T = {
+  en: {
+    level: 'Level {n}', boss: 'BOSS', play: 'PLAY', next: 'Continue', retry: 'Try Again',
+    sub: 'Pick the right gates, trade troops for weapons and beat the boss.',
+    hint: 'Drag sideways to steer. Your troops fire on their own.',
+    startWeapon: 'Starting weapon', lockedFrom: 'Level {n}+', lockedTip: 'Found in weapon crates from level {n}',
+    won: 'Level Clear!', wonText: '{n} soldiers made it.<br>You earned <b>🪙 {c}</b>.<br><small>Next: {place}</small>',
+    lost: 'Your Troops Fell', lostText: 'Try again – pick your gates carefully and blast the barrels.', keep: 'You keep <b>🪙 {c}</b>.',
+    newWeapon: 'New weapon – choose it as your starter in the menu', swapped: 'Weapon upgraded',
+    crateBig: 'Sacrifice troops!', crateSmall: 'Run into the crate – it costs {n} soldiers',
+    up_start: 'More Troops', up_start_v: '{v} at start', up_dmg: 'Firepower', up_dmg_v: '{v}× damage', up_rate: 'Fire Rate', up_rate_v: '{v}× shots',
+    w_gevar: 'Rifle', w_kulspruta: 'Machine Gun', w_hagel: 'Shotgun', w_raket: 'Rockets', w_laser: 'Laser',
+    p_stad: 'The City', p_oken: 'The Desert', p_djungel: 'The Jungle', p_vinter: 'Snow Peak', p_hav: 'Ocean Bridge', p_vulkan: 'The Volcano',
+  },
+  sv: {
+    level: 'Bana {n}', boss: 'BOSSEN', play: 'SPELA', next: 'Vidare', retry: 'Försök igen',
+    sub: 'Välj rätt portar, offra soldater för vapen och besegra bossen.',
+    hint: 'Dra fingret åt sidorna för att styra. Truppen skjuter själv.',
+    startWeapon: 'Vapen att börja med', lockedFrom: 'Bana {n}+', lockedTip: 'Hittas i vapenlådor från bana {n}',
+    won: 'Bana klar!', wonText: '{n} soldater kom fram.<br>Du fick <b>🪙 {c}</b>.<br><small>Nästa: {place}</small>',
+    lost: 'Truppen föll', lostText: 'Försök igen – välj portarna noga och skjut sönder tunnorna.', keep: 'Du behåller <b>🪙 {c}</b>.',
+    newWeapon: 'Nytt vapen – du kan börja med det i menyn', swapped: 'Truppen bytte vapen',
+    crateBig: 'Offra soldater!', crateSmall: 'Spring in i lådan – den kostar {n} soldater',
+    up_start: 'Fler soldater', up_start_v: '{v} vid start', up_dmg: 'Skärpa', up_dmg_v: '{v}× skada', up_rate: 'Eldtakt', up_rate_v: '{v}× skott',
+    w_gevar: 'Gevär', w_kulspruta: 'Kulspruta', w_hagel: 'Hagelgevär', w_raket: 'Raketgevär', w_laser: 'Laser',
+    p_stad: 'Staden', p_oken: 'Öknen', p_djungel: 'Djungeln', p_vinter: 'Snöfjället', p_hav: 'Havsbron', p_vulkan: 'Vulkanen',
+  },
+};
+export function t(key, vars = {}) {
+  const s = (T[LANG][key] ?? T.en[key] ?? key);
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+// texterna i index.html: data-t="nyckel"
+export function translatePage() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+}

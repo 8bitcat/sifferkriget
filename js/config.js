@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const C = {
   ROAD_W: 10,            // vägens bredd (x från -5 till 5)

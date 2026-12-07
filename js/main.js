@@ -1,13 +1,17 @@
-// SIFFERKRIGET — meny, styrning, mätare, sparning.
+// ADD & CONQUER (Sifferkriget) — meny, styrning, mätare, sparning.
 import { C, UPGRADES, VERSION, WEAPONS, weaponById } from './config.js';
 import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
 import { sfx } from './audio.js';
+import { t, translatePage } from './i18n.js';
+
+translatePage();
+const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
 
 const $ = id => document.getElementById(id);
 const LS = 'sifferkriget';
-const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar' }, JSON.parse(localStorage.getItem(LS) || '{}'));
+const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0 }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => Math.round(u.base * Math.pow(u.step, save.up[u.id]));
@@ -18,14 +22,14 @@ window.__sk = { G, gfx, save };
 
 // ------------------------------------------------------------------ meny
 function renderMenu() {
-  $('menuLevel').textContent = `Bana ${save.level} · ${themeFor(save.level).name}`;
+  $('menuLevel').textContent = `${t('level', { n: save.level })} · ${place(save.level)}`;
   $('coins').textContent = save.coins;
   $('menuCoins').textContent = save.coins;
   const box = $('ups'); box.innerHTML = '';
   for (const u of UPGRADES) {
     const cost = upCost(u), b = document.createElement('button');
     b.className = 'up'; b.disabled = save.coins < cost;
-    b.innerHTML = `<span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.fmt(u.val(save.up[u.id]))}</small><span class="cost">🪙 ${cost}</span>`;
+    b.innerHTML = `<span class="ic">${u.icon}</span><b>${t('up_' + u.id)}</b><small>${t('up_' + u.id + '_v', { v: u.id === 'start' ? u.val(save.up[u.id]) : u.val(save.up[u.id]).toFixed(2) })}</small><span class="cost">🪙 ${cost}</span>`;
     b.onclick = () => { if (save.coins < cost) return; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); renderMenu(); };
     box.appendChild(b);
   }
@@ -34,8 +38,8 @@ function renderMenu() {
   for (const w of WEAPONS) {
     const have = save.weapons.includes(w.id), b = document.createElement('button');
     b.className = 'wp' + (save.wpn === w.id ? ' on' : '') + (have ? '' : ' locked');
-    b.innerHTML = have ? `<span>${w.icon}</span><small>${w.name}</small>` : `<span>🔒</span><small>Bana ${w.from}+</small>`;
-    b.title = have ? w.name : `Hittas i vapenlådor från bana ${w.from}`;
+    b.innerHTML = have ? `<span>${w.icon}</span><small>${wname(w)}</small>` : `<span>🔒</span><small>${t('lockedFrom', { n: w.from })}</small>`;
+    b.title = have ? wname(w) : t('lockedTip', { n: w.from });
     b.onclick = () => { if (!have) return; save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu(); };
     wb.appendChild(b);
   }
@@ -56,10 +60,11 @@ function start() {
   gfx.build(g);
   G.target = 0;
   $('menu').hidden = true; $('result').hidden = true; $('hud').classList.remove('dim');
-  $('lvl').textContent = `Bana ${save.level}`;
+  $('lvl').textContent = t('level', { n: save.level });
   $('bossBox').hidden = true;
   $('wpn').textContent = g.wpn.icon;
-  banner(`Bana ${save.level}`, themeFor(save.level).name);
+  banner(t('level', { n: save.level }), place(save.level));
+  G.crateHint = false;
   G.playing = true;
 }
 
@@ -99,7 +104,7 @@ function onEvent(ev) {
         sfx.weapon(); $('wpn').textContent = w.icon;
         const fresh = !save.weapons.includes(w.id);
         if (fresh) { save.weapons.push(w.id); store(); }
-        banner(`${w.icon} ${w.name}!`, fresh ? 'Nytt vapen – du kan börja med det i menyn' : 'Truppen bytte vapen');
+        banner(`${w.icon} ${wname(w)}!`, fresh ? t('newWeapon') : t('swapped'));
       } else floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin');
       break;
     }
@@ -123,15 +128,15 @@ function endLevel(won) {
   G.playing = false;
   if (won) {
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
-    $('resTitle').textContent = 'Bana klar!';
-    $('resText').innerHTML = `${g.n} soldater kom fram.<br>Du fick <b>🪙 ${g.coins}</b>.<br><small>Nästa: ${themeFor(save.level).name}</small>`;
-    $('next').textContent = 'Vidare';
+    $('resTitle').textContent = t('won');
+    $('resText').innerHTML = t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
+    $('next').textContent = t('next');
   } else {
     const consolation = Math.round(g.coins * 0.5);
     save.coins += consolation; store();
-    $('resTitle').textContent = 'Truppen föll';
-    $('resText').innerHTML = `Försök igen – välj portarna noga och skjut sönder tunnorna.${consolation ? `<br>Du behåller <b>🪙 ${consolation}</b>.` : ''}`;
-    $('next').textContent = 'Försök igen';
+    $('resTitle').textContent = t('lost');
+    $('resText').innerHTML = t('lostText') + (consolation ? '<br>' + t('keep', { c: consolation }) : '');
+    $('next').textContent = t('retry');
   }
   $('result').hidden = false; $('result').classList.toggle('won', won);
 }
@@ -155,6 +160,11 @@ function loop() {
       const k = (G.keys.ArrowLeft || G.keys.KeyA ? -1 : 0) + (G.keys.ArrowRight || G.keys.KeyD ? 1 : 0);
       if (k) G.target = g.x + k * 0.6;
       if (G.target !== undefined) g.steer(g.x + Math.max(-14 * dt, Math.min(14 * dt, G.target - g.x)));
+      // första vapenlådan på banan: förklara att den kostar soldater
+      if (!G.crateHint && save.crateHints < 4) {
+        const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 26);
+        if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateSmall', { n: Math.ceil(cr.hp) })); }
+      }
       const nb = g.bullets.length;
       g.step(dt);
       if (g.bullets.length > nb) sfx.shot();

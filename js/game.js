@@ -148,7 +148,7 @@ export class Game {
     this.emit({ e: 'boom', x, z, r: rad });
     for (const o of this.objs) {
       if (o.dead || o === skip) continue;
-      if ((o.kind === 'barrel' || o.kind === 'crate') && Math.hypot(o.x - x, o.z - z) < rad + o.r) { o.hp -= dmg * 0.6; if (o.hp <= 0) this.killBox(o); }
+      if (o.kind === 'barrel' && Math.hypot(o.x - x, o.z - z) < rad + o.r) { o.hp -= dmg * 0.6; if (o.hp <= 0) this.killBox(o); }
       if (o.kind === 'army' && o.count > 0 && x > o.x0 - rad && x < o.x1 + rad && z < o.z + rad && z > o.z - o.depth - rad) this.hurtArmy(o, dmg * 0.8, x);
     }
     if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < 2.6 + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
@@ -176,7 +176,8 @@ export class Game {
           else o.v += d;
           hit = o; this.emit({ e: 'gateHit', id: o.id }); break;
         }
-        if ((o.kind === 'barrel' || o.kind === 'crate') && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
+        // vapenlådan går inte att skjuta upp: den kostar soldater (truppen springer in i den)
+        if (o.kind === 'barrel' && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
           o.hp -= b.dmg; hit = o; this.emit({ e: 'barrelHit', id: o.id });
           if (o.hp <= 0) this.killBox(o);
           break;

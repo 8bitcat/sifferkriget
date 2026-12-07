@@ -6,3 +6,5 @@ node_modules/
 app/www/
 app/node_modules/
 app/bilder/*-raw.png
+app/store/film/*.png
+app/store/skarmbilder/oversikt-*.png

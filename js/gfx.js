@@ -256,7 +256,7 @@ export class Gfx {
         const B = this.barrels[o.id];
         if (o.dead) continue;
         const hp = Math.max(0, Math.ceil(o.hp));
-        if (hp !== B.shown) { this.setLabel(B.lbl, B.icon ? `${B.icon} ${hp}` : String(hp), B.icon ? 'rgba(60,80,30,.85)' : undefined); B.shown = hp; }
+        if (hp !== B.shown) { this.setLabel(B.lbl, B.icon ? `${B.icon} −${hp}` : String(hp), B.icon ? 'rgba(170,40,30,.9)' : undefined); B.shown = hp; }
         if (B.spin) { B.spin.rotation.y = t * 1.6; B.spin.position.y = 2.3 + Math.sin(t * 2.5) * 0.15; }
         B.shake = Math.max(0, B.shake - dt);
         B.m.position.x = o.x + (B.shake > 0 ? Math.sin(t * 80) * 0.06 : 0);

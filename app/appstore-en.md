@@ -1,0 +1,75 @@
+# Add & Conquer – the App Store page (en-US; Swedish in app/store/sprak/sv.md)
+
+Read by `node app/tools/asc-app.mjs` (the code blocks under each bold heading).
+
+**Name** (max 30)
+```
+Add & Conquer
+```
+
+**Subtitle** (max 30)
+```
+Grow your army, beat the boss
+```
+
+**Promotional Text** (max 170)
+```
+Pick the right gates, multiply your squad and blast through red armies. Trade soldiers for rockets and lasers – and see if your math survives the boss.
+```
+
+**Description** (max 4,000)
+```
+Your squad runs down the road. Ahead: two gates. One says +8, the other says −3. Easy. Then comes ×2 against +20, with forty soldiers behind you… now you have to think.
+
+ADD & CONQUER is a fast army runner where every gate does math to your troops.
+
+PICK YOUR GATES
+Blue gates add and multiply, red gates subtract and divide. Your soldiers shoot on their own – and every shot that hits a gate makes it better. Pump up a +1, or shoot a −5 until it turns into a plus.
+
+GROW A HUGE ARMY
+Run up a long column of +1 gates while a red army marches toward you, or blast the steel barrel that blocks the giant yellow +99 gates. Get there too early and the barrel crushes your front row.
+
+SACRIFICE FOR WEAPONS
+Weapon crates stand on the road – but they aren't free. Run into one and pay with your soldiers to get the machine gun, the shotgun, rocket launchers or lasers. Every weapon you win is kept, and you choose which one to start with.
+
+BEAT THE BOSS
+At the end of every level a giant waits with a club. Arrive with enough firepower, or get smashed.
+
+SIX PLACES
+Fight above the city, through the desert, the jungle, snowy mountains, across an ocean bridge and into a volcano.
+
+– Easy to learn: one finger, drag left and right
+– Coins and upgrades: more troops, firepower and fire rate
+– Plays offline, portrait or landscape
+– No ads, no in-app purchases, no accounts, no data collected
+```
+
+**Keywords** (max 100, commas without spaces – words in the name and subtitle are indexed anyway)
+```
+math,crowd,runner,count,gates,soldiers,shooter,war,numbers,multiply,squad,battle,weapons,strategy
+```
+
+**Support URL**
+```
+https://8bitcat.github.io/sifferkriget/support.html
+```
+
+**Marketing URL**
+```
+https://8bitcat.github.io/sifferkriget/
+```
+
+**Copyright**
+```
+2026 8bitcat Productions
+```
+
+**Notes** (App Review, max 4,000)
+```
+1) Screen recording: attached. It shows the game from launch: the menu, starting level 1, choosing gates, the long column of +1 gates beside a red army, running into a weapon crate (the soldiers pay for the weapon), and the boss at the end of the level.
+2) Purpose and audience: a casual arcade game for everyone 9+. The player steers a squad of cartoon soldiers along a road; gates add, subtract, multiply or divide the squad, and the squad fights cartoon red soldiers and a boss. No blood; defeated soldiers simply disappear.
+3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account.
+4) In-app purchases: none.
+5) External services: none. The game runs fully offline; progress is saved on the device only. No analytics, no ads, no tracking.
+6) Regional differences: none. The interface is in English, or in Swedish on Swedish devices.
+7) Regulated industry / third-party content: none. All graphics (made by us in Blender), code and sound (synthesised in code) are our own.
