@@ -73,3 +73,4 @@ https://8bitcat.github.io/sifferkriget/
 5) External services: none. The game runs fully offline; progress is saved on the device only. No analytics, no ads, no tracking.
 6) Regional differences: none. The interface is in English, or in Swedish on Swedish devices.
 7) Regulated industry / third-party content: none. All graphics (made by us in Blender), code and sound (synthesised in code) are our own.
+```
