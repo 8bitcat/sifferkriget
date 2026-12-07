@@ -1,5 +1,5 @@
 // ADD & CONQUER (Sifferkriget) — meny, styrning, mätare, sparning.
-import { C, UPGRADES, VERSION, WEAPONS, weaponById } from './config.js';
+import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL } from './config.js';
 import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
@@ -8,6 +8,7 @@ import { t, translatePage } from './i18n.js';
 
 translatePage();
 const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
+const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { icon: '👹', name: 'bigBoss', near: 'bigNear' }, mega: { icon: '🤖', name: 'megaBoss', near: 'megaNear' } };
 
 const $ = id => document.getElementById(id);
 const LS = 'sifferkriget';
@@ -22,7 +23,8 @@ window.__sk = { G, gfx, save };
 
 // ------------------------------------------------------------------ meny
 function renderMenu() {
-  $('menuLevel').textContent = `${t('level', { n: save.level })} · ${place(save.level)}`;
+  const K = KIND[levelKind(save.level)];
+  $('menuLevel').textContent = `${t('level', { n: save.level })} · ${place(save.level)}${K ? ' ' + K.icon : ''}`;
   $('coins').textContent = save.coins;
   $('menuCoins').textContent = save.coins;
   const box = $('ups'); box.innerHTML = '';
@@ -52,6 +54,23 @@ function showMenu() {
   renderMenu();
 }
 $('play').onclick = () => { sfx.init(); start(); };
+// banorna: välj vilken nådd bana som helst (bossbanorna har egen färg)
+$('mapBtn').onclick = () => {
+  sfx.init(); sfx.tick();
+  const grid = $('mapGrid'); grid.innerHTML = '';
+  const top = Math.max(MAX_LEVEL, Math.ceil(save.best / 10) * 10);
+  for (let l = 1; l <= top; l++) {
+    const k = levelKind(l), b = document.createElement('button');
+    const open = l <= save.best;
+    b.className = `lv ${k}${l < save.best ? ' done' : ''}${l === save.level ? ' cur' : ''}${open ? '' : ' locked'}`;
+    b.innerHTML = KIND[k] ? `<i>${KIND[k].icon}</i>${l}` : String(l);
+    b.onclick = () => { if (!open) return; save.level = l; store(); sfx.tick(); $('map').hidden = true; showMenu(); };
+    grid.appendChild(b);
+  }
+  $('map').hidden = false; $('menu').hidden = true;
+  grid.querySelector('.cur')?.scrollIntoView({ block: 'center' });
+};
+$('mapClose').onclick = () => { $('map').hidden = true; $('menu').hidden = false; };
 $('next').onclick = () => { sfx.init(); showMenu(); };
 $('ver').textContent = 'v' + VERSION;
 
@@ -63,7 +82,9 @@ function start() {
   $('lvl').textContent = t('level', { n: save.level });
   $('bossBox').hidden = true;
   $('wpn').textContent = g.wpn.icon;
-  banner(t('level', { n: save.level }), place(save.level));
+  const K = KIND[g.kind];
+  $('bossBox').querySelector('b').textContent = K ? `${K.icon} ${t(K.name)}` : '';
+  banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
   G.crateHint = false;
   G.playing = true;
 }
@@ -115,6 +136,8 @@ function onEvent(ev) {
     case 'boss': $('bossBox').hidden = false; sfx.boss(); break;
     case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'bossHit': break;
+    case 'summon': banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
+    case 'rockets': gfx.rockets(g.x, g.z, g.radius()); sfx.rocket(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'won': setTimeout(() => endLevel(true), 1300); sfx.won(); break;
     case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
   }
@@ -127,9 +150,10 @@ function endLevel(won) {
   const g = G.game;
   G.playing = false;
   if (won) {
+    const done = save.level;
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
-    $('resTitle').textContent = t('won');
-    $('resText').innerHTML = t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
+    $('resTitle').textContent = done === MAX_LEVEL ? t('conquered') : t('won');
+    $('resText').innerHTML = done === MAX_LEVEL ? t('conqText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
     $('next').textContent = t('next');
   } else {
     const consolation = Math.round(g.coins * 0.5);
@@ -180,7 +204,7 @@ function hud(g) {
   pill.textContent = g.n; pill.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
   pill.classList.toggle('low', g.n < 5);
   if (G.combo && G.combo.el) { const q = gfx.project(g.x, 2.6 + Math.min(1.5, g.radius() * 0.35), g.z); G.combo.el.style.left = q.x + 'px'; G.combo.el.style.top = (q.y - 40) + 'px'; }
-  const total = -g.boss.z;
+  const total = g.kind === 'normal' ? -g.lv.finishZ : -g.boss.z;
   $('progBar').style.width = Math.min(100, Math.max(0, -g.z / total * 100)) + '%';
   $('coins').textContent = save.coins + (g.coins ? ` +${g.coins}` : '');
   if (!$('bossBox').hidden) $('bossBar').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';

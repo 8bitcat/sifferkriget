@@ -3,7 +3,10 @@ const SV = /^sv/i.test(navigator.language || '');
 export const LANG = SV ? 'sv' : 'en';
 const T = {
   en: {
-    level: 'Level {n}', boss: 'BOSS', play: 'PLAY', next: 'Continue', retry: 'Try Again',
+    level: 'Level {n}', boss: 'BOSS', bigBoss: 'BIG BOSS', megaBoss: 'MEGA BOSS', bossNear: 'A boss waits at the end!',
+    bigNear: 'The Warlord calls in troops!', megaNear: 'The Mega Mech fires rockets – keep moving!', summon: 'Reinforcements!',
+    map: 'Levels', mapTip: 'Replay any level you have reached', close: 'Close',
+    conquered: 'YOU CONQUERED IT ALL!', conqText: 'The Mega Mech is scrap. All 100 levels cleared!<br>You earned <b>🪙 {c}</b>.<br><small>The war goes on – level 101 and beyond.</small>', play: 'PLAY', next: 'Continue', retry: 'Try Again',
     sub: 'Pick the right gates, trade troops for weapons and beat the boss.',
     hint: 'Drag sideways to steer. Your troops fire on their own.',
     startWeapon: 'Starting weapon', lockedFrom: 'Level {n}+', lockedTip: 'Found in weapon crates from level {n}',
@@ -16,7 +19,10 @@ const T = {
     p_stad: 'The City', p_oken: 'The Desert', p_djungel: 'The Jungle', p_vinter: 'Snow Peak', p_hav: 'Ocean Bridge', p_vulkan: 'The Volcano',
   },
   sv: {
-    level: 'Bana {n}', boss: 'BOSSEN', play: 'SPELA', next: 'Vidare', retry: 'Försök igen',
+    level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
+    bigNear: 'Krigsherren kallar in trupper!', megaNear: 'Megaroboten skjuter raketer – håll truppen i rörelse!', summon: 'Förstärkning!',
+    map: 'Banor', mapTip: 'Spela om vilken bana du har nått', close: 'Stäng',
+    conquered: 'DU HAR ERÖVRAT ALLT!', conqText: 'Megaroboten är skrot. Alla 100 banor klara!<br>Du fick <b>🪙 {c}</b>.<br><small>Kriget fortsätter – bana 101 och framåt.</small>', play: 'SPELA', next: 'Vidare', retry: 'Försök igen',
     sub: 'Välj rätt portar, offra soldater för vapen och besegra bossen.',
     hint: 'Dra fingret åt sidorna för att styra. Truppen skjuter själv.',
     startWeapon: 'Vapen att börja med', lockedFrom: 'Bana {n}+', lockedTip: 'Hittas i vapenlådor från bana {n}',

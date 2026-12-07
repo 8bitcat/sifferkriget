@@ -1,5 +1,5 @@
 // SIFFERKRIGET — banorna. Samma bana ur samma nummer. Vägen går mot -z.
-import { C, WEAPONS } from './config.js';
+import { C, WEAPONS, levelKind, BOSSES } from './config.js';
 
 export function mulberry32(a) {
   return function () {
@@ -23,6 +23,7 @@ export function makeLevel(level, start) {
   let z = -26, est = start, id = 1;
   const add = o => { o.id = id++; objs.push(o); return o; };
   const hard = Math.min(1, (level - 1) / 12), cap = 40 + level * 22;
+  const late = Math.max(0, Math.min(1, (level - 12) / 88));   // bana 12–100: allt växer lite till
   const fireAt = n => C.FIRE_BASE + C.FIRE_PER * Math.min(n, C.FIRE_CAP);
 
   const goodGate = () => rnd() < 0.6 ? { op: '+', v: ri(4, 8 + level * 2) } : { op: 'x', v: rnd() < 0.92 ? 2 : 3 };
@@ -48,10 +49,10 @@ export function makeLevel(level, start) {
     // en lång rad +1:or tätt efter varandra (reklamfilmens kännetecken)
     const n = ri(16, 22), small = level >= 4 && rnd() < 0.5 ? 2 : 1, len = Math.max(34, 8 + n * 2.3);
     for (let i = 0; i < n; i++) add({ kind: 'gate', x0: colX[0], x1: colX[1], z: z - 3 - i * 2.3, op: '+', v: small, small: 1 });
-    const army = Math.max(8, Math.round(est * (0.7 + hard * 0.5) + level * 4));
+    const army = Math.max(8, Math.round(est * (0.7 + hard * 0.5 + late * 1.2) + level * 4));
     add({ kind: 'army', x0: L3, x1: -L3, z: z - 4, count: army, depth: Math.max(4, army / 9), march: 1.2 });
     const bx = (bigX[0] + bigX[1]) / 2;
-    add({ kind: 'barrel', x: bx, z: z - 3, r: 1.1, hp: Math.round(fireAt(est) * (3.2 + hard * 1.4)), mhp: 0, coins: 8 });
+    add({ kind: 'barrel', x: bx, z: z - 3, r: 1.1, hp: Math.round(fireAt(est) * (3.2 + hard * 1.4 + late * 2)), mhp: 0, coins: 8 + Math.round(level * 0.5) });
     const bigN = ri(3, 5), bigV = Math.round(8 + level * 5 + rnd() * 10);
     for (let i = 0; i < bigN; i++) add({ kind: 'gate', x0: bigX[0], x1: bigX[1], z: z - 9 - i * 3.4, op: '+', v: bigV, big: 1 });
     add({ kind: 'lanes', z0: z + 1, z1: z - len, xs: [L3, -L3] });   // väggar mellan filerna
@@ -59,7 +60,7 @@ export function makeLevel(level, start) {
     z -= len + 16;
   }
   function army() {
-    const count = Math.max(6, Math.round(est * (0.35 + hard * 0.35 + rnd() * 0.15)));
+    const count = Math.max(6, Math.round(est * (0.35 + hard * 0.35 + late * 0.9 + rnd() * 0.15)));
     add({ kind: 'army', x0: -H + 0.4, x1: H - 0.4, z, count, depth: Math.max(2.5, count / 22), march: 1.4 });
     est = Math.max(3, est - count);
     z -= 26 + count / 22;
@@ -67,7 +68,7 @@ export function makeLevel(level, start) {
   function barrels() {
     const n = ri(1, 3);
     const xs = [-3.2, 0, 3.2].sort(() => rnd() - 0.5).slice(0, n);
-    for (const x of xs) add({ kind: 'barrel', x, z: z - rnd() * 6, r: 1.1, hp: Math.round(fireAt(est) * (1.2 + hard)), coins: 4 });
+    for (const x of xs) add({ kind: 'barrel', x, z: z - rnd() * 6, r: 1.1, hp: Math.round(fireAt(est) * (1.2 + hard + late)), coins: 4 + Math.round(level * 0.3) });
     z -= 24;
   }
 
@@ -81,15 +82,24 @@ export function makeLevel(level, start) {
     z -= 24;
   }
 
+  // slutstriden på en vanlig bana: en bred röd armé strax före mållinjen
+  function fortress() {
+    const count = Math.max(10, Math.round(est * (0.45 + hard * 0.3 + late * 1.0)));
+    add({ kind: 'army', x0: -H + 0.4, x1: H - 0.4, z, count, depth: Math.max(3, count / 20), march: 1.2, fort: 1 });
+    z -= 18 + count / 20;
+  }
+
+  const kind = levelKind(level);
   const plan = [gatePair, crate, gatePair, triple];
   const pool = [gatePair, gatePair, army, barrels, triple, army, crate];
-  const segs = 5 + Math.min(5, Math.floor(level / 3));
+  const segs = 5 + Math.min(6, Math.floor(level / 3));
   for (let i = 4; i < segs; i++) plan.push(pick(pool));
-  plan.push(gatePair, army);
+  plan.push(gatePair, kind === 'normal' ? fortress : army);
   for (const f of plan) f();
 
   for (const o of objs) if (o.kind === 'barrel' || o.kind === 'crate') o.mhp = o.hp;
   const fire = (C.FIRE_BASE + C.FIRE_PER * Math.min(est, C.FIRE_CAP));
-  const bossHp = Math.round(fire * (7 + level * 0.8) + level * 15);
-  return { objs, length: -z + 10, bossZ: z - 22, bossHp, est };
+  const B = BOSSES[kind] || BOSSES.boss;
+  const bossHp = kind === 'normal' ? 0 : Math.round((fire * (7 + level * 0.8) + level * 15) * (1 + late * 3) * B.hp);
+  return { objs, kind, length: -z + 10, finishZ: z - 4, bossZ: z - 22 - (B.scale - 2.3) * 4, bossHp, est };
 }

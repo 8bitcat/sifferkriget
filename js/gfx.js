@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { C, WEAPONS, weaponById } from './config.js';
 import { themeFor } from './themes.js';
 
-const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 'tower_a', 'tower_b', 'tower_c', 'finish', 'boss',
+const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 'tower_a', 'tower_b', 'tower_c', 'finish', 'boss', 'bigboss', 'megaboss',
   'gun_gevar', 'gun_kulspruta', 'gun_hagel', 'gun_raket', 'gun_laser', 'crate',
   'cactus_a', 'cactus_b', 'rock_desert', 'dune', 'mesa', 'rail_stone', 'pine_a', 'pine_b', 'rock_snow', 'mountain', 'rail_snow',
   'palm', 'bush', 'jtree_a', 'jtree_b', 'rock_moss', 'rail_wood', 'lava_rock', 'volcano', 'rail_basalt', 'island', 'lighthouse', 'boat', 'rail_bridge'];
@@ -159,9 +159,12 @@ export class Gfx {
       }
     }
     // målet och bossen
-    const fin = this.clone('finish'); fin.position.set(0, 0, game.boss.z - 9); W.add(fin);
-    this.boss = this.clone('boss'); this.boss.scale.setScalar(2.3); this.boss.position.set(0, 0, game.boss.z);
+    // vanliga banor slutar vid mållinjen, bossbanorna har bossen bakom (boss, storboss eller megaboss)
+    const normal = game.kind === 'normal';
+    const fin = this.clone('finish'); fin.position.set(0, 0, normal ? game.lv.finishZ : game.boss.z - 9); W.add(fin);
+    this.boss = this.clone(game.B.model); this.boss.scale.setScalar(game.B.scale); this.boss.position.set(0, 0, game.boss.z);
     this.bossParts = {}; this.boss.traverse(o => { if (o.name.startsWith('arm')) this.bossParts[o.name.slice(0, 4)] = o; });
+    this.boss.visible = !normal; this.bossDead = normal; this.smashT = undefined; this.smashed = false;
     W.add(this.boss);
 
     // soldaterna
@@ -238,6 +241,8 @@ export class Gfx {
   }
   boom(x, z, r) { this.burst(x, 0.8, z, '#ff7a1a', 18, 3 + r * 3); this.burst(x, 0.8, z, '#ffd24a', 10, 2 + r * 2); this.burst(x, 0.6, z, '#4a4a4f', 8, 3); this.shake = Math.max(this.shake || 0, 0.12); }
   smash() { this.smashT = 0; }
+  // megabossens raketsalva: smällar i och runt truppen
+  rockets(x, z, r) { for (let i = 0; i < 4; i++) this.boom(x + (Math.random() - 0.5) * (r * 2 + 2), z + (Math.random() - 0.5) * (r + 2), 1.6); this.shake = 0.4; }
 
   // ---------------------------------------------------------------- varje bild
   frame(dt, g) {
@@ -281,7 +286,8 @@ export class Gfx {
     // röd skylt med arméns storlek ovanför framkanten
     for (const o of g.objs) {
       if (o.kind !== 'army') continue;
-      const A = this.armyLbl[o.id];
+      let A = this.armyLbl[o.id];
+      if (!A) { const lbl = this.label(); this.world.add(lbl); A = this.armyLbl[o.id] = { lbl, shown: -1 }; }   // trupper bossen kallar in
       A.lbl.visible = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
       if (!A.lbl.visible) continue;
       const n = Math.ceil(o.count);

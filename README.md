@@ -11,7 +11,9 @@ Du styr en blå trupp längs vägen:
 - **Röda arméer** möter er på vägen, man mot man.
 - **Vapenlådor** står på vägen. Truppen måste springa in i en och offra soldater (det röda talet) för vapnet: kulspruta, hagelgevär,
   raketgevär (sprängverkan) eller laser (går igenom flera). Ett nytt vapen sparas och kan väljas som startvapen i menyn.
-- **Bossen** väntar i slutet av varje bana.
+- **100 banor** (och fler efter det): vanliga banor slutar med en stor röd armé före mållinjen. Var tionde bana har en **boss**,
+  bana 25, 50 och 75 en **storboss** (Krigsherren, kallar in trupper) och bana 100 **megabossen** (Megaroboten, skjuter raketer).
+  Alla nådda banor finns under 🗺️ i menyn.
 - **Sex platser** i tur och ordning: Staden, Öknen, Djungeln, Snöfjället, Havsbron och Vulkanen (`js/themes.js`).
 
 Mynten köper uppgraderingar i menyn: fler soldater vid start, mer skada och snabbare eld.
@@ -31,6 +33,8 @@ via `python tools/run_blender.py art/build_models.py`).
 node tools/bot-test.mjs     # en bot spelar banorna, utan grafik
 node tools/shot.mjs "" 3 triple   # skärmbilder i shots/ (LAND=1 för liggande)
 node tools/places.mjs             # alla sex platserna och vapnen
+node tools/career.mjs             # en bot spelar hela karriären 1–100 med uppgraderingar (balansen)
+node tools/bosses.mjs             # skärmbilder av bossarna och bankartan
 ```
 
 ## iPhone

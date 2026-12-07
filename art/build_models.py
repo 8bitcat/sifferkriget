@@ -209,6 +209,83 @@ def boss():
     return model("boss", parts)
 
 
+def bigboss():
+    """Den stora bossen (bana 25, 50, 75): krigsherre i svart och guld med horn, mantel och en jättehammare."""
+    blk, gold, red, skin = "#2a2a31", "#d9a93a", "#9e2a22", "#c98a6a"
+    parts = []
+    b = B(81)
+    for x in (-0.38, 0.38):
+        b.add("box", blk, scale=(0.5, 0.55, 1.0), loc=(x, 0, 0.5), vary=0.05)
+        b.add("box", gold, scale=(0.54, 0.7, 0.22), loc=(x, -0.06, 0.12), vary=0.04)
+        b.add("box", gold, scale=(0.52, 0.1, 0.3), loc=(x, -0.3, 0.75), vary=0.04)  # knäskydd
+    b.add("box", blk, scale=(1.6, 1.0, 1.3), loc=(0, 0, 1.6), taper=1.15, vary=0.05)
+    b.add("box", gold, scale=(1.3, 0.22, 0.9), loc=(0, -0.5, 1.7), vary=0.04)  # bröstplåt
+    b.add("ico", red, scale=(0.22, 0.05, 0.22), loc=(0, -0.62, 1.75), vary=0.03)  # sten i plåten
+    b.add("box", gold, scale=(1.66, 1.06, 0.18), loc=(0, 0, 1.0), vary=0.04)
+    b.add("box", red, scale=(1.5, 0.12, 1.9), loc=(0, 0.55, 1.2), taper=1.2, vary=0.05)  # mantel
+    b.add("ico", skin, scale=(0.46, 0.44, 0.46), loc=(0, -0.05, 2.65), sub=2, vary=0.03)
+    b.add("ico", blk, scale=(0.56, 0.56, 0.4), loc=(0, 0.0, 2.85), sub=2, vary=0.04)  # hjälm
+    b.add("box", gold, scale=(0.08, 0.5, 0.5), loc=(0, -0.05, 3.1), vary=0.03)  # kam
+    for x in (-1, 1):
+        b.add("cone", gold, seg=6, r1=0.14, r2=0.0, depth=0.9, loc=(x * 0.5, 0.0, 2.95), rot=(0, x * 1.0, 0), vary=0.03)  # horn
+        b.add("box", "#ff3b2a", scale=(0.12, 0.03, 0.07), loc=(x * 0.16, -0.45, 2.66), vary=0)  # ögon
+        b.add("cone", gold, seg=5, r1=0.2, r2=0.0, depth=0.5, loc=(x * 0.95, 0, 2.35), rot=(0, x * 0.5, 0), vary=0.03)  # axelpiggar
+    b.add("box", "#1a1414", scale=(0.34, 0.04, 0.06), loc=(0, -0.46, 2.45), vary=0)
+    parts.append(b.obj("body", (0, 0, 0)))
+    for side, x in (("L", 1.0), ("R", -1.0)):
+        b = B(82)
+        b.add("ico", gold, scale=(0.45, 0.45, 0.35), loc=(0, 0, 0.1), sub=1, vary=0.04)  # axelskydd
+        b.add("box", blk, scale=(0.42, 0.42, 1.0), loc=(0, 0, -0.45), vary=0.05)
+        b.add("box", gold, scale=(0.46, 0.46, 0.25), loc=(0, 0, -0.8), vary=0.04)
+        b.add("ico", skin, scale=0.26, loc=(0, -0.05, -1.05), vary=0.03)
+        if side == "R":  # jättehammaren
+            b.add("cyl", "#5c3b24", seg=6, r1=0.08, depth=1.9, loc=(0, -0.15, -1.25), rot=(-0.6, 0, 0), vary=0.05)
+            b.add("box", "#4a4f57", scale=(0.9, 0.6, 0.6), loc=(0, -1.0, 0.05), rot=(-0.6, 0, 0), vary=0.05)
+            b.add("box", gold, scale=(0.94, 0.12, 0.64), loc=(0, -1.0, 0.05), rot=(-0.6, 0, 0), vary=0.03)
+        else:
+            b.add("box", gold, scale=(0.9, 0.12, 1.1), loc=(0.15, -0.35, -0.75), rot=(0, 0, 0.15), vary=0.04)  # sköld
+            b.add("ico", red, scale=(0.22, 0.08, 0.22), loc=(0.15, -0.43, -0.75), vary=0.03)
+        parts.append(b.obj("arm" + side, (x, 0, 2.15)))
+    return model("bigboss", parts)
+
+
+def megaboss():
+    """Megabossen på bana 100: en jättelik stridsrobot med raketkapslar på axlarna, kanon och klo."""
+    st, dk, red, glow = "#8d949e", "#3a3f47", "#c23b2e", "#3ff0ff"
+    parts = []
+    b = B(91)
+    for x in (-0.55, 0.55):  # ben med fötter
+        b.add("box", dk, scale=(0.55, 0.6, 1.1), loc=(x, 0, 0.75), vary=0.04)
+        b.add("box", st, scale=(0.8, 1.1, 0.35), loc=(x, -0.1, 0.17), vary=0.04)
+        b.add("cyl", red, seg=8, r1=0.3, depth=0.62, loc=(x - 0.31, 0, 1.2), rot=(0, math.pi / 2, 0), vary=0.03)  # knäled
+    b.add("box", st, scale=(1.9, 1.2, 1.5), loc=(0, 0, 2.2), taper=1.1, vary=0.04)
+    b.add("box", dk, scale=(1.5, 0.15, 0.9), loc=(0, -0.62, 2.25), vary=0.04)
+    b.add("cyl", glow, seg=10, r1=0.3, depth=0.1, loc=(0, -0.7, 2.25), rot=(math.pi / 2, 0, 0), center=True, vary=0.02)  # reaktor
+    b.add("box", red, scale=(2.0, 1.25, 0.2), loc=(0, 0, 1.45), vary=0.04)
+    b.add("box", st, scale=(0.9, 0.8, 0.6), loc=(0, -0.05, 3.25), taper=0.85, vary=0.04)  # huvud
+    b.add("box", glow, scale=(0.7, 0.06, 0.12), loc=(0, -0.45, 3.3), vary=0)  # visir
+    b.add("cyl", dk, seg=4, r1=0.04, depth=0.8, loc=(0.3, 0.1, 3.5), vary=0.03)  # antenn
+    for x in (-1, 1):  # raketkapslar
+        b.add("box", dk, scale=(0.7, 0.9, 0.6), loc=(x * 0.95, 0.1, 3.15), vary=0.04)
+        for i in range(2):
+            for j in range(2):
+                b.add("cyl", red, seg=6, r1=0.1, depth=0.1, loc=(x * 0.95 + (i - 0.5) * 0.3, -0.36, 3.05 + (j - 0.5) * 0.26), rot=(math.pi / 2, 0, 0), center=True, vary=0.02)
+    parts.append(b.obj("body", (0, 0, 0)))
+    for side, x in (("L", 1.3), ("R", -1.3)):
+        b = B(92)
+        b.add("ico", red, scale=(0.5, 0.5, 0.45), loc=(0, 0, 0.1), sub=1, vary=0.04)
+        b.add("box", dk, scale=(0.45, 0.45, 1.1), loc=(0, 0, -0.5), vary=0.05)
+        b.add("box", st, scale=(0.6, 0.6, 0.6), loc=(0, 0, -1.2), vary=0.04)
+        if side == "R":  # kanon
+            b.add("cyl", dk, seg=10, r1=0.26, depth=1.3, loc=(0, -0.65, -1.2), rot=(math.pi / 2, 0, 0), center=True, vary=0.03)
+            b.add("cyl", glow, seg=10, r1=0.16, depth=0.06, loc=(0, -1.32, -1.2), rot=(math.pi / 2, 0, 0), center=True, vary=0)
+        else:  # klo
+            for k in (-1, 0, 1):
+                b.add("cone", st, seg=4, r1=0.12, r2=0.0, depth=0.7, loc=(k * 0.2, -0.2, -1.5), rot=(0.5, 0, 0), vary=0.03)
+        parts.append(b.obj("arm" + side, (x, 0, 2.6)))
+    return model("megaboss", parts)
+
+
 # ---------------------------------------------------------------- platserna: en uppsättning saker per bana
 
 def cactus(name, seed):
@@ -430,6 +507,8 @@ def main():
     tower("tower_c", 73, 7, 7, 30, "#6b7a8c")
     finish()
     boss()
+    bigboss()
+    megaboss()
     guns()
     crate()
     all_props()

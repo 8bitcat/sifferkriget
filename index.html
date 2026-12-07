@@ -29,13 +29,22 @@
   <div class="card">
     <h1>ADD &amp; <span>CONQUER</span></h1>
     <p class="sub" data-t="sub"></p>
-    <div class="row"><b id="menuLevel"></b><span>🪙 <b id="menuCoins">0</b></span></div>
+    <div class="row"><button id="mapBtn" class="mapbtn">🗺️ <b id="menuLevel"></b></button><span>🪙 <b id="menuCoins">0</b></span></div>
     <div id="ups"></div>
     <div class="wtitle" data-t="startWeapon"></div>
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
     <p class="hint" data-t="hint"></p>
     <small id="ver"></small>
+  </div>
+</div>
+
+<div id="map" class="overlay" hidden>
+  <div class="card">
+    <h2 data-t="map"></h2>
+    <p class="sub" data-t="mapTip"></p>
+    <div id="mapGrid"></div>
+    <button id="mapClose" class="btn" data-t="close"></button>
   </div>
 </div>
 

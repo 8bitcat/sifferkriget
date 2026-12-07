@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 export const C = {
   ROAD_W: 10,            // vägens bredd (x från -5 till 5)
@@ -41,3 +41,15 @@ export const WEAPONS = [
     bullet: { col: '#3ff0ff', w: 0.08, l: 3.0 } },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
+
+// 100 banor (Carl 2026-12-07): boss på var tionde, storboss på 25, 50 och 75, megaboss på 100. Övriga banor slutar
+// med en stor röd armé före mållinjen. Efter 100 fortsätter det i samma mönster.
+export const MAX_LEVEL = 100;
+export const levelKind = l => l === 100 ? 'mega' : l % 25 === 0 ? 'big' : l % 10 === 0 ? 'boss' : 'normal';
+//   hp = gånger vanlig bosslivslängd, w = halva bredden skotten träffar, smash = slagets kraft,
+//   summon = sekunder mellan varje röd trupp den kallar in, rockets = sekunder mellan raketsalvorna
+export const BOSSES = {
+  boss: { model: 'boss', scale: 2.3, hp: 1, w: 2.6, smash: 1, summon: 0, rockets: 0, walk: 1.2 },
+  big: { model: 'bigboss', scale: 2.5, hp: 1.6, w: 3.4, smash: 1.3, summon: 6, rockets: 0, walk: 1.0 },
+  mega: { model: 'megaboss', scale: 2.9, hp: 0.85, w: 4.2, smash: 1.5, summon: 10, rockets: 6, walk: 0.8 },
+};

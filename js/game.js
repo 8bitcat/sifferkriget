@@ -1,5 +1,5 @@
 // SIFFERKRIGET — reglerna för en bana. Ingen grafik, så den går att prova i node.
-import { C, WEAPONS, weaponById } from './config.js';
+import { C, WEAPONS, weaponById, BOSSES } from './config.js';
 import { makeLevel, applyOp } from './level.js';
 
 export class Game {
@@ -15,7 +15,10 @@ export class Game {
     this.bullets = []; this.bid = 1; this.fireAcc = 0;
     this.coins = 0; this.t = 0;
     this.state = 'run';              // run → boss → won | lost
-    this.boss = { z: this.lv.bossZ, hp: this.lv.bossHp, mhp: this.lv.bossHp, cd: 1.5, atk: 0 };
+    this.kind = this.lv.kind;           // normal | boss | big | mega
+    this.B = BOSSES[this.kind] || BOSSES.boss;
+    this.boss = { z: this.lv.bossZ, hp: this.lv.bossHp, mhp: this.lv.bossHp, cd: 1.5, atk: 0, sumT: 3, rkT: 2.5 };
+    this.oid = 100000;                 // id för trupper bossen kallar in
     this.lane = null;                // fil man är låst i (bland väggarna)
     this.wpn = weaponById(up.weapon);  // vapnet truppen bär
   }
@@ -33,10 +36,14 @@ export class Game {
     if (this.state === 'won' || this.state === 'lost') return;
     this.t += dt;
     const N0 = this.n;
+    this.pz = this.z;                  // var truppen stod förra steget (lådorna räknas när linjen passeras)
     // framåt, tills bossen
     if (this.state === 'run') {
       this.z -= C.SPEED * dt * (this.melee ? 0.15 : 1);
-      if (this.z <= this.boss.z + 13) { this.state = 'boss'; this.emit({ e: 'boss' }); }
+      if (this.kind === 'normal') {
+        // vanlig bana: över mållinjen = klar
+        if (this.z <= this.lv.finishZ && this.n > 0) { this.state = 'won'; this.coins += this.winCoins(); this.emit({ e: 'won' }); return; }
+      } else if (this.z <= this.boss.z + 13 + (this.B.scale - 2.3) * 4) { this.state = 'boss'; this.emit({ e: 'boss', kind: this.kind }); }
     }
     this.melee = false;
     // filväggar
@@ -62,7 +69,12 @@ export class Game {
           for (const p of this.objs) if (p.kind === 'gate' && p !== o && Math.abs(p.z - o.z) < 0.01) p.used = 1;
         } else if (this.z < o.z - 1) o.used = 1;
       }
-      if ((o.kind === 'barrel' || o.kind === 'crate') && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
+      // vapenlådan: springer truppens mitt igenom den betalas priset med soldater, och vapnet blir truppens
+      if (o.kind === 'crate' && !o.used && this.z <= o.z) {
+        if (this.pz >= o.z && Math.abs(this.x - o.x) < 1.3) { o.used = 1; const k = Math.min(this.n, Math.ceil(o.hp)); this.n -= k; o.hp = 0; this.emit({ e: 'crush', id: o.id, k }); if (this.n > 0) this.killBox(o); else o.dead = 1; }
+        else o.used = 1;   // bara i ögonblicket truppen passerar lådans linje, som en port
+      }
+      if (o.kind === 'barrel' && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
         const k = Math.min(this.n, C.BARREL_CRUSH * dt + (this.crushAcc || 0));
         const whole = Math.floor(k); this.crushAcc = k - whole;
         this.n -= whole; o.hp -= whole;
@@ -93,13 +105,27 @@ export class Game {
       const b = this.boss;
       const d = b.z - (this.z - r);                // avstånd till truppens framkant (bossen står längre bort, mer negativt z)
       if (d < -C.BOSS_REACH) b.z += 0;            // (kan inte hända)
-      if (this.z - b.z > C.BOSS_REACH + r * 0.6) b.z += (1.2 + this.level * 0.05) * dt;   // går mot truppen
+      const B = this.B, reach = C.BOSS_REACH * B.scale / 2.3;
+      if (this.z - b.z > reach + r * 0.6) b.z += (B.walk + Math.min(40, this.level) * 0.05) * dt;   // går mot truppen
       b.cd -= dt;
-      if (this.z - b.z <= C.BOSS_REACH + r * 0.7 && b.cd <= 0) {
+      if (this.z - b.z <= reach + r * 0.7 && b.cd <= 0) {
         b.cd = 1.4; b.atk = 0.01;
-        const k = Math.min(this.n, 3 + Math.floor(this.level * 0.8) + Math.floor(this.n * 0.06));
+        const k = Math.min(this.n, Math.round((3 + Math.floor(Math.min(this.level, 40) * 0.8) + Math.floor(this.n * 0.06)) * B.smash));
         this.n -= k;
         this.emit({ e: 'smash', k });
+      }
+      // storbossen och megabossen kallar in röda trupper framför sig
+      if (B.summon && (b.sumT -= dt) <= 0) {
+        b.sumT = B.summon;
+        const count = Math.round(8 + this.level * 0.55 + this.n * 0.12), H = C.ROAD_W / 2;
+        const o = { id: this.oid++, kind: 'army', x0: -H + 0.4, x1: H - 0.4, z: b.z + reach + 2.5, count, depth: Math.max(2, count / 22), march: 2.4, summoned: 1 };
+        this.objs.push(o); this.emit({ e: 'summon', id: o.id });
+      }
+      // megabossen skjuter raketsalvor mot truppen
+      if (B.rockets && (b.rkT -= dt) <= 0) {
+        b.rkT = B.rockets;
+        const k = Math.min(this.n, 3 + Math.floor(this.n * 0.05));
+        this.n -= k; this.emit({ e: 'rockets', k });
       }
     }
 
@@ -124,11 +150,14 @@ export class Game {
     if (this.n <= 0) { this.n = 0; this.state = 'lost'; this.emit({ e: 'lost' }); }
     else if (this.state === 'boss' && this.boss.hp <= 0) {
       this.state = 'won';
-      this.coins += this.n + 10 + this.level * 5;
+      this.coins += this.winCoins();
       this.emit({ e: 'won' });
     }
     if (this.n !== N0) this.emit({ e: 'count', n: this.n });
   }
+
+  // mynt för en vunnen bana: mest efter banans nummer, lite efter hur många som kom fram, och extra för bossar
+  winCoins() { return Math.round(15 + this.level * 4 + Math.sqrt(this.n) * 4) + ({ boss: 40, big: 150, mega: 400 }[this.kind] || 0); }
 
   killBox(o) {
     o.dead = 1;
@@ -151,7 +180,7 @@ export class Game {
       if (o.kind === 'barrel' && Math.hypot(o.x - x, o.z - z) < rad + o.r) { o.hp -= dmg * 0.6; if (o.hp <= 0) this.killBox(o); }
       if (o.kind === 'army' && o.count > 0 && x > o.x0 - rad && x < o.x1 + rad && z < o.z + rad && z > o.z - o.depth - rad) this.hurtArmy(o, dmg * 0.8, x);
     }
-    if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < 2.6 + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
+    if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < this.B.w + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
   }
   hurtArmy(o, dmg, x) {
     o.hp = (o.hp || 0) + dmg;          // skada samlas: en röd soldat per helt skott
@@ -186,7 +215,7 @@ export class Game {
           this.hurtArmy(o, b.dmg, b.x); hit = o; break;
         }
       }
-      if (!hit && this.state !== 'run' && this.boss.hp > 0 && z0 >= this.boss.z && b.z <= this.boss.z + 1 && Math.abs(b.x) < 2.6 && !(b.hits && b.hits.includes(-1))) {
+      if (!hit && this.state !== 'run' && this.boss.hp > 0 && z0 >= this.boss.z && b.z <= this.boss.z + 1 && Math.abs(b.x) < this.B.w && !(b.hits && b.hits.includes(-1))) {
         this.boss.hp -= b.dmg; hit = this.boss; this.emit({ e: 'bossHit' });
       }
       if (hit && b.splash) this.blast(b.x, b.z, b.splash, b.dmg, hit);
