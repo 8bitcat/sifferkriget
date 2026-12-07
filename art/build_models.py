@@ -11,7 +11,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_helpers.py"
 
 # ---------------------------------------------------------------- soldater (ett nät var, ritas som instanser)
 
-def soldier(name, main, dark, seed):
+def soldier(name, main, dark, seed, gun_on=True):
     skin, gun, boot = "#f0c39a", "#2b2e33", "#24262b"
     b = B(seed)
     # ben
@@ -32,10 +32,78 @@ def soldier(name, main, dark, seed):
     for x in (-0.2, 0.2):
         b.add("box", main, scale=(0.1, 0.24, 0.1), loc=(x, -0.1, 0.45), rot=(0.25, 0, 0), vary=0.04)
         b.add("ico", skin, scale=0.055, loc=(x * 0.55, -0.24, 0.42), vary=0.03)
-    b.add("box", gun, scale=(0.07, 0.48, 0.08), loc=(0.03, -0.32, 0.44), vary=0.03)
-    b.add("box", gun, scale=(0.05, 0.08, 0.14), loc=(0.03, -0.2, 0.36), vary=0.03)
-    b.add("cyl", "#3d4148", seg=6, r1=0.022, depth=0.2, loc=(0.03, -0.56, 0.46), rot=(math.pi / 2, 0, 0), vary=0.02)
+    if gun_on:
+        gun_rifle(b)
     return model(name, b.obj(name))
+
+
+# ---------------------------------------------------------------- vapen (i soldatens ram: framåt = -Y, händerna vid y -0.24, z 0.42)
+
+R90 = (math.pi / 2, 0, 0)
+
+
+def gun_rifle(b):
+    g = "#2b2e33"
+    b.add("box", g, scale=(0.07, 0.48, 0.08), loc=(0.03, -0.32, 0.44), vary=0.03)
+    b.add("box", g, scale=(0.05, 0.08, 0.14), loc=(0.03, -0.2, 0.36), vary=0.03)
+    b.add("cyl", "#3d4148", seg=6, r1=0.022, depth=0.2, loc=(0.03, -0.56, 0.46), rot=R90, center=True, vary=0.02)
+
+
+def guns():
+    # Gevär: det vanliga
+    b = B(301); gun_rifle(b); model("gun_gevar", b.obj("gun_gevar"))
+    # Kulspruta: tjock pipa med kylmantel, patronlåda och band
+    b = B(302)
+    b.add("box", "#33363c", scale=(0.1, 0.42, 0.12), loc=(0.03, -0.3, 0.45), vary=0.03)
+    b.add("cyl", "#4a4f57", seg=8, r1=0.05, depth=0.36, loc=(0.03, -0.66, 0.46), rot=R90, center=True, vary=0.03)
+    for k in range(4):
+        b.add("cyl", "#25272b", seg=8, r1=0.056, depth=0.02, loc=(0.03, -0.53 - k * 0.08, 0.46), rot=R90, center=True, vary=0.02)
+    b.add("cyl", "#1e2024", seg=6, r1=0.024, depth=0.1, loc=(0.03, -0.88, 0.46), rot=R90, center=True, vary=0.02)
+    b.add("box", "#5c6b3a", scale=(0.14, 0.14, 0.12), loc=(-0.08, -0.28, 0.36), vary=0.04)  # patronlåda
+    for k in range(5):
+        b.add("box", "#d9a93a", scale=(0.03, 0.025, 0.05), loc=(-0.02 + k * 0.012, -0.3 + k * 0.004, 0.43 + k * 0.012), vary=0.05)
+    b.add("box", "#33363c", scale=(0.06, 0.1, 0.16), loc=(0.03, -0.18, 0.37), vary=0.03)
+    model("gun_kulspruta", b.obj("gun_kulspruta"))
+    # Hagelgevär: trä och två pipor
+    b = B(303)
+    b.add("box", "#7a4b2a", scale=(0.07, 0.24, 0.1), loc=(0.03, -0.18, 0.4), vary=0.05)
+    b.add("box", "#8c5a33", scale=(0.08, 0.16, 0.07), loc=(0.03, -0.38, 0.43), vary=0.05)
+    for x in (0.0, 0.06):
+        b.add("cyl", "#3a3d44", seg=8, r1=0.026, depth=0.4, loc=(x, -0.6, 0.47), rot=R90, center=True, vary=0.02)
+    b.add("cyl", "#1a1b1e", seg=8, r1=0.018, depth=0.012, loc=(0.0, -0.8, 0.47), rot=R90, center=True, vary=0)
+    b.add("cyl", "#1a1b1e", seg=8, r1=0.018, depth=0.012, loc=(0.06, -0.8, 0.47), rot=R90, center=True, vary=0)
+    model("gun_hagel", b.obj("gun_hagel"))
+    # Raketgevär: grönt rör på axeln med en röd raket i mynningen
+    b = B(304)
+    b.add("cyl", "#4f6b35", seg=10, r1=0.085, depth=0.78, loc=(0.12, -0.25, 0.6), rot=R90, center=True, vary=0.04)
+    for y in (0.12, -0.62):
+        b.add("cyl", "#2f3a24", seg=10, r1=0.095, depth=0.06, loc=(0.12, y, 0.6), rot=R90, center=True, vary=0.03)
+    b.add("cone", "#d8402f", seg=8, r1=0.07, r2=0.0, depth=0.16, loc=(0.12, -0.72, 0.6), rot=R90, center=True, vary=0.03)
+    b.add("box", "#2f3a24", scale=(0.05, 0.1, 0.16), loc=(0.12, -0.3, 0.48), vary=0.03)
+    b.add("box", "#c9a227", scale=(0.03, 0.12, 0.06), loc=(0.2, -0.3, 0.66), vary=0.03)  # sikte
+    model("gun_raket", b.obj("gun_raket"))
+    # Laser: vit och turkos, lysande remsor och en ring vid mynningen
+    b = B(305)
+    b.add("box", "#eef2f6", scale=(0.09, 0.4, 0.11), loc=(0.03, -0.32, 0.45), taper=0.85, vary=0.03)
+    b.add("box", "#3ff0ff", scale=(0.095, 0.3, 0.025), loc=(0.03, -0.32, 0.47), vary=0.02)
+    b.add("box", "#c7ccd4", scale=(0.05, 0.08, 0.14), loc=(0.03, -0.2, 0.36), vary=0.03)
+    b.add("cyl", "#9aa3ae", seg=10, r1=0.05, depth=0.06, loc=(0.03, -0.56, 0.45), rot=R90, center=True, vary=0.02)
+    b.add("cyl", "#3ff0ff", seg=10, r1=0.032, depth=0.08, loc=(0.03, -0.6, 0.45), rot=R90, center=True, vary=0.02)
+    model("gun_laser", b.obj("gun_laser"))
+
+
+def crate():
+    """Vapenlådan: grön trälåda med metallhörn och gult band. Skjuts upp."""
+    b = B(311)
+    b.add("box", "#5d7040", scale=(1.7, 1.2, 1.1), loc=(0, 0, 0.55), vary=0.05)
+    for z in (0.2, 0.55, 0.9):
+        b.add("box", "#4a5a33", scale=(1.74, 1.24, 0.06), loc=(0, 0, z), vary=0.04)
+    for x in (-0.86, 0.86):
+        for y in (-0.6, 0.6):
+            b.add("box", "#8d949e", scale=(0.12, 0.12, 1.14), loc=(x, y, 0.57), vary=0.03)
+    b.add("box", "#f2c230", scale=(1.0, 1.26, 0.22), loc=(0, 0, 0.72), vary=0.03)
+    b.add("box", "#3c4a2a", scale=(1.6, 1.1, 0.08), loc=(0, 0, 1.14), vary=0.04)
+    return model("crate", b.obj("crate"))
 
 
 # ---------------------------------------------------------------- hinder och bana
@@ -141,11 +209,218 @@ def boss():
     return model("boss", parts)
 
 
+# ---------------------------------------------------------------- platserna: en uppsättning saker per bana
+
+def cactus(name, seed):
+    b = B(seed); r = b.rnd
+    g, g2 = "#4f8a3c", "#3f7430"
+    h = r.uniform(2.4, 3.4)
+    b.add("cyl", g, seg=8, r1=0.32, r2=0.28, depth=h, vary=0.06, top=g2)
+    b.add("ico", g, scale=(0.28, 0.28, 0.2), loc=(0, 0, h), vary=0.05)
+    for side in (-1, 1):
+        if r.random() < 0.85:
+            z = r.uniform(1.0, h - 0.8)
+            b.add("cyl", g2, seg=8, r1=0.18, depth=0.55, loc=(side * 0.3, 0, z), rot=(0, side * math.pi / 2, 0), vary=0.05)
+            b.add("cyl", g, seg=8, r1=0.18, depth=r.uniform(0.6, 1.1), loc=(side * 0.8, 0, z - 0.1), vary=0.05)
+            b.add("ico", g, scale=0.17, loc=(side * 0.8, 0, z + 0.95), vary=0.04)
+    for k in range(3):
+        b.add("ico", "#f28fb0", scale=0.08, loc=(r.uniform(-0.15, 0.15), r.uniform(-0.15, 0.15), h + 0.17), vary=0.05)
+    return model(name, b.obj(name))
+
+
+def rock(name, seed, col, top=None, sx=1.6, sz=1.0):
+    b = B(seed)
+    b.add("ico", col, scale=(sx, sx * 0.8, sz), loc=(0, 0, sz * 0.45), sub=1, jitter=0.18 * sx, vary=0.08, top=top)
+    b.add("ico", col, scale=(sx * 0.55, sx * 0.5, sz * 0.6), loc=(sx * 0.7, sx * 0.2, sz * 0.25), sub=1, jitter=0.1 * sx, vary=0.08, top=top)
+    return model(name, b.obj(name))
+
+
+def dune():
+    b = B(401)
+    b.add("ico", "#e6c68a", scale=(9, 5, 2.6), sub=2, jitter=0.25, vary=0.04, top="#f1d8a4")
+    return model("dune", b.obj("dune"))
+
+
+def mesa():
+    b = B(402)
+    layers = ["#b5603a", "#c9774a", "#a8532f", "#d08a5a", "#b9673e"]
+    for i, c in enumerate(layers):
+        w = 14 - i * 1.2
+        b.add("cyl", c, seg=9, r1=w, r2=w - 0.8, depth=3.0, loc=(0, 0, i * 3.0), jitter=0.5, vary=0.05)
+    return model("mesa", b.obj("mesa"))
+
+
+def pine_snow(name, seed):
+    b = B(seed); r = b.rnd
+    h = r.uniform(4.5, 7)
+    b.add("cyl", "#5b4030", seg=6, r1=0.22, depth=1.2, vary=0.05)
+    for i in range(4):
+        z = 0.9 + i * h * 0.21
+        rr = (1.7 - i * 0.36) * h / 6
+        b.add("cone", "#2f5a43", seg=8, r1=rr, r2=rr * 0.25, depth=h * 0.3, loc=(0, 0, z), vary=0.06, top="#eef4fa")
+    b.add("cone", "#f4f8fc", seg=8, r1=0.32 * h / 6, depth=0.6, loc=(0, 0, 0.9 + 3 * h * 0.21 + h * 0.25), vary=0.03)
+    return model(name, b.obj(name))
+
+
+def mountain(name, seed, col, top):
+    b = B(seed)
+    b.add("cone", col, seg=9, r1=26, r2=1.5, depth=34, jitter=2.0, vary=0.06, top=top)
+    b.add("cone", col, seg=7, r1=16, r2=1.0, depth=22, loc=(14, 8, 0), jitter=1.4, vary=0.06, top=top)
+    return model(name, b.obj(name))
+
+
+def snowbank():
+    """Snövall längs vägkanten, 4 m lång (längs -Y)."""
+    b = B(411)
+    for k in range(4):
+        b.add("ico", "#f4f8fc", scale=(0.55, 0.75, 0.45), loc=(0, -0.5 - k * 1.0, 0.12), sub=1, jitter=0.06, vary=0.03)
+    return model("rail_snow", b.obj("rail_snow"))
+
+
+def stone_rail(name, col, seed):
+    b = B(seed)
+    for k in range(2):
+        b.add("box", col, scale=(0.5, 1.8, 0.6), loc=(0, -1.0 - k * 2.0, 0.3), taper=0.9, vary=0.07)
+    return model(name, b.obj(name))
+
+
+def wood_rail():
+    b = B(412)
+    for y in (-0.2, -2.2):
+        b.add("box", "#6b4a2b", scale=(0.18, 0.18, 1.0), loc=(0, y, 0.5), vary=0.06)
+    for z in (0.45, 0.85):
+        b.add("box", "#8a6038", scale=(0.1, 4.0, 0.12), loc=(0, -2.0, z), vary=0.06)
+    return model("rail_wood", b.obj("rail_wood"))
+
+
+def bridge_rail():
+    b = B(413)
+    b.add("box", "#e9edf2", scale=(0.25, 4.0, 0.12), loc=(0, -2.0, 0.95), vary=0.03)
+    b.add("box", "#d6dbe2", scale=(0.3, 4.0, 0.3), loc=(0, -2.0, 0.15), vary=0.03)
+    for k in range(5):
+        b.add("box", "#c3c9d1", scale=(0.08, 0.08, 0.8), loc=(0, -0.4 - k * 0.8, 0.55), vary=0.03)
+    return model("rail_bridge", b.obj("rail_bridge"))
+
+
+def palm(name, seed, b=None, at=(0, 0, 0)):
+    own = b is None
+    if own:
+        b = B(seed)
+    r = b.rnd
+    x, y, z = at
+    h = r.uniform(4.5, 6.5)
+    bend = r.uniform(0.4, 1.0)
+    n = 6
+    for i in range(n):
+        t = i / n
+        b.add("cyl", "#9b7a52" if i % 2 else "#86663f", seg=7, r1=0.24 - t * 0.08, depth=h / n + 0.05,
+              loc=(x + bend * t * t, y, z + t * h), rot=(0, bend * 0.25 * t, 0), vary=0.05)
+    tx, tz = x + bend, z + h
+    for k in range(7):
+        a = k * TAU / 7 + r.uniform(-0.2, 0.2)
+        L = r.uniform(1.8, 2.4)
+        b.add("box", "#3f8f3a", scale=(L, 0.5, 0.06), loc=(tx + math.cos(a) * L * 0.45, y + math.sin(a) * L * 0.45, tz - 0.35),
+              rot=(0, 0.45, a), vary=0.08, top="#5cae46")
+    b.add("ico", "#6b4a2b", scale=0.22, loc=(tx, y, tz - 0.2), vary=0.05)
+    if own:
+        return model(name, b.obj(name))
+
+
+def bush(name, seed, col):
+    b = B(seed); r = b.rnd
+    for k in range(4):
+        b.add("ico", col, scale=r.uniform(0.6, 1.0), loc=(r.uniform(-0.7, 0.7), r.uniform(-0.7, 0.7), 0.5), sub=1, jitter=0.08, vary=0.1)
+    return model(name, b.obj(name))
+
+
+def jungle_tree(name, seed):
+    b = B(seed); r = b.rnd
+    h = r.uniform(7, 10)
+    b.add("cyl", "#5a4230", seg=8, r1=0.6, r2=0.4, depth=h, vary=0.06)
+    for k in range(4):  # stödrötter
+        a = k * TAU / 4 + 0.4
+        b.add("box", "#4d3828", scale=(0.25, 1.3, 1.4), loc=(math.cos(a) * 0.6, math.sin(a) * 0.6, 0.6), rot=(0, 0, a + math.pi / 2), vary=0.05)
+    for k in range(6):
+        b.add("ico", r.choice(["#2f6b2c", "#3a7d33", "#265a26"]), scale=(r.uniform(2.0, 3.0), r.uniform(2.0, 3.0), r.uniform(1.2, 1.7)),
+              loc=(r.uniform(-1.8, 1.8), r.uniform(-1.8, 1.8), h + r.uniform(-0.6, 1.0)), sub=1, jitter=0.2, vary=0.08)
+    for k in range(4):  # lianer
+        b.add("box", "#3f7a2e", scale=(0.06, 0.06, r.uniform(2, 4)), loc=(r.uniform(-1.8, 1.8), r.uniform(-1.8, 1.8), h - 2), vary=0.08)
+    return model(name, b.obj(name))
+
+
+def lava_rock(name, seed):
+    b = B(seed); r = b.rnd
+    b.add("ico", "#2a2526", scale=(1.6, 1.3, 1.2), loc=(0, 0, 0.5), sub=1, jitter=0.3, vary=0.1)
+    for k in range(4):
+        b.add("box", "#ff7a1a", scale=(0.12, r.uniform(0.6, 1.2), 0.05), loc=(r.uniform(-0.8, 0.8), r.uniform(-0.6, 0.6), r.uniform(0.9, 1.4)),
+              rot=(r.uniform(-0.4, 0.4), 0, r.uniform(0, 3)), vary=0.05)
+    return model(name, b.obj(name))
+
+
+def volcano():
+    b = B(421)
+    b.add("cone", "#3a2c28", r1=40, r2=9, depth=36, seg=12, jitter=2.0, vary=0.08, top="#55403a")
+    b.add("cyl", "#ff6a14", seg=12, r1=8.2, depth=0.6, loc=(0, 0, 35.8), vary=0.05)
+    for k in range(5):
+        a = k * TAU / 5 + 0.3
+        b.add("box", "#ff8a24", scale=(1.2, 2.0, 24), loc=(math.cos(a) * 17, math.sin(a) * 17, 17), rot=(math.sin(a) * 0.55, -math.cos(a) * 0.55, 0), vary=0.08)
+    return model("volcano", b.obj("volcano"))
+
+
+def island():
+    b = B(431)
+    b.add("ico", "#e9d29a", scale=(6, 4.5, 1.4), sub=2, jitter=0.2, vary=0.04)
+    b.add("ico", "#4f9a45", scale=(3.6, 2.8, 1.6), loc=(0.5, 0, 0.6), sub=1, jitter=0.2, vary=0.08)
+    palm(None, 0, b=b, at=(-1.2, 0.6, 1.2))
+    palm(None, 0, b=b, at=(1.5, -0.8, 1.4))
+    return model("island", b.obj("island"))
+
+
+def lighthouse():
+    b = B(432)
+    b.add("ico", "#7d7f84", scale=(3.2, 3.2, 1.2), sub=1, jitter=0.25, vary=0.08)
+    for i in range(5):
+        b.add("cyl", "#f2f2f2" if i % 2 == 0 else "#c9302c", seg=12, r1=1.2 - i * 0.1, r2=1.1 - i * 0.1, depth=2.0, loc=(0, 0, 0.8 + i * 2.0), vary=0.03)
+    b.add("cyl", "#ffe68a", seg=12, r1=0.75, depth=1.0, loc=(0, 0, 10.8), vary=0.02)
+    b.add("cone", "#c9302c", seg=12, r1=0.95, depth=0.9, loc=(0, 0, 11.8), vary=0.03)
+    return model("lighthouse", b.obj("lighthouse"))
+
+
+def boat():
+    b = B(433)
+    b.add("box", "#f2f2f2", scale=(1.3, 4.2, 0.8), loc=(0, 0, 0.3), taper=1.15, vary=0.03)
+    b.add("box", "#2f6fb0", scale=(1.34, 4.24, 0.18), loc=(0, 0, 0.1), vary=0.03)
+    b.add("cyl", "#8a6038", seg=6, r1=0.07, depth=4.5, loc=(0, 0.3, 0.7), vary=0.03)
+    b.poly([(0, 0.3, 1.0), (0, 0.3, 5.0), (0, -1.6, 1.1)], [(0, 1, 2)], "#fbf7ee")
+    b.poly([(0, 0.3, 1.0), (0, -1.6, 1.1), (0, 0.3, 5.0)], [(0, 1, 2)], "#fbf7ee")
+    return model("boat", b.obj("boat"))
+
+
+def all_props():
+    cactus("cactus_a", 441); cactus("cactus_b", 442)
+    rock("rock_desert", 443, "#c99a62", top="#e0b97f")
+    dune(); mesa()
+    stone_rail("rail_stone", "#d0a874", 444)
+    pine_snow("pine_a", 451); pine_snow("pine_b", 452)
+    rock("rock_snow", 453, "#7e858f", top="#f4f8fc")
+    mountain("mountain", 454, "#6f7884", "#f4f8fc")
+    snowbank()
+    palm("palm", 461)
+    bush("bush", 462, "#3f8a37")
+    jungle_tree("jtree_a", 463); jungle_tree("jtree_b", 464)
+    rock("rock_moss", 465, "#6d6f66", top="#4f8a3c")
+    wood_rail()
+    lava_rock("lava_rock", 471)
+    volcano()
+    stone_rail("rail_basalt", "#2f2b2c", 472)
+    island(); lighthouse(); boat(); bridge_rail()
+
+
 # ---------------------------------------------------------------- kör
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    soldier("soldier_blue", "#2f7fe0", "#1f4f8f", 11)
+    soldier("soldier_blue", "#2f7fe0", "#1f4f8f", 11, gun_on=False)
     soldier("soldier_red", "#d8402f", "#8a2a20", 12)
     barrel()
     gatepost()
@@ -155,6 +430,9 @@ def main():
     tower("tower_c", 73, 7, 7, 30, "#6b7a8c")
     finish()
     boss()
+    guns()
+    crate()
+    all_props()
 
     def tree(o):
         return [o] + [c for ch in o.children for c in tree(ch)]
@@ -174,8 +452,8 @@ def main():
                                   export_animations=False, export_cameras=False, export_lights=False)
         print(f"EXPORT {root.name}.glb TRIS {tris}")
     for i, root in enumerate(MODELS):
-        root.location.x += (i % 6) * 6.0
-        root.location.y += (i // 6) * 14.0
+        root.location.x += (i % 8) * 12.0
+        root.location.y += (i // 8) * 30.0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "sifferkriget_models.blend"))
     print(f"EXPORT klart: {len(MODELS)} modeller, {total} trianglar totalt")
 

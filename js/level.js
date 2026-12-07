@@ -1,5 +1,5 @@
 // SIFFERKRIGET — banorna. Samma bana ur samma nummer. Vägen går mot -z.
-import { C } from './config.js';
+import { C, WEAPONS } from './config.js';
 
 export function mulberry32(a) {
   return function () {
@@ -71,14 +71,23 @@ export function makeLevel(level, start) {
     z -= 24;
   }
 
-  const plan = [gatePair, gatePair, triple];
-  const pool = [gatePair, gatePair, army, barrels, triple, army];
+  // vapenlådan: skjut sönder den så får truppen vapnet (eller mynt om man redan har ett bättre)
+  function crate() {
+    const can = WEAPONS.filter(w => w.tier > 0 && w.from <= level);
+    const w = rnd() < 0.6 ? can[can.length - 1] : pick(can);
+    const x = pick([-3.2, 0, 3.2]);
+    add({ kind: 'crate', x, z: z - 4, r: 1.0, hp: Math.round(fireAt(est) * (2.0 + hard * 1.2)), weapon: w.id, coins: 15 + level * 2 });
+    z -= 24;
+  }
+
+  const plan = [gatePair, crate, gatePair, triple];
+  const pool = [gatePair, gatePair, army, barrels, triple, army, crate];
   const segs = 5 + Math.min(5, Math.floor(level / 3));
-  for (let i = 3; i < segs; i++) plan.push(pick(pool));
+  for (let i = 4; i < segs; i++) plan.push(pick(pool));
   plan.push(gatePair, army);
   for (const f of plan) f();
 
-  for (const o of objs) if (o.kind === 'barrel') o.mhp = o.hp;
+  for (const o of objs) if (o.kind === 'barrel' || o.kind === 'crate') o.mhp = o.hp;
   const fire = (C.FIRE_BASE + C.FIRE_PER * Math.min(est, C.FIRE_CAP));
   const bossHp = Math.round(fire * (7 + level * 0.8) + level * 15);
   return { objs, length: -z + 10, bossZ: z - 22, bossHp, est };

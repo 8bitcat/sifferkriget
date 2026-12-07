@@ -1,9 +1,13 @@
 // SIFFERKRIGET — allt som syns: vägen över staden, truppen, portarna, arméerna, tunnorna och bossen.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { C } from './config.js';
+import { C, WEAPONS, weaponById } from './config.js';
+import { themeFor } from './themes.js';
 
-const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 'tower_a', 'tower_b', 'tower_c', 'finish', 'boss'];
+const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 'tower_a', 'tower_b', 'tower_c', 'finish', 'boss',
+  'gun_gevar', 'gun_kulspruta', 'gun_hagel', 'gun_raket', 'gun_laser', 'crate',
+  'cactus_a', 'cactus_b', 'rock_desert', 'dune', 'mesa', 'rail_stone', 'pine_a', 'pine_b', 'rock_snow', 'mountain', 'rail_snow',
+  'palm', 'bush', 'jtree_a', 'jtree_b', 'rock_moss', 'rail_wood', 'lava_rock', 'volcano', 'rail_basalt', 'island', 'lighthouse', 'boat', 'rail_bridge'];
 const lerp = (a, b, t) => a + (b - a) * t;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
@@ -17,7 +21,7 @@ export class Gfx {
     this.scene.background = new THREE.Color('#a8bdd6');
     this.scene.fog = new THREE.Fog('#b3c4da', 55, 190);
     this.cam = new THREE.PerspectiveCamera(52, 1, 0.5, 400);
-    this.scene.add(new THREE.HemisphereLight('#eaf2ff', '#59657a', 1.25));
+    this.hemi = new THREE.HemisphereLight('#eaf2ff', '#59657a', 1.25); this.scene.add(this.hemi);
     const sun = this.sun = new THREE.DirectionalLight('#fff4e0', 2.3);
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 20, bottom: -20, near: 1, far: 80 });
@@ -48,46 +52,87 @@ export class Gfx {
   // ---------------------------------------------------------------- en ny bana
   build(game) {
     if (this.world) this.scene.remove(this.world);
+    if (this.fx) { this.scene.remove(this.fx); this.fx = null; }
+    this.water = null;
     const W = this.world = new THREE.Group();
     this.scene.add(W);
     this.g = game;
     const len = game.lv.length + 140, z0 = 30, zc = z0 - len / 2;
-    // vägen: asfalt, gula kantlinjer, streckade filer
-    const road = new THREE.Mesh(new THREE.BoxGeometry(C.ROAD_W + 0.6, 1.2, len), new THREE.MeshStandardMaterial({ color: '#55585e', roughness: 0.95 }));
+    const T = this.theme = themeFor(game.level);
+    // himmel, dimma och ljus efter platsen
+    this.scene.background = new THREE.Color(T.sky);
+    this.scene.fog = new THREE.Fog(T.fog[0], T.fog[1], T.fog[2]);
+    this.hemi.color.set(T.hemi[0]); this.hemi.groundColor.set(T.hemi[1]); this.hemi.intensity = T.hemi[2];
+    this.sun.color.set(T.sun[0]); this.sun.intensity = T.sun[1];
+    // vägen: asfalt, kantlinjer, streckade filer
+    const road = new THREE.Mesh(new THREE.BoxGeometry(C.ROAD_W + 0.6, 1.2, len), new THREE.MeshStandardMaterial({ color: T.road, roughness: 0.95 }));
     road.position.set(0, -0.6, zc); road.receiveShadow = true; W.add(road);
-    const stripeMat = new THREE.MeshBasicMaterial({ color: '#e8b21c' });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: T.edge });
     for (const x of [-C.ROAD_W / 2 + 0.15, C.ROAD_W / 2 - 0.15]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, len), stripeMat); s.position.set(x, 0.01, zc); W.add(s); }
-    const dashGeo = new THREE.BoxGeometry(0.14, 0.02, 2.2), dashMat = new THREE.MeshBasicMaterial({ color: '#c9ccd2' });
+    const dashGeo = new THREE.BoxGeometry(0.14, 0.02, 2.2), dashMat = new THREE.MeshBasicMaterial({ color: T.dash });
     const dashes = new THREE.InstancedMesh(dashGeo, dashMat, Math.ceil(len / 6) * 2);
     let k = 0;
     for (let z = z0; z > z0 - len; z -= 6) for (const x of [-C.ROAD_W / 6, C.ROAD_W / 6]) { this.d.position.set(x, 0.01, z); this.d.rotation.set(0, 0, 0); this.d.scale.setScalar(1); this.d.updateMatrix(); dashes.setMatrixAt(k++, this.d.matrix); }
     dashes.count = k; W.add(dashes);
-    // räcken längs kanterna och pelare ner i dimman
-    const rails = new THREE.InstancedMesh(this.geo('railing'), this.mat, Math.ceil(len / 4) * 2); k = 0;
+    // kanten: räcken, stenar, snövallar eller staket
+    const rails = new THREE.InstancedMesh(this.geo(T.rail), this.mat, Math.ceil(len / 4) * 2); k = 0;
     for (let z = z0; z > z0 - len; z -= 4) for (const s of [-1, 1]) {
       this.d.position.set(s * (C.ROAD_W / 2 + 0.25), 0, z); this.d.rotation.set(0, s < 0 ? Math.PI : 0, 0); this.d.scale.setScalar(1); this.d.updateMatrix();
       if (s < 0) { this.d.position.z -= 4; this.d.updateMatrix(); }
       rails.setMatrixAt(k++, this.d.matrix);
     }
     rails.count = k; rails.castShadow = true; W.add(rails);
-    const pillarMat = new THREE.MeshStandardMaterial({ color: '#6c7686', roughness: 0.9 });
-    for (let z = z0 - 10; z > z0 - len; z -= 34) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(3.4, 90, 3.4), pillarMat); p.position.set(0, -46, z); W.add(p);
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(C.ROAD_W + 1, 1.6, 2), pillarMat); beam.position.set(0, -2, z); W.add(beam);
+    if (T.high) {
+      // vägen på pelare: över staden eller över havet
+      const pillarMat = new THREE.MeshStandardMaterial({ color: T.high.pillar, roughness: 0.9 });
+      const deep = T.high.water ? -T.high.waterY + 2 : 90;
+      for (let z = z0 - 10; z > z0 - len; z -= 34) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(3.4, deep, 3.4), pillarMat); p.position.set(0, -deep / 2 - 1, z); W.add(p);
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(C.ROAD_W + 1, 1.6, 2), pillarMat); beam.position.set(0, -2, z); W.add(beam);
+      }
+      if (T.high.mist) {
+        const fogMat = new THREE.MeshBasicMaterial({ color: T.high.mist, transparent: true, opacity: 0.42, depthWrite: false });
+        for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(500, len + 300), fogMat); f.rotation.x = -Math.PI / 2; f.position.set(0, -26 - i * 14, zc); W.add(f); }
+      }
+      if (T.high.water) {
+        this.water = new THREE.Mesh(new THREE.PlaneGeometry(700, len + 400, 1, 1), new THREE.MeshStandardMaterial({ color: T.high.water, roughness: 0.35, metalness: 0.1 }));
+        this.water.rotation.x = -Math.PI / 2; this.water.position.set(0, T.high.waterY, zc); this.water.receiveShadow = true; W.add(this.water);
+      }
+    } else {
+      // marken på båda sidor
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, len + 400), new THREE.MeshStandardMaterial({ color: T.ground, roughness: 1 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.02, zc); ground.receiveShadow = true; W.add(ground);
+      if (T.lava) {
+        // lavafloder som glöder vid sidan av vägen
+        const lavaMat = new THREE.MeshBasicMaterial({ color: T.lava });
+        for (const s of [-1, 1]) for (let z = z0; z > z0 - len - 100; z -= 26) {
+          const f = new THREE.Mesh(new THREE.PlaneGeometry(2.2 + Math.random() * 2, 18), lavaMat);
+          f.rotation.set(-Math.PI / 2, 0, (Math.random() - 0.5) * 0.8); f.position.set(s * (14 + Math.random() * 30), 0.01, z); W.add(f);
+        }
+      }
     }
-    // staden långt där nere
+    // sakerna vid sidan av vägen: höghus, kaktusar, granar, palmer, öar …
     const rnd = (a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; })(game.level * 31 + 7);
-    const kinds = ['tower_a', 'tower_b', 'tower_c'];
-    const per = Math.ceil(len / 10) * 2;
-    const towers = kinds.map(n => { const m = new THREE.InstancedMesh(this.geo(n), this.mat, per); m.count = 0; W.add(m); return m; });
-    for (let z = z0 + 40; z > z0 - len - 60; z -= 9) for (const s of [-1, 1]) {
-      const m = towers[Math.floor(rnd() * 3)];
-      this.d.position.set(s * (16 + rnd() * 70), -95 + rnd() * 30, z + rnd() * 6); this.d.rotation.set(0, rnd() * 3, 0); this.d.scale.setScalar(0.8 + rnd() * 0.6); this.d.updateMatrix();
-      if (m.count < per) m.setMatrixAt(m.count++, this.d.matrix);
+    for (const P of T.props) {
+      const meshes = P.m.map(n => { const m = new THREE.InstancedMesh(this.geo(n), this.mat, Math.ceil((len + 160) / P.step) * 2 + 2); m.count = 0; m.castShadow = !T.high; m.receiveShadow = true; W.add(m); return m; });
+      const cap = meshes[0].instanceMatrix.count;
+      for (let z = z0 + 60; z > z0 - len - 100; z -= P.step) for (const s of [-1, 1]) {
+        const m = meshes[Math.floor(rnd() * meshes.length)];
+        const y = P.y ? P.y[0] + rnd() * (P.y[1] - P.y[0]) : 0;
+        this.d.position.set(s * (P.x[0] + rnd() * (P.x[1] - P.x[0])), y, z + rnd() * P.step * 0.8); this.d.rotation.set(0, rnd() * 6.28, 0); this.d.scale.setScalar(P.s[0] + rnd() * (P.s[1] - P.s[0])); this.d.updateMatrix();
+        if (m.count < cap) m.setMatrixAt(m.count++, this.d.matrix);
+      }
     }
-    // dimbankar mellan vägen och staden
-    const fogMat = new THREE.MeshBasicMaterial({ color: '#dfe7f1', transparent: true, opacity: 0.42, depthWrite: false });
-    for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(500, len + 300), fogMat); f.rotation.x = -Math.PI / 2; f.position.set(0, -26 - i * 14, zc); W.add(f); }
+    // snö eller glöd i luften
+    this.fx = null;
+    if (T.fx) {
+      const n = 700, pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 60; pos[i * 3 + 1] = Math.random() * 25; pos[i * 3 + 2] = -Math.random() * 70 + 15; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const snow = T.fx === 'snow';
+      this.fx = new THREE.Points(geo, new THREE.PointsMaterial({ color: snow ? '#ffffff' : '#ff9a3a', size: snow ? 0.22 : 0.16, transparent: true, opacity: snow ? 0.9 : 0.85, depthWrite: false }));
+      this.fx.userData = { snow }; this.fx.frustumCulled = false; this.scene.add(this.fx);
+    }
 
     // portar, tunnor, väggar mellan filer
     this.gates = {}; this.barrels = {}; this.armyLbl = {};
@@ -98,6 +143,15 @@ export class Gfx {
         const m = this.clone('barrel'); m.position.set(o.x, 0, o.z); W.add(m);
         const lbl = this.label(); lbl.position.set(o.x, 3.0, o.z); W.add(lbl);
         this.barrels[o.id] = { m, lbl, shake: 0, shown: -1 };
+      }
+      if (o.kind === 'crate') {
+        // vapenlådan med vapnet svävande ovanför
+        const m = this.clone('crate'); m.position.set(o.x, 0, o.z); m.rotation.y = 0.15; W.add(m);
+        const gun = this.clone('gun_' + o.weapon), box = new THREE.Box3().setFromObject(gun), c = box.getCenter(new THREE.Vector3());
+        gun.position.sub(c); gun.rotation.set(0, 0, 0);
+        const spin = new THREE.Group(); spin.add(gun); spin.scale.setScalar(3.2); spin.position.set(o.x, 2.3, o.z); W.add(spin);
+        const lbl = this.label(); lbl.position.set(o.x, 3.8, o.z); W.add(lbl);
+        this.barrels[o.id] = { m, lbl, spin, icon: weaponById(o.weapon).icon, shake: 0, shown: -1 };
       }
       if (o.kind === 'lanes') for (const x of o.xs) {
         const w = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.9, o.z0 - o.z1), new THREE.MeshStandardMaterial({ color: '#c9ced6', roughness: 0.7 }));
@@ -115,7 +169,11 @@ export class Gfx {
     this.red = new THREE.InstancedMesh(this.geo('soldier_red'), this.mat, 1600); this.red.castShadow = true; this.red.frustumCulled = false; W.add(this.red);
     this.offs = [];                // varje blå soldats plats i formationen (följer målet mjukt)
     // skott och gnistor
-    this.bul = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 1.2), new THREE.MeshBasicMaterial({ color: '#fff27a', fog: false }), 260); this.bul.frustumCulled = false; W.add(this.bul);
+    this.bul = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#fff27a', fog: false }), 400); this.bul.frustumCulled = false; W.add(this.bul);
+    // vapnen i soldaternas händer: ett nät per vapen, bara det som bärs syns
+    this.guns = {};
+    for (const w of WEAPONS) { const m = new THREE.InstancedMesh(this.geo('gun_' + w.id), this.mat, C.SHOW_MAX); m.count = 0; m.frustumCulled = false; m.castShadow = true; W.add(m); this.guns[w.id] = m; }
+    this.curW = null;
     this.parts = []; this.partMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 500);
     this.partMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(500 * 3), 3); this.partMesh.frustumCulled = false; W.add(this.partMesh);
     this.camZ = 0; this.camX = 0;
@@ -176,7 +234,9 @@ export class Gfx {
     const p = b.m.position;
     this.burst(p.x, 1.2, p.z, '#ff9a2e', 30, 10); this.burst(p.x, 1.2, p.z, '#3a4a5c', 20, 8);
     b.m.visible = false; b.lbl.visible = false;
+    if (b.spin) { this.burst(p.x, 2.3, p.z, '#ffe066', 30, 9); b.spin.visible = false; }
   }
+  boom(x, z, r) { this.burst(x, 0.8, z, '#ff7a1a', 18, 3 + r * 3); this.burst(x, 0.8, z, '#ffd24a', 10, 2 + r * 2); this.burst(x, 0.6, z, '#4a4a4f', 8, 3); this.shake = Math.max(this.shake || 0, 0.12); }
   smash() { this.smashT = 0; }
 
   // ---------------------------------------------------------------- varje bild
@@ -192,11 +252,12 @@ export class Gfx {
         if (G.pulse > 0) { G.pulse = Math.max(0, G.pulse - dt * 6); }
         G.m.scale.setScalar(1 + G.pulse * 0.06);
         if (o.used) { G.fade = Math.max(0, G.fade - dt * 4); G.grp.scale.setScalar(Math.max(0.01, G.fade)); G.grp.visible = G.fade > 0; }
-      } else if (o.kind === 'barrel') {
+      } else if (o.kind === 'barrel' || o.kind === 'crate') {
         const B = this.barrels[o.id];
         if (o.dead) continue;
         const hp = Math.max(0, Math.ceil(o.hp));
-        if (hp !== B.shown) { this.setLabel(B.lbl, String(hp)); B.shown = hp; }
+        if (hp !== B.shown) { this.setLabel(B.lbl, B.icon ? `${B.icon} ${hp}` : String(hp), B.icon ? 'rgba(60,80,30,.85)' : undefined); B.shown = hp; }
+        if (B.spin) { B.spin.rotation.y = t * 1.6; B.spin.position.y = 2.3 + Math.sin(t * 2.5) * 0.15; }
         B.shake = Math.max(0, B.shake - dt);
         B.m.position.x = o.x + (B.shake > 0 ? Math.sin(t * 80) * 0.06 : 0);
       }
@@ -240,10 +301,19 @@ export class Gfx {
       this.blue.setMatrixAt(i, this.d.matrix);
     }
     this.blue.count = show; this.blue.instanceMatrix.needsUpdate = true;
+    // vapnet följer varje soldat
+    if (g.wpn !== this.curW) {
+      for (const id in this.guns) this.guns[id].count = 0;
+      this.curW = g.wpn; this.bul.material.color.set(g.wpn.bullet.col);
+    }
+    const gm = this.guns[g.wpn.id];
+    for (let i = 0; i < show; i++) { this.blue.getMatrixAt(i, this.m4 || (this.m4 = new THREE.Matrix4())); gm.setMatrixAt(i, this.m4); }
+    gm.count = show; gm.instanceMatrix.needsUpdate = true;
 
     // skott
     let bi = 0;
-    for (const b of g.bullets) { if (bi >= 260) break; this.d.position.set(b.x, 0.62, b.z); this.d.rotation.set(0, 0, 0); this.d.scale.setScalar(1); this.d.updateMatrix(); this.bul.setMatrixAt(bi++, this.d.matrix); }
+    const bs = g.wpn.bullet;
+    for (const b of g.bullets) { if (bi >= 400) break; this.d.position.set(b.x, 0.62, b.z); this.d.rotation.set(0, Math.atan2(-b.vx, b.vz), 0); this.d.scale.set(bs.w, bs.w, bs.l); this.d.updateMatrix(); this.bul.setMatrixAt(bi++, this.d.matrix); }
     this.bul.count = bi; this.bul.instanceMatrix.needsUpdate = true;
 
     // bossen
@@ -281,6 +351,16 @@ export class Gfx {
     this.cam.lookAt(this.camX * 0.6, 0, this.camZ - (land ? 17 : 11));
     if (this.camOverride) { const o = this.camOverride; this.cam.position.set(g.x + o.pos[0], o.pos[1], g.z + o.pos[2]); this.cam.lookAt(g.x + o.look[0], o.look[1], g.z + o.look[2]); }
     this.sun.position.set(this.camX + 8, 24, this.camZ + 6); this.sun.target.position.set(this.camX, 0, this.camZ - 8);
+    if (this.fx) {
+      // snöflingor faller, glöd stiger; lagret följer truppen
+      const P = this.fx.geometry.attributes.position, A = P.array, snow = this.fx.userData.snow;
+      for (let i = 0; i < A.length; i += 3) {
+        A[i + 1] += (snow ? -2.2 : 1.6) * dt; A[i] += Math.sin(t + i) * (snow ? 0.6 : 0.3) * dt;
+        if (A[i + 1] < 0) A[i + 1] += 25; if (A[i + 1] > 25) A[i + 1] -= 25;
+      }
+      P.needsUpdate = true; this.fx.position.set(this.camX, 0, this.camZ);
+    }
+    if (this.water) this.water.position.y = this.theme.high.waterY + Math.sin(t * 0.8) * 0.08;
     this.r.render(this.scene, this.cam);
   }
 

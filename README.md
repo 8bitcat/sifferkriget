@@ -6,7 +6,10 @@ Ett litet trupp-spel för iPhone och webben. Du styr en blå trupp längs en vä
 - **Truppen skjuter själv.** Skott på en port gör den bättre, och en minusport kan skjutas om till plus.
 - **Tunnor** står i vägen för de stora gula portarna. Skjut sönder dem innan ni kommer fram, annars krossas soldater.
 - **Röda arméer** möter er på vägen, man mot man.
+- **Vapenlådor** står på vägen. Skjut sönder en så får truppen vapnet i den: kulspruta, hagelgevär,
+  raketgevär (sprängverkan) eller laser (går igenom flera). Ett nytt vapen sparas och kan väljas som startvapen i menyn.
 - **Bossen** väntar i slutet av varje bana.
+- **Sex platser** i tur och ordning: Staden, Öknen, Djungeln, Snöfjället, Havsbron och Vulkanen (`js/themes.js`).
 
 Mynten köper uppgraderingar i menyn: fler soldater vid start, mer skada och snabbare eld.
 
@@ -23,7 +26,8 @@ via `python tools/run_blender.py art/build_models.py`).
 
 ```
 node tools/bot-test.mjs     # en bot spelar banorna, utan grafik
-node tools/shot.mjs "" 3 triple   # skärmbilder i shots/
+node tools/shot.mjs "" 3 triple   # skärmbilder i shots/ (LAND=1 för liggande)
+node tools/places.mjs             # alla sex platserna och vapnen
 ```
 
 ## iPhone

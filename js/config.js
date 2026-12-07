@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const C = {
   ROAD_W: 10,            // vägens bredd (x från -5 till 5)
@@ -24,3 +24,20 @@ export const UPGRADES = [
   { id: 'dmg', name: 'Skärpa', icon: '💥', desc: 'Skotten gör mer skada', base: 40, step: 1.6, val: l => 1 + l * 0.35, fmt: v => `${v.toFixed(2)}× skada` },
   { id: 'rate', name: 'Eldtakt', icon: '⚡', desc: 'Fler skott per sekund', base: 40, step: 1.6, val: l => 1 + l * 0.15, fmt: v => `${v.toFixed(2)}× skott` },
 ];
+
+// vapnen: hittas i vapenlådor på vägen (skjut sönder lådan), och sparas så att man kan börja med dem.
+//   rate = skott per sekund gånger, dmg = skada per kula, pellets = kulor per skott, spread = spridning (radianer),
+//   speed/range = kulans fart och räckvidd, pierce = hur många saker en kula går igenom, splash = sprängradie
+export const WEAPONS = [
+  { id: 'gevar', name: 'Gevär', icon: '🔫', tier: 0, from: 1, rate: 1, dmg: 1, pellets: 1, spread: 0, speed: 48, range: 34, pierce: 1, splash: 0,
+    bullet: { col: '#fff27a', w: 0.13, l: 1.2 } },
+  { id: 'kulspruta', name: 'Kulspruta', icon: '🎯', tier: 1, from: 1, rate: 2.3, dmg: 0.62, pellets: 1, spread: 0.04, speed: 56, range: 34, pierce: 1, splash: 0,
+    bullet: { col: '#ffc23a', w: 0.1, l: 1.0 } },
+  { id: 'hagel', name: 'Hagelgevär', icon: '💥', tier: 2, from: 3, rate: 0.55, dmg: 0.62, pellets: 5, spread: 0.2, speed: 44, range: 22, pierce: 1, splash: 0,
+    bullet: { col: '#ffe9b0', w: 0.11, l: 0.5 } },
+  { id: 'raket', name: 'Raketgevär', icon: '🚀', tier: 3, from: 5, rate: 0.24, dmg: 6.5, pellets: 1, spread: 0, speed: 30, range: 40, pierce: 1, splash: 2.6,
+    bullet: { col: '#ff6a2a', w: 0.28, l: 0.9 } },
+  { id: 'laser', name: 'Laser', icon: '⚡', tier: 4, from: 8, rate: 1.15, dmg: 1.45, pellets: 1, spread: 0, speed: 90, range: 40, pierce: 3, splash: 0,
+    bullet: { col: '#3ff0ff', w: 0.08, l: 3.0 } },
+];
+export const weaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];

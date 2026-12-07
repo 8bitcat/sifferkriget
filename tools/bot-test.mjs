@@ -1,7 +1,7 @@
 // En enkel bot spelar banorna: väljer den bästa porten framför sig, i trippeln storfilen om tunnan går att skjuta sönder.
 import { Game } from '../js/game.js';
 import { applyOp } from '../js/level.js';
-const up = { dmg: +(process.argv[3] || 1), rate: +(process.argv[4] || 1) };
+const up = { dmg: +(process.argv[3] || 1), rate: +(process.argv[4] || 1), weapon: process.env.WPN || 'gevar' };
 for (let level = 1; level <= +(process.argv[2] || 12); level++) {
   const start = 3 + Math.floor(level / 3) * 2;
   const g = new Game(level, start, up);
@@ -25,5 +25,5 @@ for (let level = 1; level <= +(process.argv[2] || 12); level++) {
     g.step(0.05);
     maxN = Math.max(maxN, g.n);
   }
-  console.log(`bana ${level}: ${g.state.padEnd(4)} start ${start}, störst ${maxN}, kvar ${g.n}, bossliv ${Math.max(0, Math.round(g.boss.hp))}/${g.boss.mhp}, mynt ${g.coins}, tid ${Math.round(g.t)} s, längd ${Math.round(g.lv.length)} m`);
+  console.log(`bana ${level}: ${g.state.padEnd(4)} start ${start}, störst ${maxN}, kvar ${g.n}, bossliv ${Math.max(0, Math.round(g.boss.hp))}/${g.boss.mhp}, mynt ${g.coins}, tid ${Math.round(g.t)} s, längd ${Math.round(g.lv.length)} m, vapen ${g.wpn.id}`);
 }

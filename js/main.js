@@ -1,12 +1,13 @@
 // SIFFERKRIGET — meny, styrning, mätare, sparning.
-import { C, UPGRADES, VERSION } from './config.js';
+import { C, UPGRADES, VERSION, WEAPONS, weaponById } from './config.js';
+import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
 import { sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
 const LS = 'sifferkriget';
-const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1 }, JSON.parse(localStorage.getItem(LS) || '{}'));
+const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar' }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => Math.round(u.base * Math.pow(u.step, save.up[u.id]));
@@ -17,7 +18,7 @@ window.__sk = { G, gfx, save };
 
 // ------------------------------------------------------------------ meny
 function renderMenu() {
-  $('menuLevel').textContent = `Bana ${save.level}`;
+  $('menuLevel').textContent = `Bana ${save.level} · ${themeFor(save.level).name}`;
   $('coins').textContent = save.coins;
   $('menuCoins').textContent = save.coins;
   const box = $('ups'); box.innerHTML = '';
@@ -28,19 +29,37 @@ function renderMenu() {
     b.onclick = () => { if (save.coins < cost) return; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); renderMenu(); };
     box.appendChild(b);
   }
+  // vapnen man har hittat: välj vilket truppen börjar med
+  const wb = $('wpns'); wb.innerHTML = '';
+  for (const w of WEAPONS) {
+    const have = save.weapons.includes(w.id), b = document.createElement('button');
+    b.className = 'wp' + (save.wpn === w.id ? ' on' : '') + (have ? '' : ' locked');
+    b.innerHTML = have ? `<span>${w.icon}</span><small>${w.name}</small>` : `<span>🔒</span><small>Bana ${w.from}+</small>`;
+    b.title = have ? w.name : `Hittas i vapenlådor från bana ${w.from}`;
+    b.onclick = () => { if (!have) return; save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu(); };
+    wb.appendChild(b);
+  }
 }
-function showMenu() { $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false; renderMenu(); }
+function showMenu() {
+  $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false;
+  // nästa banas plats syns bakom menyn
+  G.game = new Game(save.level, upVal('start'), { dmg: 1, rate: 1, weapon: save.wpn }, () => {});
+  gfx.build(G.game);
+  renderMenu();
+}
 $('play').onclick = () => { sfx.init(); start(); };
 $('next').onclick = () => { sfx.init(); showMenu(); };
 $('ver').textContent = 'v' + VERSION;
 
 function start() {
-  const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate') }, onEvent);
+  const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: save.wpn }, onEvent);
   gfx.build(g);
   G.target = 0;
   $('menu').hidden = true; $('result').hidden = true; $('hud').classList.remove('dim');
   $('lvl').textContent = `Bana ${save.level}`;
   $('bossBox').hidden = true;
+  $('wpn').textContent = g.wpn.icon;
+  banner(`Bana ${save.level}`, themeFor(save.level).name);
   G.playing = true;
 }
 
@@ -73,6 +92,18 @@ function onEvent(ev) {
     case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); break;
     case 'barrelHit': gfx.barrelHit(ev.id); if (Math.random() < 0.3) sfx.thud(); break;
     case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
+    case 'crate': {
+      gfx.barrelDead(ev.id); sfx.boom();
+      if (ev.weapon) {
+        const w = weaponById(ev.weapon);
+        sfx.weapon(); $('wpn').textContent = w.icon;
+        const fresh = !save.weapons.includes(w.id);
+        if (fresh) { save.weapons.push(w.id); store(); }
+        banner(`${w.icon} ${w.name}!`, fresh ? 'Nytt vapen – du kan börja med det i menyn' : 'Truppen bytte vapen');
+      } else floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin');
+      break;
+    }
+    case 'boom': gfx.boom(ev.x, ev.z, ev.r); sfx.rocket(); break;
     case 'crush': gfx.burst(g.x, 0.6, g.z - 1, '#2f7fe0', ev.k * 2, 4); break;
     case 'armyHit': gfx.burst(ev.x, 0.7, ev.z, '#d8402f', 3, 4); break;
     case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); break;
@@ -83,13 +114,17 @@ function onEvent(ev) {
     case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
   }
 }
+function banner(big, small) {
+  const b = $('banner'); b.innerHTML = `<b>${big}</b><small>${small}</small>`;
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
 function endLevel(won) {
   const g = G.game;
   G.playing = false;
   if (won) {
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
     $('resTitle').textContent = 'Bana klar!';
-    $('resText').innerHTML = `${g.n} soldater kom fram.<br>Du fick <b>🪙 ${g.coins}</b>.`;
+    $('resText').innerHTML = `${g.n} soldater kom fram.<br>Du fick <b>🪙 ${g.coins}</b>.<br><small>Nästa: ${themeFor(save.level).name}</small>`;
     $('next').textContent = 'Vidare';
   } else {
     const consolation = Math.round(g.coins * 0.5);
@@ -145,9 +180,6 @@ addEventListener('resize', () => gfx.resize());
 gfx.resize();
 gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(() => {
   $('loading').hidden = true;
-  // en bana i bakgrunden bakom menyn
-  G.game = new Game(save.level, upVal('start'), { dmg: 1, rate: 1 }, () => {});
-  gfx.build(G.game);
   showMenu();
   loop();
 });

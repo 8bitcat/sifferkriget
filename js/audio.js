@@ -35,5 +35,7 @@ export const sfx = {
   boss() { tone(110, 0.8, 'sawtooth', 0.14, -30); tone(82, 0.9, 'sawtooth', 0.12, -20, 0.1); },
   won() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.18, 0, i * 0.12)); },
   lost() { [392, 330, 262].forEach((f, i) => tone(f, 0.35, 'sine', 0.18, 0, i * 0.18)); },
+  weapon() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'square', 0.09, 0, i * 0.06)); },
+  rocket() { noise(0.35, 500, 0.3); tone(80, 0.3, 'sine', 0.25, -40); },
   coin() { tone(988, 0.06, 'square', 0.08); tone(1319, 0.1, 'square', 0.08, 0, 0.06); },
 };

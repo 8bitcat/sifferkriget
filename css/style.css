@@ -58,3 +58,19 @@ h2 { margin: 0 0 8px; font-size: 30px; }
   .hint { margin-top: 8px; }
   #bossBox { top: calc(env(safe-area-inset-top) + 48px); }
 }
+
+/* vapnet uppe till vänster under banan, och stora meddelanden mitt på */
+#wpnBox { position: absolute; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 56px); font-size: 22px; padding: 4px 10px; transition: opacity .3s; }
+#hud.dim #wpnBox { opacity: 0; }
+#banner { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); text-align: center; opacity: 0; pointer-events: none; white-space: nowrap; }
+#banner b { display: block; font-size: 40px; font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 18px rgba(0,0,0,.25); }
+#banner small { display: block; font-size: 17px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.5); margin-top: 4px; }
+#banner.show { animation: banner 2.2s ease-out forwards; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 20% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.wtitle { font-size: 13px; font-weight: 800; opacity: .75; margin: 0 0 6px; text-align: left; padding-left: 4px; }
+#wpns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+.wp { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.2); color: #fff; border-radius: 12px; padding: 6px 2px; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.wp span { font-size: 22px; } .wp small { font-size: 10px; font-weight: 700; opacity: .85; }
+.wp.on { border-color: #ffd84a; background: rgba(255,216,74,.18); }
+.wp.locked { opacity: .45; }
+@media (max-height: 500px) { #wpns { margin-bottom: 8px; } .wp span { font-size: 18px; } #wpnBox { top: calc(env(safe-area-inset-top) + 50px); } }

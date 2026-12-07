@@ -1,5 +1,5 @@
 // SIFFERKRIGET — reglerna för en bana. Ingen grafik, så den går att prova i node.
-import { C } from './config.js';
+import { C, WEAPONS, weaponById } from './config.js';
 import { makeLevel, applyOp } from './level.js';
 
 export class Game {
@@ -17,6 +17,7 @@ export class Game {
     this.state = 'run';              // run → boss → won | lost
     this.boss = { z: this.lv.bossZ, hp: this.lv.bossHp, mhp: this.lv.bossHp, cd: 1.5, atk: 0 };
     this.lane = null;                // fil man är låst i (bland väggarna)
+    this.wpn = weaponById(up.weapon);  // vapnet truppen bär
   }
   radius() { return 0.3 + 0.23 * Math.sqrt(Math.min(this.n, C.SHOW_MAX)); }
 
@@ -61,13 +62,13 @@ export class Game {
           for (const p of this.objs) if (p.kind === 'gate' && p !== o && Math.abs(p.z - o.z) < 0.01) p.used = 1;
         } else if (this.z < o.z - 1) o.used = 1;
       }
-      if (o.kind === 'barrel' && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
+      if ((o.kind === 'barrel' || o.kind === 'crate') && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
         const k = Math.min(this.n, C.BARREL_CRUSH * dt + (this.crushAcc || 0));
         const whole = Math.floor(k); this.crushAcc = k - whole;
         this.n -= whole; o.hp -= whole;
         this.z = Math.max(this.z, o.z + o.r + r * 0.6 - 0.05);   // tunnan stoppar truppen
         if (whole) this.emit({ e: 'crush', id: o.id, k: whole });
-        if (o.hp <= 0) this.killBarrel(o);
+        if (o.hp <= 0) this.killBox(o);
       }
       if (o.kind === 'army') {
         if (o.near === undefined) o.near = 0;
@@ -104,11 +105,18 @@ export class Game {
 
     // skjuta
     if (this.n > 0) {
-      this.fireAcc += dt * (C.FIRE_BASE + C.FIRE_PER * Math.min(this.n, C.FIRE_CAP)) * this.rate;
+      const w = this.wpn;
+      this.fireAcc += dt * (C.FIRE_BASE + C.FIRE_PER * Math.min(this.n, C.FIRE_CAP)) * this.rate * w.rate;
       while (this.fireAcc >= 1) {
         this.fireAcc -= 1;
         const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * r * 0.8;
-        this.bullets.push({ id: this.bid++, x: this.x + Math.cos(a) * rr, z: this.z - r * 0.5 + Math.sin(a) * rr * 0.4, d: 0 });
+        const x = this.x + Math.cos(a) * rr, z = this.z - r * 0.5 + Math.sin(a) * rr * 0.4;
+        for (let k = 0; k < w.pellets; k++) {
+          // hagel sprids jämnt i en solfjäder, de andra lite slumpvis
+          const ang = w.pellets > 1 ? (k / (w.pellets - 1) - 0.5) * 2 * w.spread + (Math.random() - 0.5) * 0.05 : (Math.random() - 0.5) * 2 * w.spread;
+          this.bullets.push({ id: this.bid++, x, z, vx: Math.sin(ang) * w.speed, vz: Math.cos(ang) * w.speed, d: 0, range: w.range,
+            dmg: this.dmg * w.dmg, left: w.pierce, splash: w.splash, hits: w.pierce > 1 ? [] : null });
+        }
       }
     }
     this.stepBullets(dt);
@@ -122,44 +130,68 @@ export class Game {
     if (this.n !== N0) this.emit({ e: 'count', n: this.n });
   }
 
-  killBarrel(o) {
-    o.dead = 1; this.coins += o.coins;
+  killBox(o) {
+    o.dead = 1;
+    if (o.kind === 'crate') {
+      // vapenlådan: ett bättre vapen byts in direkt, annars blir det mynt
+      const w = weaponById(o.weapon), better = w.tier > this.wpn.tier;
+      if (better) this.wpn = w; else this.coins += o.coins;
+      this.emit({ e: 'crate', id: o.id, x: o.x, z: o.z, weapon: better ? w.id : null, coins: better ? 0 : o.coins });
+      return;
+    }
+    this.coins += o.coins;
     this.emit({ e: 'barrel', id: o.id, x: o.x, z: o.z, coins: o.coins });
   }
 
+  // raketens sprängning: allt i närheten tar skada
+  blast(x, z, rad, dmg, skip) {
+    this.emit({ e: 'boom', x, z, r: rad });
+    for (const o of this.objs) {
+      if (o.dead || o === skip) continue;
+      if ((o.kind === 'barrel' || o.kind === 'crate') && Math.hypot(o.x - x, o.z - z) < rad + o.r) { o.hp -= dmg * 0.6; if (o.hp <= 0) this.killBox(o); }
+      if (o.kind === 'army' && o.count > 0 && x > o.x0 - rad && x < o.x1 + rad && z < o.z + rad && z > o.z - o.depth - rad) this.hurtArmy(o, dmg * 0.8, x);
+    }
+    if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < 2.6 + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
+  }
+  hurtArmy(o, dmg, x) {
+    o.hp = (o.hp || 0) + dmg;          // skada samlas: en röd soldat per helt skott
+    const k = Math.min(o.count, Math.floor(o.hp)); o.hp -= k; o.count -= k;
+    o.depth = Math.max(1, o.count / ((o.x1 - o.x0) * 2.2));
+    this.emit({ e: 'armyHit', id: o.id, x, z: o.z, k });
+    if (o.count <= 0) { o.dead = 1; this.emit({ e: 'armyDead', id: o.id }); }
+  }
+
   stepBullets(dt) {
-    const step = C.BULLET_SPEED * dt;
     for (let i = this.bullets.length - 1; i >= 0; i--) {
       const b = this.bullets[i], z0 = b.z;
-      b.z -= step; b.d += step;
+      b.z -= b.vz * dt; b.x += b.vx * dt; b.d += b.vz * dt;
       let hit = null;
-      // första sak skottet passerar
+      // första sak kulan passerar (laserns kulor går igenom flera)
       for (const o of this.objs) {
-        if (o.dead || o.used) continue;
+        if (o.dead || o.used || (b.hits && b.hits.includes(o.id))) continue;
         if (o.kind === 'gate' && !o.big && o.op !== 'x' && o.op !== '/' && z0 >= o.z && b.z <= o.z && b.x >= o.x0 && b.x <= o.x1) {
           // en träff gör porten bättre: −5 blir −4.5 … och till sist plus
-          if (o.op === '-') { o.v -= C.GATE_HIT; if (o.v <= 0) { o.op = '+'; o.v = -o.v; } }
-          else o.v += C.GATE_HIT;
+          const d = C.GATE_HIT * Math.min(2, Math.max(0.6, b.dmg / this.dmg));
+          if (o.op === '-') { o.v -= d; if (o.v <= 0) { o.op = '+'; o.v = -o.v; } }
+          else o.v += d;
           hit = o; this.emit({ e: 'gateHit', id: o.id }); break;
         }
-        if (o.kind === 'barrel' && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
-          o.hp -= this.dmg; hit = o; this.emit({ e: 'barrelHit', id: o.id });
-          if (o.hp <= 0) this.killBarrel(o);
+        if ((o.kind === 'barrel' || o.kind === 'crate') && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
+          o.hp -= b.dmg; hit = o; this.emit({ e: 'barrelHit', id: o.id });
+          if (o.hp <= 0) this.killBox(o);
           break;
         }
         if (o.kind === 'army' && o.count > 0 && b.x >= o.x0 && b.x <= o.x1 && z0 >= o.z && b.z <= o.z) {
-          o.hp = (o.hp || 0) + this.dmg;          // skada samlas: en röd soldat per helt skott
-          const k = Math.min(o.count, Math.floor(o.hp)); o.hp -= k; o.count -= k;
-          o.depth = Math.max(1, o.count / ((o.x1 - o.x0) * 2.2));
-          hit = o; this.emit({ e: 'armyHit', id: o.id, x: b.x, z: o.z, k });
-          if (o.count <= 0) { o.dead = 1; this.emit({ e: 'armyDead', id: o.id }); }
-          break;
+          this.hurtArmy(o, b.dmg, b.x); hit = o; break;
         }
       }
-      if (!hit && this.state !== 'run' && this.boss.hp > 0 && z0 >= this.boss.z && b.z <= this.boss.z + 1 && Math.abs(b.x) < 2.6) {
-        this.boss.hp -= this.dmg; hit = this.boss; this.emit({ e: 'bossHit' });
+      if (!hit && this.state !== 'run' && this.boss.hp > 0 && z0 >= this.boss.z && b.z <= this.boss.z + 1 && Math.abs(b.x) < 2.6 && !(b.hits && b.hits.includes(-1))) {
+        this.boss.hp -= b.dmg; hit = this.boss; this.emit({ e: 'bossHit' });
       }
-      if (hit || b.d > C.BULLET_RANGE) this.bullets.splice(i, 1);
+      if (hit && b.splash) this.blast(b.x, b.z, b.splash, b.dmg, hit);
+      let gone = b.d > b.range;
+      if (hit) { if (b.hits) b.hits.push(hit === this.boss ? -1 : hit.id); if (--b.left <= 0) gone = true; }
+      if (gone) this.bullets.splice(i, 1);
     }
   }
 }
