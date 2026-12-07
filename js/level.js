@@ -43,10 +43,11 @@ export function makeLevel(level, start) {
   }
   // reklamfilmens bild: en rad +1-portar i ena kanten, en röd armé i mitten och en tunna som spärrar storportarna
   function triple() {
-    const side = rnd() < 0.5 ? -1 : 1, len = 34;
+    const side = rnd() < 0.5 ? -1 : 1;
     const colX = side < 0 ? [-H, L3] : [-L3, H], bigX = side < 0 ? [-L3, H] : [-H, L3];
-    const n = ri(7, 10), small = level >= 4 && rnd() < 0.5 ? 2 : 1;
-    for (let i = 0; i < n; i++) add({ kind: 'gate', x0: colX[0], x1: colX[1], z: z - 3 - i * 3.2, op: '+', v: small, small: 1 });
+    // en lång rad +1:or tätt efter varandra (reklamfilmens kännetecken)
+    const n = ri(16, 22), small = level >= 4 && rnd() < 0.5 ? 2 : 1, len = Math.max(34, 8 + n * 2.3);
+    for (let i = 0; i < n; i++) add({ kind: 'gate', x0: colX[0], x1: colX[1], z: z - 3 - i * 2.3, op: '+', v: small, small: 1 });
     const army = Math.max(8, Math.round(est * (0.7 + hard * 0.5) + level * 4));
     add({ kind: 'army', x0: L3, x1: -L3, z: z - 4, count: army, depth: Math.max(4, army / 9), march: 1.2 });
     const bx = (bigX[0] + bigX[1]) / 2;

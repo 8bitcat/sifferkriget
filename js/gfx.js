@@ -90,8 +90,9 @@ export class Gfx {
     for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(500, len + 300), fogMat); f.rotation.x = -Math.PI / 2; f.position.set(0, -26 - i * 14, zc); W.add(f); }
 
     // portar, tunnor, väggar mellan filer
-    this.gates = {}; this.barrels = {};
+    this.gates = {}; this.barrels = {}; this.armyLbl = {};
     for (const o of game.objs) {
+      if (o.kind === 'army') { const lbl = this.label(); lbl.visible = false; W.add(lbl); this.armyLbl[o.id] = { lbl, shown: -1 }; }
       if (o.kind === 'gate') this.makeGate(o);
       if (o.kind === 'barrel') {
         const m = this.clone('barrel'); m.position.set(o.x, 0, o.z); W.add(m);
@@ -154,10 +155,10 @@ export class Gfx {
     sp.scale.set(2.6, 0.98, 1); sp.userData = { cv, t };
     return sp;
   }
-  setLabel(sp, text) {
+  setLabel(sp, text, bg = 'rgba(20,24,32,.78)') {
     const { cv, t } = sp.userData, x = cv.getContext('2d');
     x.clearRect(0, 0, 256, 96);
-    x.fillStyle = 'rgba(20,24,32,.78)'; x.beginPath(); x.roundRect(18, 14, 220, 68, 30); x.fill();
+    x.fillStyle = bg; x.beginPath(); x.roundRect(18, 14, 220, 68, 30); x.fill();
     x.font = '900 52px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(text, 128, 50);
     t.needsUpdate = true;
   }
@@ -216,6 +217,16 @@ export class Gfx {
       }
     }
     this.red.count = ri; this.red.instanceMatrix.needsUpdate = true;
+    // röd skylt med arméns storlek ovanför framkanten
+    for (const o of g.objs) {
+      if (o.kind !== 'army') continue;
+      const A = this.armyLbl[o.id];
+      A.lbl.visible = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
+      if (!A.lbl.visible) continue;
+      const n = Math.ceil(o.count);
+      if (n !== A.shown) { this.setLabel(A.lbl, String(n), '#d8402f'); A.shown = n; }
+      A.lbl.position.set((o.x0 + o.x1) / 2, 2.4, o.z + 0.5);
+    }
 
     // blå truppen: solrosmönster runt mitten
     const show = Math.min(g.n, C.SHOW_MAX), spread = 0.43;
@@ -261,12 +272,13 @@ export class Gfx {
     this.partMesh.count = this.parts.length; this.partMesh.instanceMatrix.needsUpdate = true; if (this.partMesh.instanceColor) this.partMesh.instanceColor.needsUpdate = true;
 
     // kameran: bakom och ovanför, drar sig bakåt när truppen växer och vid bossen
-    const asp = this.cam.aspect, far = (asp < 0.7 ? 1.25 : 1) * (1 + Math.min(0.45, r * 0.06)) * (g.state === 'boss' ? 1.15 : 1);
+    const asp = this.cam.aspect, far = (asp < 0.7 ? 1.25 : asp > 1.3 ? 0.74 : 1) * (1 + Math.min(0.45, r * 0.06)) * (g.state === 'boss' ? 1.15 : 1);
     this.camZ = lerp(this.camZ, g.z, Math.min(1, dt * 8)); this.camX = lerp(this.camX, g.x * 0.35, Math.min(1, dt * 4));
     this.shake = Math.max(0, (this.shake || 0) - dt);
     const sh = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
-    this.cam.position.set(this.camX + sh, 9.5 * far, this.camZ + 9 * far);
-    this.cam.lookAt(this.camX * 0.6, 0, this.camZ - 11);
+    const land = asp > 1.3;   // liggande: lägre kamera som ser längre fram
+    this.cam.position.set(this.camX + sh, (land ? 7.6 : 9.5) * far, this.camZ + (land ? 7.5 : 9) * far);
+    this.cam.lookAt(this.camX * 0.6, 0, this.camZ - (land ? 17 : 11));
     if (this.camOverride) { const o = this.camOverride; this.cam.position.set(g.x + o.pos[0], o.pos[1], g.z + o.pos[2]); this.cam.lookAt(g.x + o.look[0], o.look[1], g.z + o.look[2]); }
     this.sun.position.set(this.camX + 8, 24, this.camZ + 6); this.sun.target.position.set(this.camX, 0, this.camZ - 8);
     this.r.render(this.scene, this.cam);

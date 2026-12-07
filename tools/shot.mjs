@@ -2,10 +2,10 @@
 import { createRequire } from 'node:module';
 const require = createRequire(new URL('./_npm/', import.meta.url));
 const { chromium } = require('playwright');
-const out = new URL('../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
+const out = new URL(process.env.LAND ? '../shots/land-' : '../shots/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errs = [];
-const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const c = await b.newContext({ viewport: process.env.LAND ? { width: 844, height: 390 } : { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await p.goto('http://localhost:8957/' + (process.argv[2] ? '#' + process.argv[2] : ''));
 await p.waitForSelector('#menu:not([hidden])', { timeout: 60000 });

@@ -56,7 +56,16 @@ function onEvent(ev) {
   switch (ev.e) {
     case 'gate': {
       const o = g.objs.find(x => x.id === ev.id);
-      floater((ev.d >= 0 ? '+' : '−') + Math.abs(ev.d), g.x, g.z - 1, ev.d >= 0 ? 'good' : 'bad');
+      if (o && o.small && ev.d >= 0) {
+        // +1:or i rad räknas ihop i en växande siffra över truppen
+        const now = performance.now();
+        if (!G.combo || now - G.combo.t > 900) G.combo = { sum: 0, el: null };
+        G.combo.sum += ev.d; G.combo.t = now;
+        if (!G.combo.el) { const d = document.createElement('div'); d.className = 'combo'; $('floaters').appendChild(d); G.combo.el = d; }
+        const el = G.combo.el; el.textContent = '+' + G.combo.sum;
+        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        clearTimeout(G.combo.kill); G.combo.kill = setTimeout(() => { el.remove(); if (G.combo && G.combo.el === el) G.combo = null; }, 1100);
+      } else floater((ev.d >= 0 ? '+' : '−') + Math.abs(ev.d), g.x, g.z - 1, ev.d >= 0 ? 'good' : 'bad');
       ev.d >= 0 ? sfx.gateGood(o && o.big) : sfx.gateBad();
       gfx.burst(g.x, 1.5, g.z - 1, ev.d >= 0 ? '#5fb0ff' : '#ff5a4a', 10, 5);
       break;
@@ -125,6 +134,7 @@ function hud(g) {
   const pill = $('count');
   pill.textContent = g.n; pill.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
   pill.classList.toggle('low', g.n < 5);
+  if (G.combo && G.combo.el) { const q = gfx.project(g.x, 2.6 + Math.min(1.5, g.radius() * 0.35), g.z); G.combo.el.style.left = q.x + 'px'; G.combo.el.style.top = (q.y - 40) + 'px'; }
   const total = -g.boss.z;
   $('progBar').style.width = Math.min(100, Math.max(0, -g.z / total * 100)) + '%';
   $('coins').textContent = save.coins + (g.coins ? ` +${g.coins}` : '');
