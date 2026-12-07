@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#a8bdd6">
+<title>Sifferkriget</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="dim">
+  <div class="top">
+    <div id="lvl" class="chip">Bana 1</div>
+    <div class="prog"><i id="progBar"></i></div>
+    <div class="chip">🪙 <span id="coins">0</span></div>
+  </div>
+  <div id="bossBox" hidden><b>BOSSEN</b><div class="bar"><i id="bossBar"></i></div></div>
+  <div id="count">0</div>
+  <div id="floaters"></div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="card">
+    <h1>SIFFER<span>KRIGET</span></h1>
+    <p class="sub">Välj rätt portar, skjut sönder tunnorna och besegra bossen.</p>
+    <div class="row"><b id="menuLevel">Bana 1</b><span>🪙 <b id="menuCoins">0</b></span></div>
+    <div id="ups"></div>
+    <button id="play" class="btn">SPELA</button>
+    <p class="hint">Dra fingret åt sidorna för att styra. Truppen skjuter själv.</p>
+    <small id="ver"></small>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="card">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <button id="next" class="btn">Vidare</button>
+  </div>
+</div>
+
+<div id="loading" class="overlay"><div class="card"><h1>SIFFER<span>KRIGET</span></h1><div class="prog big"><i id="loadBar"></i></div></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

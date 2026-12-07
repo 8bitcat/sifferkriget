@@ -1,0 +1,143 @@
+// SIFFERKRIGET — meny, styrning, mätare, sparning.
+import { C, UPGRADES, VERSION } from './config.js';
+import { Game } from './game.js';
+import { Gfx } from './gfx.js';
+import { sfx } from './audio.js';
+
+const $ = id => document.getElementById(id);
+const LS = 'sifferkriget';
+const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1 }, JSON.parse(localStorage.getItem(LS) || '{}'));
+const store = () => localStorage.setItem(LS, JSON.stringify(save));
+const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
+const upCost = u => Math.round(u.base * Math.pow(u.step, save.up[u.id]));
+
+const gfx = new Gfx($('c'));
+const G = { game: null, playing: false, last: performance.now(), drag: null, keys: {} };
+window.__sk = { G, gfx, save };
+
+// ------------------------------------------------------------------ meny
+function renderMenu() {
+  $('menuLevel').textContent = `Bana ${save.level}`;
+  $('coins').textContent = save.coins;
+  $('menuCoins').textContent = save.coins;
+  const box = $('ups'); box.innerHTML = '';
+  for (const u of UPGRADES) {
+    const cost = upCost(u), b = document.createElement('button');
+    b.className = 'up'; b.disabled = save.coins < cost;
+    b.innerHTML = `<span class="ic">${u.icon}</span><b>${u.name}</b><small>${u.fmt(u.val(save.up[u.id]))}</small><span class="cost">🪙 ${cost}</span>`;
+    b.onclick = () => { if (save.coins < cost) return; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); renderMenu(); };
+    box.appendChild(b);
+  }
+}
+function showMenu() { $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false; renderMenu(); }
+$('play').onclick = () => { sfx.init(); start(); };
+$('next').onclick = () => { sfx.init(); showMenu(); };
+$('ver').textContent = 'v' + VERSION;
+
+function start() {
+  const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate') }, onEvent);
+  gfx.build(g);
+  G.target = 0;
+  $('menu').hidden = true; $('result').hidden = true; $('hud').classList.remove('dim');
+  $('lvl').textContent = `Bana ${save.level}`;
+  $('bossBox').hidden = true;
+  G.playing = true;
+}
+
+// ------------------------------------------------------------------ händelser från reglerna
+function floater(text, x, z, cls) {
+  const p = gfx.project(x, 1.6, z), d = document.createElement('div');
+  d.className = 'floater ' + (cls || ''); d.textContent = text;
+  d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+  $('floaters').appendChild(d); setTimeout(() => d.remove(), 900);
+}
+function onEvent(ev) {
+  const g = G.game;
+  switch (ev.e) {
+    case 'gate': {
+      const o = g.objs.find(x => x.id === ev.id);
+      floater((ev.d >= 0 ? '+' : '−') + Math.abs(ev.d), g.x, g.z - 1, ev.d >= 0 ? 'good' : 'bad');
+      ev.d >= 0 ? sfx.gateGood(o && o.big) : sfx.gateBad();
+      gfx.burst(g.x, 1.5, g.z - 1, ev.d >= 0 ? '#5fb0ff' : '#ff5a4a', 10, 5);
+      break;
+    }
+    case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); break;
+    case 'barrelHit': gfx.barrelHit(ev.id); if (Math.random() < 0.3) sfx.thud(); break;
+    case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
+    case 'crush': gfx.burst(g.x, 0.6, g.z - 1, '#2f7fe0', ev.k * 2, 4); break;
+    case 'armyHit': gfx.burst(ev.x, 0.7, ev.z, '#d8402f', 3, 4); break;
+    case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); break;
+    case 'boss': $('bossBox').hidden = false; sfx.boss(); break;
+    case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
+    case 'bossHit': break;
+    case 'won': setTimeout(() => endLevel(true), 1300); sfx.won(); break;
+    case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
+  }
+}
+function endLevel(won) {
+  const g = G.game;
+  G.playing = false;
+  if (won) {
+    save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
+    $('resTitle').textContent = 'Bana klar!';
+    $('resText').innerHTML = `${g.n} soldater kom fram.<br>Du fick <b>🪙 ${g.coins}</b>.`;
+    $('next').textContent = 'Vidare';
+  } else {
+    const consolation = Math.round(g.coins * 0.5);
+    save.coins += consolation; store();
+    $('resTitle').textContent = 'Truppen föll';
+    $('resText').innerHTML = `Försök igen – välj portarna noga och skjut sönder tunnorna.${consolation ? `<br>Du behåller <b>🪙 ${consolation}</b>.` : ''}`;
+    $('next').textContent = 'Försök igen';
+  }
+  $('result').hidden = false; $('result').classList.toggle('won', won);
+}
+
+// ------------------------------------------------------------------ styrning: dra fingret (eller musen) i sidled, eller piltangenterna
+const cv = $('c');
+addEventListener('pointerdown', e => { if (!G.playing) return; G.drag = { x0: e.clientX, gx: G.game.x }; });
+addEventListener('pointermove', e => { if (!G.drag || !G.playing) return; G.target = G.drag.gx + (e.clientX - G.drag.x0) / Math.min(innerWidth, 520) * 13 * C.STEER; });
+addEventListener('pointerup', () => { G.drag = null; });
+addEventListener('pointercancel', () => { G.drag = null; });
+addEventListener('keydown', e => { G.keys[e.code] = true; });
+addEventListener('keyup', e => { G.keys[e.code] = false; });
+
+// ------------------------------------------------------------------ slingan
+function loop() {
+  const now = performance.now(), dt = Math.min(0.05, (now - G.last) / 1000);
+  G.last = now;
+  const g = G.game;
+  if (g) {
+    if (G.playing) {
+      const k = (G.keys.ArrowLeft || G.keys.KeyA ? -1 : 0) + (G.keys.ArrowRight || G.keys.KeyD ? 1 : 0);
+      if (k) G.target = g.x + k * 0.6;
+      if (G.target !== undefined) g.steer(g.x + Math.max(-14 * dt, Math.min(14 * dt, G.target - g.x)));
+      const nb = g.bullets.length;
+      g.step(dt);
+      if (g.bullets.length > nb) sfx.shot();
+    }
+    gfx.frame(dt, g);
+    hud(g);
+  }
+  requestAnimationFrame(loop);
+}
+function hud(g) {
+  const p = gfx.project(g.x, 1.6 + Math.min(1.5, g.radius() * 0.35), g.z);
+  const pill = $('count');
+  pill.textContent = g.n; pill.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+  pill.classList.toggle('low', g.n < 5);
+  const total = -g.boss.z;
+  $('progBar').style.width = Math.min(100, Math.max(0, -g.z / total * 100)) + '%';
+  $('coins').textContent = save.coins + (g.coins ? ` +${g.coins}` : '');
+  if (!$('bossBox').hidden) $('bossBar').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';
+}
+
+addEventListener('resize', () => gfx.resize());
+gfx.resize();
+gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(() => {
+  $('loading').hidden = true;
+  // en bana i bakgrunden bakom menyn
+  G.game = new Game(save.level, upVal('start'), { dmg: 1, rate: 1 }, () => {});
+  gfx.build(G.game);
+  showMenu();
+  loop();
+});

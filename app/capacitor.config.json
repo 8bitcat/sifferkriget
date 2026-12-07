@@ -1,0 +1,12 @@
+{
+  "appId": "io.eightbitcat.sifferkriget",
+  "appName": "Sifferkriget",
+  "webDir": "www",
+  "backgroundColor": "#a8bdd6",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  }
+}
