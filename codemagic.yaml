@@ -14,7 +14,7 @@ workflows:
         - apple_signing                   # CERTIFICATE_PRIVATE_KEY (hemlig)
       vars:
         BUNDLE_ID: io.eightbitcat.sifferkriget
-        APP_STORE_APPLE_ID: 0000000000     # fylls i efter ny-app.mjs
+        APP_STORE_APPLE_ID: 6844266864     # Sifferkriget i App Store Connect
         XCODE_PROJECT: App.xcodeproj
         XCODE_SCHEME: App
       node: 22
