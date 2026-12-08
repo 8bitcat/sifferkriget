@@ -20,7 +20,7 @@ export const REF = 5;
 // S = en röd soldats styrka, mätt i den blå soldatens skada. Den växer med GROW per bana, lite fortare än skadan hos en
 // spelare som köper för mynten (varje skadeuppgradering ger ×1.18). Förr eller senare faller truppen, köper en
 // uppgradering för mynten och kommer ett par banor längre (Carl 2026-12-08). RATE = samma spelares eldtakt.
-export const K = { STR: 3.3, GROW: 1.062, EARLY: 0.14, BOSS: 0.7, RATE: 1.031, ARMY: 1.0, FORT: 2.6, LEN: 4 };
+export const K = { STR: 3.3, GROW: 1.062, EARLY: 0.14, BOSS: 0.7, RATE: 1.031, ARMY: 1.0, FORT: 2.6, LEN: 4, FOE: 0.8 };
 // de första banorna är snällare (man har inget bra vapen än): full styrka från bana 15
 export const strength = level => K.STR * Math.pow(K.GROW, level - 1) * Math.min(1, K.EARLY + (1 - K.EARLY) * (level - 1) / 14);
 export const rateRef = level => Math.pow(K.RATE, level - 1);
@@ -40,15 +40,18 @@ export function pickSort(n, level, rnd) {
 //   lätt  = en bra mot en dålig       gånger = ×2 mot +tal, räkna vilken som ger mest
 //   minus = ÷2 mot −tal, båda dåliga, räkna vilken som tar minst     blandad = ÷ mot ×, − mot ×, ÷ mot + …
 //   tre   = tre portar över hela vägen
-export function rowOps(sort, n, level, rnd) {
-  const hard = Math.min(1, (level - 1) / 12), pr = n / target(level);
+// ideal = truppen för den som valt rätt hela banan. Styrningen räknas på den större av de två, så den som räknat fel
+// får ingen hjälp tillbaka (Carl 2026-12-08: «låt matten bestämma så att det blir svårt att komma vidare»), medan
+// den som är för stor fortfarande bromsas.
+export function rowOps(sort, n, level, rnd, ideal = n) {
+  const hard = Math.min(1, (level - 1) / 12), pr = Math.max(n, ideal) / target(level);
   const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
   const near = (x, lo = 3) => Math.max(lo, Math.round(x * (0.6 + rnd() * 0.8)));   // ungefär x: ibland bättre, ibland sämre
   const goodGate = () => rnd() < (pr > 1.2 ? 0.85 : 0.6) ? { op: '+', v: ri(4, 8 + level * 2) } : { op: 'x', v: rnd() < 0.92 || pr > 0.7 ? 2 : 3 };
   const badGate = () => rnd() < 0.6 ? { op: '-', v: Math.max(ri(4, 8 + level * 3), near(n * 0.3 * Math.min(2, pr))) } : { op: '/', v: rnd() < 0.85 ? 2 : 3 };
-  // en jättetrupp får inga gånger-val, en liten trupp inga dubbla minus
-  if (pr > 2 && (sort === 'ganger' || sort === 'latt')) sort = 'minus';
-  if ((pr < 0.35 || n < 10) && BAD_SORTS.has(sort)) sort = 'ganger';
+  // en jättetrupp får bara ÷ mot − (att räkna rätt där sparar mest), en pytteliten inga dubbla minus
+  if (pr > 2 && sort !== 'first' && sort !== 'tre') sort = 'minus';
+  if (n < 6 && BAD_SORTS.has(sort)) sort = 'latt';
   let ops;
   if (sort === 'first') ops = [{ op: '+', v: ri(5, 9) }, { op: '-', v: ri(2, 4) }];
   else if (sort === 'ganger') { const m = rnd() < 0.85 ? 2 : 3; ops = [{ op: 'x', v: m }, { op: '+', v: near(n * (m - 1)) }]; }
@@ -75,7 +78,9 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   const objs = [];
   const H = C.ROAD_W / 2, L3 = C.ROAD_W / 3 - H;   // lanes: [-5,-1.67] [-1.67,1.67] [1.67,5]
   let z = -26, est = start, id = 1;
-  const add = o => { o.id = id++; objs.push(o); return o; };
+  // est = den tänkta truppen just före saken (bästa valet i varje rad). Spelet storleksbestämmer arméerna och lådorna
+  // först när de nästan syns, efter hur stor truppen hade varit för den som räknat rätt (cf/cp = andel av den)
+  const add = o => { o.id = id++; if (o.est == null) o.est = est; objs.push(o); return o; };
   const hard = Math.min(1, (level - 1) / 12), cap = 4000;
   const ARMY_MAX = 3000;   // så stor blir en röd armé högst; sedan växer bara styrkan (S)
   const lc = 15 + 12 * Math.pow(C.COIN_G, level - 1);   // mynt per bana (som i game.js)
@@ -88,10 +93,11 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   function gateRow() {
     const first = pairs++ < 2 && level <= 3;   // de första portarna: ett plus mot ett minus, så att man förstår idén direkt
     const sort = first ? 'first' : pickSort(est, level, rnd);
-    const row = ++rowId, ops = rowOps(sort, est, level, rnd), w = C.ROAD_W / ops.length;
+    const row = ++rowId, est0 = est, ops = rowOps(sort, est, level, rnd), w = C.ROAD_W / ops.length;
     ops.forEach((o, i) => add({ kind: 'gate', x0: -H + w * i, x1: -H + w * (i + 1), z, ...o, row, sort, rev: 0 }));
     const res = ops.map(o => applyOp(est, o.op, o.v)), hi = Math.max(...res), lo = Math.min(...res);
-    est = Math.min(cap, Math.max(3, Math.round(hi * 0.9 + lo * 0.1)));
+    est = Math.min(cap, Math.max(3, hi));   // den som räknar rätt tar alltid den bästa porten
+    for (const o of objs) if (o.row === row) o.ideal = est0;
   }
   function gatePair() { gateRow(); z -= 30; }
   // tre rader tätt efter varandra: man hinner bara räkna snabbt
@@ -104,7 +110,7 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
     const n = ri(16, 22), small = level >= 4 && rnd() < 0.5 ? 2 : 1, len = Math.max(34, 8 + n * 2.3);
     for (let i = 0; i < n; i++) add({ kind: 'gate', x0: colX[0], x1: colX[1], z: z - 3 - i * 2.3, op: '+', v: small, small: 1 });
     const army = Math.min(ARMY_MAX, Math.max(8, Math.round((B0() * (0.7 + hard * 0.5) + level * 4) * AM)));
-    add({ kind: 'army', tough: S, x0: L3, x1: -L3, z: z - 4, count: army, depth: Math.min(len - 8, Math.max(4, army / 9)), march: 0 });
+    add({ kind: 'army', tough: S, x0: L3, x1: -L3, z: z - 4, count: army, cf: army / B0(), cmin: 8, depth: Math.min(len - 8, Math.max(4, army / 9)), march: 0 });
     const bx = (bigX[0] + bigX[1]) / 2;
     add({ kind: 'barrel', x: bx, z: z - 3, r: 1.1, hp: Math.round(fireAt(B0()) * (1.8 + hard * 0.8) * S * rateRef(level)), mhp: 0, coins: Math.round(lc * 0.12) });
     const bigN = ri(3, 5), bigV = Math.round(8 + level * 5 + rnd() * 10);
@@ -115,7 +121,7 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   }
   function army() {
     const count = Math.min(ARMY_MAX, Math.max(6, Math.round(B0() * (0.35 + hard * 0.35 + rnd() * 0.15) * AM)));
-    add({ kind: 'army', tough: S, x0: -H + 0.4, x1: H - 0.4, z, count, depth: Math.min(25, Math.max(2.5, count / 22)), march: 1.4 });
+    add({ kind: 'army', tough: S, x0: -H + 0.4, x1: H - 0.4, z, count, cf: count / B0(), cmin: 6, depth: Math.min(25, Math.max(2.5, count / 22)), march: 1.4 });
     est = Math.max(3, Math.round(est - count * 0.7));
     z -= 26 + count / 22;
   }
@@ -133,7 +139,7 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
     for (let i = 0; i < waves; i++) {
       const count = Math.min(ARMY_MAX, Math.max(15, Math.round(2.5 * tot / waves * (0.7 + rnd() * 0.6))));
       const depth = Math.min(25, Math.max(3, count / 20));
-      add({ kind: 'army', tough: S * 0.4, x0: -H + 0.2, x1: H - 0.2, z, count, depth, march: 1.6, horde: i === 0 ? 1 : 2 });
+      add({ kind: 'army', tough: S * 0.4, x0: -H + 0.2, x1: H - 0.2, z, count, cf: count / B0(), cmin: 15, depth, march: 1.6, horde: i === 0 ? 1 : 2 });
       z -= depth + 6 + rnd() * 6;
     }
     est = Math.max(3, Math.round(est - tot * 0.6));
@@ -150,14 +156,14 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
     const x = pick([-3.2, 3.2]);
     const price = Math.round(B0() * (0.8 + hard * 0.3) + 16 + level * 3);
     const armor = fireAt(B0()) * 3.5 * S * rateRef(level) / (price * 0.55);   // skada per soldat som skjuts bort
-    add({ kind: 'crate', x, z: z - 4, r: 1.0, hp: price, min: Math.ceil(price * 0.2), armor, weapon: w.id, coins: Math.round(lc * 0.3) });
+    add({ kind: 'crate', x, z: z - 4, r: 1.0, hp: price, min: Math.ceil(price * 0.2), armor, cp: price / B0(), ak: armor * price, weapon: w.id, coins: Math.round(lc * 0.3) });
     z -= 26;
   }
 
   // slutstriden på en vanlig bana: en bred röd armé strax före mållinjen
   function fortress() {
     const count = Math.min(ARMY_MAX, Math.max(10, Math.round(B0() * (0.45 + hard * 0.3) * AM * (1 + (K.FORT - 1) * Math.min(1, level / 15)))));
-    add({ kind: 'army', tough: S, x0: -H + 0.4, x1: H - 0.4, z, count, depth: Math.min(25, Math.max(3, count / 20)), march: 1.2, fort: 1 });
+    add({ kind: 'army', tough: S, x0: -H + 0.4, x1: H - 0.4, z, count, cf: count / B0(), cmin: 10, depth: Math.min(25, Math.max(3, count / 20)), march: 1.2, fort: 1 });
     z -= 18 + count / 20;
   }
 
@@ -185,5 +191,5 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   const fire = (C.FIRE_BASE + C.FIRE_PER * Math.min(est, C.FIRE_CAP));
   const B = BOSSES[kind] || BOSSES.boss;
   const bossHp = kind === 'normal' ? 0 : Math.round((fire * 10 + 60) * S * rateRef(level) * B.hp * K.BOSS);
-  return { objs, seed, kind, S, length: -z + 10, finishZ: z - 4, bossZ: z - 22 - (B.scale - 2.3) * 4, bossHp, est };
+  return { objs, seed, kind, S, T, length: -z + 10, finishZ: z - 4, bossZ: z - 22 - (B.scale - 2.3) * 4, bossHp, est };
 }

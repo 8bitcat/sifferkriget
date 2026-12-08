@@ -1,6 +1,6 @@
 // SIFFERKRIGET — reglerna för en bana. Ingen grafik, så den går att prova i node.
 import { C, WEAPONS, weaponById, BOSSES } from './config.js';
-import { makeLevel, applyOp, rowOps, mulberry32 } from './level.js';
+import { makeLevel, applyOp, rowOps, mulberry32, K } from './level.js';
 
 export class Game {
   // up = { dmg, rate } multiplikatorer från uppgraderingarna
@@ -10,6 +10,9 @@ export class Game {
     this.lv = makeLevel(level, up.seed);   // utan seed: en ny slumpad bana varje försök
     this.objs = this.lv.objs;
     this.n = start;                  // antal soldater
+    // den tänkta truppen: samma bana, men med bästa porten i varje rad. Fienderna räknas mot den, så den som räknat fel
+    // möter samma armé med färre soldater (Carl 2026-12-08: «låt matten bestämma så att det blir svårt att komma vidare»)
+    this.ideal = start;
     this.x = 0; this.z = 0;          // truppens mitt
     this.dmg = up.dmg || 1; this.rate = up.rate || 1;
     this.bullets = []; this.bid = 1; this.fireAcc = 0;
@@ -57,6 +60,9 @@ export class Game {
 
     // en rad portar får sina tal när den syns, efter truppens storlek just då
     for (const o of this.objs) if (o.rev === 0 && this.z - o.z < C.REVEAL) this.reveal(o.row);
+    // arméer och vapenlådor får sin storlek strax innan de syns
+    for (const o of this.objs) if ((o.cf || o.cp) && !o.sized && this.z - o.z < C.SIZE_AT) this.size(o);
+    let rowD = 0;
 
     // portar och hinder framför truppen
     const r = this.radius();
@@ -65,7 +71,9 @@ export class Game {
       if (o.kind === 'gate' && !o.used && this.z <= o.z) {
         if (this.x >= o.x0 && this.x <= o.x1) {
           const before = this.n;
+          if (o.row) this.ideal = Math.max(...this.objs.filter(p => p.row === o.row).map(p => applyOp(this.ideal, p.op, Math.floor(p.v))));
           this.n = applyOp(this.n, o.op, Math.floor(o.v));
+          if (o.row) rowD += this.n - before;
           o.used = 1;
           this.emit({ e: 'gate', id: o.id, d: this.n - before });
           // grannporten på samma rad gäller inte längre
@@ -129,7 +137,7 @@ export class Game {
       // storbossen och megabossen kallar in röda trupper framför sig
       if (B.summon && (b.sumT -= dt) <= 0) {
         b.sumT = B.summon;
-        const count = Math.round(8 + this.level * 0.55 + this.n * 0.12), H = C.ROAD_W / 2;
+        const count = Math.round(8 + this.level * 0.55 + this.ideal * 0.12), H = C.ROAD_W / 2;
         const o = { id: this.oid++, kind: 'army', tough: this.lv.S, x0: -H + 0.4, x1: H - 0.4, z: b.z + reach + 2.5, count, depth: Math.min(20, Math.max(2, count / 22)), march: 2.4, summoned: 1 };
         this.objs.push(o); this.emit({ e: 'summon', id: o.id });
       }
@@ -159,6 +167,8 @@ export class Game {
     }
     this.stepBullets(dt);
 
+    // allt annat än raderna (strider, tunnor, lådor, +1-portarna) drabbar den tänkta truppen lika mycket
+    this.ideal = Math.max(this.n, this.ideal + (this.n - N0 - rowD));
     if (this.n <= 0) { this.n = 0; this.state = 'lost'; this.coins += this.lostCoins(); this.emit({ e: 'lost' }); }
     else if (this.state === 'boss' && this.boss.hp <= 0) {
       this.state = 'won';
@@ -177,11 +187,30 @@ export class Game {
   reveal(row) {
     const gs = this.objs.filter(o => o.kind === 'gate' && o.row === row);
     // truppen när raden nås: bästa valet i de rader före den som redan syns
-    let n = this.n;
+    let n = this.n, id = this.ideal;
     const before = [...new Set(this.objs.filter(o => o.kind === 'gate' && o.rev === 1 && !o.used && o.row && o.z > gs[0].z).map(o => o.row))];
-    for (const r of before.sort((a, b) => a - b)) n = Math.max(...this.objs.filter(o => o.row === r).map(o => applyOp(n, o.op, o.v)));
-    const ops = rowOps(gs[0].sort, n, this.level, mulberry32(this.lv.seed * 31 + row * 7));
+    for (const r of before.sort((a, b) => a - b)) {
+      const rs = this.objs.filter(o => o.row === r);
+      n = Math.max(...rs.map(o => applyOp(n, o.op, o.v))); id = Math.max(...rs.map(o => applyOp(id, o.op, o.v)));
+    }
+    const ops = rowOps(gs[0].sort, n, this.level, mulberry32(this.lv.seed * 31 + row * 7), id);
     gs.forEach((o, i) => { o.op = ops[i].op; o.v = ops[i].v; o.rev = 1; });
+  }
+
+  // den tänkta truppen när truppen når o: som nu, och sedan växer den som banan räknade med (est)
+  size(o) {
+    o.sized = 1;
+    let next = null;
+    for (const p of this.objs) if (p.est != null && p.z < this.z && (!next || p.z > next.z)) next = p;
+    const grow = Math.max(0.6, Math.min(1.6, o.est / Math.max(1, next ? next.est : o.est)));   // högst ett par rader emellan
+    const base = K.FOE * Math.max(this.lv.T * 0.7, this.ideal * grow);
+    if (o.cf) {
+      o.count = Math.min(3000, Math.max(o.cmin || 6, Math.round(o.cf * base)));
+      o.depth = Math.min(o.depth, Math.max(2.5, o.count / 20));
+    } else {
+      const price = Math.round(o.cp * base);
+      o.hp = o.mhp = price; o.min = Math.ceil(price * 0.2); o.armor = o.ak / price;
+    }
   }
 
   killBox(o) {
@@ -224,10 +253,12 @@ export class Game {
       for (const o of this.objs) {
         if (o.dead || o.used || (b.hits && b.hits.includes(o.id))) continue;
         if (o.kind === 'gate' && !o.big && o.op !== 'x' && o.op !== '/' && z0 >= o.z && b.z <= o.z && b.x >= o.x0 && b.x <= o.x1) {
-          // en träff gör porten bättre: −5 blir −4.5 … och till sist plus
+          // en träff gör porten bättre: −5 blir −4.5 … och till sist plus. Men högst med halva talet + 2, annars sköt
+          // lasern upp en rad +1:or till +80 var och truppen växte till tusentals (då avgjorde inte matten något)
           const d = C.GATE_HIT * Math.min(2, Math.max(0.6, b.dmg / this.dmg));
-          if (o.op === '-') { o.v -= d; if (o.v <= 0) { o.op = '+'; o.v = -o.v; } }
-          else o.v += d;
+          const s0 = o.s0 ?? (o.s0 = o.op === '-' ? -o.v : o.v), sv = o.op === '-' ? -o.v : o.v;
+          const nv = Math.min(sv + d, s0 + Math.abs(s0) * 0.5 + 2);
+          o.op = nv < 0 ? '-' : '+'; o.v = Math.abs(nv);
           hit = o; this.emit({ e: 'gateHit', id: o.id }); break;
         }
         // vapenlådan: skotten sänker priset, men bara ner till golvet (något måste offras)

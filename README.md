@@ -32,13 +32,21 @@ node tools/serve.mjs        # http://localhost:8957
 Inga byggsteg: three.js ligger i `vendor/`, modellerna i `models/` (byggda i Blender med `art/build_models.py`
 via `python tools/run_blender.py art/build_models.py`).
 
+## Matten avgör (0.7.0)
+
+Spelet håller reda på en tänkt trupp som tagit den bästa porten i varje rad ( i game.js). Arméerna, horden,
+slutstriden och vapenlådans pris får sin storlek 130 m innan de syns, mot den tänkta truppen (, ). Den
+som räknat fel möter alltså samma armé med färre soldater och får ingen hjälp tillbaka. Att skjuta på en port gör den
+högst halva talet + 2 bättre, och en trupp över dubbla målet får bara ÷ mot −.
+
 ## Prov
 
 ```
 node tools/bot-test.mjs     # en bot spelar banorna, utan grafik
 node tools/shot.mjs "" 3 triple   # skärmbilder i shots/ (LAND=1 för liggande)
 node tools/places.mjs             # alla sex platserna och vapnen
-node tools/career.mjs             # en bot spelar hela karriären 1–100 med uppgraderingar (balansen)
+node tools/career.mjs             # en bot spelar hela karriären 1–100 med uppgraderingar (balansen); MISS=0.1 räknar fel på var tionde rad
+node tools/matte.mjs 3,6,15 16    # avgör matten? vinstandel för en bot som räknar rätt mot botar som räknar fel
 node tools/bosses.mjs             # skärmbilder av bossarna och bankartan
 node tools/varv.mjs 6             # spelar bana 6 i Chromium, bilder av horden, minusraderna och lådan
 ```
