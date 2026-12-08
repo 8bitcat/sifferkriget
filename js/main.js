@@ -136,7 +136,8 @@ function onEvent(ev) {
     case 'boss': $('bossBox').hidden = false; sfx.boss(); break;
     case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'bossHit': break;
-    case 'summon': banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
+    case 'horde': banner(t('hordeBig'), t('hordeSmall')); sfx.boss(); break;
+    case 'summon':banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
     case 'rockets': gfx.rockets(g.x, g.z, g.radius()); sfx.rocket(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'won': setTimeout(() => endLevel(true), 1300); sfx.won(); break;
     case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
@@ -186,7 +187,7 @@ function loop() {
       if (G.target !== undefined) g.steer(g.x + Math.max(-14 * dt, Math.min(14 * dt, G.target - g.x)));
       // första vapenlådan på banan: förklara att den kostar soldater
       if (!G.crateHint && save.crateHints < 4) {
-        const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 26);
+        const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 40);
         if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateSmall', { n: Math.ceil(cr.hp) })); }
       }
       const nb = g.bullets.length;

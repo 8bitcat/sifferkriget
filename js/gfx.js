@@ -53,7 +53,11 @@ export class Gfx {
 
   // ---------------------------------------------------------------- en ny bana
   build(game) {
-    if (this.world) this.scene.remove(this.world);
+    if (this.world) {
+      this.scene.remove(this.world);
+      // skyltarnas dukar tar mycket minne i telefonen: släpp dem från förra banan
+      this.world.traverse(o => { const m = o.material; if (m && m.map && m.map.isCanvasTexture) { m.map.dispose(); m.dispose(); } });
+    }
     if (this.fx) { this.scene.remove(this.fx); this.fx = null; }
     this.water = null;
     const W = this.world = new THREE.Group();
@@ -136,11 +140,9 @@ export class Gfx {
       this.fx.userData = { snow }; this.fx.frustumCulled = false; this.scene.add(this.fx);
     }
 
-    // portar, tunnor, väggar mellan filer
+    // portar, tunnor, väggar mellan filer. Portarna och arméskyltarna görs först när truppen närmar sig (banorna är långa)
     this.gates = {}; this.barrels = {}; this.armyLbl = {};
     for (const o of game.objs) {
-      if (o.kind === 'army') { const lbl = this.label(); lbl.visible = false; W.add(lbl); this.armyLbl[o.id] = { lbl, shown: -1 }; }
-      if (o.kind === 'gate') this.makeGate(o);
       if (o.kind === 'barrel') {
         const m = this.clone('barrel'); m.position.set(o.x, 0, o.z); W.add(m);
         const lbl = this.label(); lbl.position.set(o.x, 3.0, o.z); W.add(lbl);
@@ -209,8 +211,12 @@ export class Gfx {
     m.position.y = o.small ? 0.7 : 1.5; grp.add(m);
     if (!o.small) for (const s of [-1, 1]) { const p = this.clone('gatepost'); p.position.x = s * (w / 2 + 0.05); p.scale.setScalar(0.95); grp.add(p); }
     this.world.add(grp);
-    this.gates[o.id] = { grp, m, mat, text, col, fade: 1, pulse: 0 };
+    // en rad som just fått sina tal växer upp ur vägen
+    const grow = o.rev === 1 && o.z < this.g.z - 30 ? 0 : 1;
+    grp.scale.setScalar(Math.max(0.01, grow));
+    return this.gates[o.id] = { grp, m, mat, text, col, fade: 1, pulse: 0, grow };
   }
+  dropGate(G) { this.world.remove(G.grp); G.mat.map.dispose(); G.mat.dispose(); G.m.geometry.dispose(); G.gone = true; }
   label() {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
@@ -253,12 +259,15 @@ export class Gfx {
     // gröna/röda portar: text, puls, försvinner när de passerats
     for (const o of g.objs) {
       if (o.kind === 'gate') {
-        const G = this.gates[o.id];
+        let G = this.gates[o.id];
+        if (!G) { if (o.used || o.rev === 0 || o.z < g.z - 240) continue; G = this.makeGate(o); }
+        if (G.gone) continue;
         const text = this.gateText(o), col = this.gateColor(o);
         if (text !== G.text || col !== G.col) { G.mat.map.dispose(); G.mat.map = this.panelTex(text, col).t; G.text = text; G.col = col; }
         if (G.pulse > 0) { G.pulse = Math.max(0, G.pulse - dt * 6); }
         G.m.scale.setScalar(1 + G.pulse * 0.06);
-        if (o.used) { G.fade = Math.max(0, G.fade - dt * 4); G.grp.scale.setScalar(Math.max(0.01, G.fade)); G.grp.visible = G.fade > 0; }
+        if (G.grow < 1 && !o.used) { G.grow = Math.min(1, G.grow + dt * 2.5); const k = 1 - Math.pow(1 - G.grow, 3); G.grp.scale.set(1, Math.max(0.01, k), 1); }
+        if (o.used) { G.fade = Math.max(0, G.fade - dt * 4); G.grp.scale.setScalar(Math.max(0.01, G.fade)); if (G.fade <= 0) this.dropGate(G); }
       } else if (o.kind === 'barrel' || o.kind === 'crate') {
         const B = this.barrels[o.id];
         if (o.dead) continue;
@@ -289,9 +298,10 @@ export class Gfx {
     for (const o of g.objs) {
       if (o.kind !== 'army') continue;
       let A = this.armyLbl[o.id];
-      if (!A) { const lbl = this.label(); this.world.add(lbl); A = this.armyLbl[o.id] = { lbl, shown: -1 }; }   // trupper bossen kallar in
-      A.lbl.visible = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
-      if (!A.lbl.visible) continue;
+      const vis = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
+      if (!A) { if (!vis) continue; const lbl = this.label(); this.world.add(lbl); A = this.armyLbl[o.id] = { lbl, shown: -1 }; }
+      A.lbl.visible = vis;
+      if (!vis) continue;
       const n = Math.ceil(o.count);
       if (n !== A.shown) { this.setLabel(A.lbl, short(n), '#d8402f'); A.shown = n; }
       A.lbl.position.set((o.x0 + o.x1) / 2, 2.4, o.z + 0.5);

@@ -5,12 +5,17 @@ Spela på webben: https://8bitcat.github.io/sifferkriget/
 
 Du styr en blå trupp längs vägen:
 
-- **Portarna** räknar om truppen: `+`, `−`, `×` och `÷`. Välj rätt sida.
+- **Portarna** räknar om truppen: `+`, `−`, `×` och `÷`. Välj rätt sida. Talen sätts när raden syns, efter truppens
+  storlek: ofta två dåliga (÷2 eller −140?) eller två bra (×2 eller +90?), så man måste räkna. Ibland tre portar i rad, och
+  ibland flera rader tätt efter varandra.
 - **Truppen skjuter själv.** Skott på en port gör den bättre, och en minusport kan skjutas om till plus.
 - **Tunnor** står i vägen för de stora gula portarna. Skjut sönder dem innan ni kommer fram, annars krossas soldater.
-- **Röda arméer** möter er på vägen, man mot man.
-- **Vapenlådor** står på vägen. Truppen måste springa in i en och offra soldater (det röda talet) för vapnet: kulspruta, hagelgevär,
+- **Röda arméer** möter er på vägen, man mot man. **Horden** fyller hela vägen i flera vågor, utan filer att gömma sig i.
+- **Vapenlådor** står på vägen. Truppen måste springa in i en och offra soldater (det röda talet) för vapnet. Skott på lådan sänker
+  priset, men högst till en femtedel. Vapnen: kulspruta, hagelgevär,
   raketgevär (sprängverkan) eller laser (går igenom flera). Ett nytt vapen sparas och kan väljas som startvapen i menyn.
+- **Varje försök är en ny slumpad bana** (`makeLevel(bana, seed)`), ungefär fyra gånger längre än i 1.0. Svårigheten beror
+  bara på banans nummer.
 - **100 banor** (och fler efter det): vanliga banor slutar med en stor röd armé före mållinjen. Var tionde bana har en **boss**,
   bana 25, 50 och 75 en **storboss** (Krigsherren, kallar in trupper) och bana 100 **megabossen** (Megaroboten, skjuter raketer).
   Alla nådda banor finns under 🗺️ i menyn.
@@ -35,6 +40,7 @@ node tools/shot.mjs "" 3 triple   # skärmbilder i shots/ (LAND=1 för liggande)
 node tools/places.mjs             # alla sex platserna och vapnen
 node tools/career.mjs             # en bot spelar hela karriären 1–100 med uppgraderingar (balansen)
 node tools/bosses.mjs             # skärmbilder av bossarna och bankartan
+node tools/varv.mjs 6             # spelar bana 6 i Chromium, bilder av horden, minusraderna och lådan
 ```
 
 ## iPhone

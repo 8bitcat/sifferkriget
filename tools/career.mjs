@@ -13,13 +13,16 @@ const upCost = u => upgradeCost(u, save.up[u.id]);
 function buy() {
   for (;;) { const u = UPGRADES.reduce((a, b) => upCost(a) <= upCost(b) ? a : b); if (save.coins < upCost(u)) return; save.coins -= upCost(u); save.up[u.id]++; }
 }
-function play(level) {
+// banorna slumpas varje försök; SEED ger en annan (men upprepbar) karriär
+const SEED = +(process.env.SEED || 1);
+function play(level, attempt) {
   const best = save.weapons.map(weaponById).reduce((a, b) => a.tier >= b.tier ? a : b);
-  const g = new Game(level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: best.id });
+  const g = new Game(level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: best.id, seed: SEED * 100003 + level * 101 + attempt });
   if (+process.env.TRACE === level) g.emit = e => { if (!/Hit|count|melee|crush/.test(e.e) || (e.e === 'crush' && e.k > 3)) console.log('  ', Math.round(g.z), Math.round(g.x * 10) / 10, e.e, JSON.stringify(e), 'n', g.n); };
-  for (let i = 0; i < 20 * 600 && g.state !== 'won' && g.state !== 'lost'; i++) {
+  for (let i = 0; i < 20 * 2400 && g.state !== 'won' && g.state !== 'lost'; i++) {
     let tx = 0;
-    const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 30 && weaponById(o.weapon).tier > g.wpn.tier && g.n > o.hp * 1.8);
+    // en bättre vapenlåda: sikta på den (skotten sänker priset) och spring in om truppen har råd när den är framme
+    const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && !o.used && o.z < g.z && g.z - o.z < 40 && weaponById(o.weapon).tier > g.wpn.tier && g.n > o.hp * (g.z - o.z < 6 ? 1.6 : 0.8));
     const ahead = g.objs.filter(o => o.kind === 'gate' && !o.used && o.z < g.z && g.z - o.z < 30).sort((a, b) => b.z - a.z);
     if (cr) tx = cr.x;
     else if (ahead.length) {
@@ -35,7 +38,7 @@ function play(level) {
     const bad = !cr && g.objs.find(o => o.kind === 'crate' && !o.used && o.z < g.z && g.z - o.z < 14);
     if (bad && Math.abs(tx - bad.x) < 1.8) tx = bad.x > 0 ? bad.x - 2.2 : bad.x + 2.2;
     g.steer(g.x + Math.max(-0.3, Math.min(0.3, tx - g.x)));
-    g.step(0.05);
+    g.step(0.05); g.maxN = Math.max(g.maxN || 0, g.n);
   }
   return g;
 }
@@ -43,10 +46,10 @@ let tot = 0, stuck = [], deaths = [];
 const rows = [];
 for (let L = 1; L <= LAST; L++) {
   let a = 0, g;
-  do { buy(); g = play(L); a++; if (g.state === 'won') { save.coins += g.coins; if (!save.weapons.includes(g.wpn.id)) save.weapons.push(g.wpn.id); } else { save.coins += g.coins; deaths.push(L); } } while (g.state !== 'won' && a < 25);
+  do { buy(); g = play(L, a); a++; if (g.state === 'won') { save.coins += g.coins; if (!save.weapons.includes(g.wpn.id)) save.weapons.push(g.wpn.id); } else { save.coins += g.coins; deaths.push(L); } } while (g.state !== 'won' && a < 25);
   tot += a; if (g.state !== 'won') stuck.push(L);
   const k = levelKind(L);
-  rows.push(`${String(L).padStart(3)} ${k.padEnd(6)} försök ${String(a).padStart(2)}${g.state === 'won' ? '' : ' FAST'}  kvar ${String(g.n).padStart(5)}  upp s${save.up.start} d${save.up.dmg} r${save.up.rate}  vapen ${g.wpn.id}${g.lv.bossHp ? '  boss ' + Math.max(0, Math.round(g.boss.hp / g.boss.mhp * 100)) + '% av ' + g.boss.mhp : ''}  mynt ${save.coins}`);
+  rows.push(`${String(L).padStart(3)} ${k.padEnd(6)} försök ${String(a).padStart(2)}${g.state === 'won' ? '' : ' FAST'}  kvar ${String(g.n).padStart(5)} max ${String(g.maxN).padStart(5)}  upp s${save.up.start} d${save.up.dmg} r${save.up.rate}  vapen ${g.wpn.id}${g.lv.bossHp ? '  boss ' + Math.max(0, Math.round(g.boss.hp / g.boss.mhp * 100)) + '% av ' + g.boss.mhp : ''}  mynt ${save.coins}`);
   if (g.state !== 'won') break;
 }
 if (!process.env.QUIET) console.log(rows.join('\n'));

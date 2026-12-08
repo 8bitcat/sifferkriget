@@ -1,13 +1,13 @@
 // SIFFERKRIGET — reglerna för en bana. Ingen grafik, så den går att prova i node.
 import { C, WEAPONS, weaponById, BOSSES } from './config.js';
-import { makeLevel, applyOp } from './level.js';
+import { makeLevel, applyOp, rowOps, mulberry32 } from './level.js';
 
 export class Game {
   // up = { dmg, rate } multiplikatorer från uppgraderingarna
   constructor(level, start, up, emit = () => {}) {
     this.level = level;
     this.emit = emit;
-    this.lv = makeLevel(level);
+    this.lv = makeLevel(level, up.seed);   // utan seed: en ny slumpad bana varje försök
     this.objs = this.lv.objs;
     this.n = start;                  // antal soldater
     this.x = 0; this.z = 0;          // truppens mitt
@@ -55,6 +55,9 @@ export class Game {
     }
     this.steer(this.x);
 
+    // en rad portar får sina tal när den syns, efter truppens storlek just då
+    for (const o of this.objs) if (o.rev === 0 && this.z - o.z < C.REVEAL) this.reveal(o.row);
+
     // portar och hinder framför truppen
     const r = this.radius();
     for (const o of this.objs) {
@@ -85,7 +88,10 @@ export class Game {
       if (o.kind === 'army') {
         if (o.near === undefined) o.near = 0;
         const front = o.z;                         // armén går mot truppen när den är nära
-        if (this.z - front < 45 && o.count > 0) { o.z += o.march * dt; o.near = 1; }
+        if (this.z - front < 45 && o.count > 0) {
+          if (!o.near && o.horde === 1) this.emit({ e: 'horde' });   // hela vägen full: varna
+          o.z += o.march * dt; o.near = 1;
+        }
         if (o.z - o.depth > this.z + 25) { o.dead = 1; continue; }    // har gått förbi bakom truppen
         // mellan filväggarna möter truppen bara armén i sin egen fil
         const inLane = !this.lane || ((o.x0 + o.x1) / 2 > this.lane[0] && (o.x0 + o.x1) / 2 < this.lane[1]);
@@ -168,6 +174,16 @@ export class Game {
   levelCoins() { return 15 + 12 * Math.pow(C.COIN_G, this.level - 1); }
   winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3 }[this.kind] || 0)) + Math.sqrt(this.n) * 2); }
 
+  reveal(row) {
+    const gs = this.objs.filter(o => o.kind === 'gate' && o.row === row);
+    // truppen när raden nås: bästa valet i de rader före den som redan syns
+    let n = this.n;
+    const before = [...new Set(this.objs.filter(o => o.kind === 'gate' && o.rev === 1 && !o.used && o.row && o.z > gs[0].z).map(o => o.row))];
+    for (const r of before.sort((a, b) => a - b)) n = Math.max(...this.objs.filter(o => o.row === r).map(o => applyOp(n, o.op, o.v)));
+    const ops = rowOps(gs[0].sort, n, this.level, mulberry32(this.lv.seed * 31 + row * 7));
+    gs.forEach((o, i) => { o.op = ops[i].op; o.v = ops[i].v; o.rev = 1; });
+  }
+
   killBox(o) {
     o.dead = 1;
     if (o.kind === 'crate') {
@@ -214,7 +230,11 @@ export class Game {
           else o.v += d;
           hit = o; this.emit({ e: 'gateHit', id: o.id }); break;
         }
-        // vapenlådan går inte att skjuta upp: den kostar soldater (truppen springer in i den)
+        // vapenlådan: skotten sänker priset, men bara ner till golvet (något måste offras)
+        if (o.kind === 'crate' && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
+          o.hp = Math.max(o.min || 0, o.hp - b.dmg / (o.armor || 1)); hit = o; this.emit({ e: 'barrelHit', id: o.id });
+          break;
+        }
         if (o.kind === 'barrel' && Math.abs(b.x - o.x) < o.r && z0 >= o.z - o.r && b.z <= o.z + o.r) {
           o.hp -= b.dmg; hit = o; this.emit({ e: 'barrelHit', id: o.id });
           if (o.hp <= 0) this.killBox(o);

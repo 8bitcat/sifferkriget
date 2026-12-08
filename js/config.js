@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 
 export const C = {
   ROAD_W: 10,            // vägens bredd (x från -5 till 5)
@@ -16,6 +16,7 @@ export const C = {
   SHOW_MAX: 400,         // så många blå soldater ritas, fler räknas men syns inte
   MAX_ARMY: 9999,
   BOSS_REACH: 3.2,
+  REVEAL: 60,            // så långt fram en rad portar får sina tal (efter truppens storlek då)
   COIN_G: 1.075,         // mynten för en bana växer så här mycket per bana (priserna växer ×1.25 per uppgradering)
   LOST_K: 3.0,           // mynt när truppen faller: så stor del av banans mynt, gånger hur långt den kom
 };
