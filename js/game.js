@@ -7,7 +7,7 @@ export class Game {
   constructor(level, start, up, emit = () => {}) {
     this.level = level;
     this.emit = emit;
-    this.lv = makeLevel(level, start);
+    this.lv = makeLevel(level);
     this.objs = this.lv.objs;
     this.n = start;                  // antal soldater
     this.x = 0; this.z = 0;          // truppens mitt
@@ -87,14 +87,20 @@ export class Game {
         const front = o.z;                         // armén går mot truppen när den är nära
         if (this.z - front < 45 && o.count > 0) { o.z += o.march * dt; o.near = 1; }
         if (o.z - o.depth > this.z + 25) { o.dead = 1; continue; }    // har gått förbi bakom truppen
-        const overlapX = this.x + r * 0.7 > o.x0 && this.x - r * 0.7 < o.x1;
+        // mellan filväggarna möter truppen bara armén i sin egen fil
+        const inLane = !this.lane || ((o.x0 + o.x1) / 2 > this.lane[0] && (o.x0 + o.x1) / 2 < this.lane[1]);
+        const overlapX = inLane && this.x + r * 0.7 > o.x0 && this.x - r * 0.7 < o.x1;
         if (overlapX && this.z - r <= o.z + 0.4 && this.z + r >= o.z - o.depth && o.count > 0) {
           this.melee = true;
-          const k = Math.min(this.n, o.count, C.MELEE_RATE * dt + (o.acc || 0));
-          const whole = Math.floor(k); o.acc = k - whole;
-          this.n -= whole; o.count -= whole;
+          // starkare röda soldater (senare banor) tar fler blå per man; skadeuppgraderingen och vapnet väger upp
+          const m = Math.max(0.25, Math.min(6, (o.tough || 1) / (this.dmg * (1 + this.wpn.tier * 0.15))));
+          const k = Math.min(o.count, C.MELEE_RATE * dt + (o.acc || 0));
+          let whole = Math.floor(k); o.acc = k - whole;
+          const lost = Math.min(this.n, Math.round(whole * m));
+          if (lost >= this.n) whole = Math.min(whole, Math.ceil(this.n / m));
+          this.n -= lost; o.count -= whole;
           if (whole) this.emit({ e: 'melee', id: o.id, k: whole });
-          o.depth = Math.max(1, o.count / ((o.x1 - o.x0) * 2.2));
+          o.depth = Math.min(o.depth, Math.max(1, o.count / ((o.x1 - o.x0) * 2.2)));
           if (o.count <= 0) { o.dead = 1; this.emit({ e: 'armyDead', id: o.id }); }
         }
       }
@@ -118,7 +124,7 @@ export class Game {
       if (B.summon && (b.sumT -= dt) <= 0) {
         b.sumT = B.summon;
         const count = Math.round(8 + this.level * 0.55 + this.n * 0.12), H = C.ROAD_W / 2;
-        const o = { id: this.oid++, kind: 'army', x0: -H + 0.4, x1: H - 0.4, z: b.z + reach + 2.5, count, depth: Math.max(2, count / 22), march: 2.4, summoned: 1 };
+        const o = { id: this.oid++, kind: 'army', tough: this.lv.S, x0: -H + 0.4, x1: H - 0.4, z: b.z + reach + 2.5, count, depth: Math.min(20, Math.max(2, count / 22)), march: 2.4, summoned: 1 };
         this.objs.push(o); this.emit({ e: 'summon', id: o.id });
       }
       // megabossen skjuter raketsalvor mot truppen
@@ -147,7 +153,7 @@ export class Game {
     }
     this.stepBullets(dt);
 
-    if (this.n <= 0) { this.n = 0; this.state = 'lost'; this.emit({ e: 'lost' }); }
+    if (this.n <= 0) { this.n = 0; this.state = 'lost'; this.coins += this.lostCoins(); this.emit({ e: 'lost' }); }
     else if (this.state === 'boss' && this.boss.hp <= 0) {
       this.state = 'won';
       this.coins += this.winCoins();
@@ -157,7 +163,10 @@ export class Game {
   }
 
   // mynt för en vunnen bana: mest efter banans nummer, lite efter hur många som kom fram, och extra för bossar
-  winCoins() { return Math.round(15 + this.level * 4 + Math.sqrt(this.n) * 4) + ({ boss: 40, big: 150, mega: 400 }[this.kind] || 0); }
+  // mynt när truppen faller: efter hur långt den kom, så att man alltid kan köpa något och komma längre nästa gång
+  lostCoins() { const end = this.kind === 'normal' ? this.lv.finishZ : this.boss.z; return Math.round(this.levelCoins() * C.LOST_K * Math.max(0, Math.min(1, this.z / end))); }
+  levelCoins() { return 15 + 12 * Math.pow(C.COIN_G, this.level - 1); }
+  winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3 }[this.kind] || 0)) + Math.sqrt(this.n) * 2); }
 
   killBox(o) {
     o.dead = 1;
@@ -183,9 +192,9 @@ export class Game {
     if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < this.B.w + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
   }
   hurtArmy(o, dmg, x) {
-    o.hp = (o.hp || 0) + dmg;          // skada samlas: en röd soldat per helt skott
+    o.hp = (o.hp || 0) + dmg / (o.tough || 1);   // skada samlas; senare banors soldater tål mer (tough)
     const k = Math.min(o.count, Math.floor(o.hp)); o.hp -= k; o.count -= k;
-    o.depth = Math.max(1, o.count / ((o.x1 - o.x0) * 2.2));
+    o.depth = Math.min(o.depth, Math.max(1, o.count / ((o.x1 - o.x0) * 2.2)));
     this.emit({ e: 'armyHit', id: o.id, x, z: o.z, k });
     if (o.count <= 0) { o.dead = 1; this.emit({ e: 'armyDead', id: o.id }); }
   }

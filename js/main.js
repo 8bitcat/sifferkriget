@@ -1,5 +1,5 @@
 // ADD & CONQUER (Sifferkriget) — meny, styrning, mätare, sparning.
-import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL } from './config.js';
+import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL, upgradeCost } from './config.js';
 import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
@@ -15,7 +15,7 @@ const LS = 'sifferkriget';
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0 }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
-const upCost = u => Math.round(u.base * Math.pow(u.step, save.up[u.id]));
+const upCost = u => upgradeCost(u, save.up[u.id]);
 
 const gfx = new Gfx($('c'));
 const G = { game: null, playing: false, last: performance.now(), drag: null, keys: {} };
@@ -156,7 +156,7 @@ function endLevel(won) {
     $('resText').innerHTML = done === MAX_LEVEL ? t('conqText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
     $('next').textContent = t('next');
   } else {
-    const consolation = Math.round(g.coins * 0.5);
+    const consolation = g.coins;
     save.coins += consolation; store();
     $('resTitle').textContent = t('lost');
     $('resText').innerHTML = t('lostText') + (consolation ? '<br>' + t('keep', { c: consolation }) : '');

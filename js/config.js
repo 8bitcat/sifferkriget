@@ -16,13 +16,16 @@ export const C = {
   SHOW_MAX: 400,         // så många blå soldater ritas, fler räknas men syns inte
   MAX_ARMY: 9999,
   BOSS_REACH: 3.2,
+  COIN_G: 1.075,         // mynten för en bana växer så här mycket per bana (priserna växer ×1.25 per uppgradering)
+  LOST_K: 3.0,           // mynt när truppen faller: så stor del av banans mynt, gånger hur långt den kom
 };
 
-// uppgraderingar mellan banorna: nivå 0.., pris växer
+// uppgraderingar mellan banorna: nivå 0.., priset växer med step per nivå (rakt, inte gånger), verkan gånger
+export const upgradeCost = (u, l) => Math.round(u.base * Math.pow(u.step, l));
 export const UPGRADES = [
-  { id: 'start', name: 'Fler soldater', icon: '🪖', desc: 'Börja banan med fler', base: 30, step: 1.55, val: l => 3 + l * 2, fmt: v => `${v} vid start` },
-  { id: 'dmg', name: 'Skärpa', icon: '💥', desc: 'Skotten gör mer skada', base: 40, step: 1.6, val: l => 1 + l * 0.35, fmt: v => `${v.toFixed(2)}× skada` },
-  { id: 'rate', name: 'Eldtakt', icon: '⚡', desc: 'Fler skott per sekund', base: 40, step: 1.6, val: l => 1 + l * 0.15, fmt: v => `${v.toFixed(2)}× skott` },
+  { id: 'start', name: 'Fler soldater', icon: '🪖', desc: 'Börja banan med fler', base: 30, step: 1.25, val: l => 3 + l * 3, fmt: v => `${v} vid start` },
+  { id: 'dmg', name: 'Skärpa', icon: '💥', desc: 'Skotten gör mer skada', base: 40, step: 1.25, val: l => Math.pow(1.18, l), fmt: v => `${v.toFixed(2)}× skada` },
+  { id: 'rate', name: 'Eldtakt', icon: '⚡', desc: 'Fler skott per sekund', base: 40, step: 1.25, val: l => Math.pow(1.1, l), fmt: v => `${v.toFixed(2)}× skott` },
 ];
 
 // vapnen: hittas i vapenlådor på vägen (skjut sönder lådan), och sparas så att man kan börja med dem.
@@ -50,6 +53,6 @@ export const levelKind = l => l === 100 ? 'mega' : l % 25 === 0 ? 'big' : l % 10
 //   summon = sekunder mellan varje röd trupp den kallar in, rockets = sekunder mellan raketsalvorna
 export const BOSSES = {
   boss: { model: 'boss', scale: 2.3, hp: 1, w: 2.6, smash: 1, summon: 0, rockets: 0, walk: 1.2 },
-  big: { model: 'bigboss', scale: 2.5, hp: 1.6, w: 3.4, smash: 1.3, summon: 6, rockets: 0, walk: 1.0 },
-  mega: { model: 'megaboss', scale: 2.9, hp: 0.85, w: 4.2, smash: 1.5, summon: 10, rockets: 6, walk: 0.8 },
+  big: { model: 'bigboss', scale: 2.5, hp: 0.8, w: 3.4, smash: 1.3, summon: 6, rockets: 0, walk: 1.0 },
+  mega: { model: 'megaboss', scale: 2.9, hp: 0.6, w: 4.2, smash: 1.5, summon: 10, rockets: 6, walk: 0.8 },
 };

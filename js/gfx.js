@@ -9,6 +9,8 @@ const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 
   'cactus_a', 'cactus_b', 'rock_desert', 'dune', 'mesa', 'rail_stone', 'pine_a', 'pine_b', 'rock_snow', 'mountain', 'rail_snow',
   'palm', 'bush', 'jtree_a', 'jtree_b', 'rock_moss', 'rail_wood', 'lava_rock', 'volcano', 'rail_basalt', 'island', 'lighthouse', 'boat', 'rail_bridge'];
 const lerp = (a, b, t) => a + (b - a) * t;
+// stora tal kort: 54644 → 54.6K, 1250000 → 1.3M
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : String(n);
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 export class Gfx {
@@ -261,7 +263,7 @@ export class Gfx {
         const B = this.barrels[o.id];
         if (o.dead) continue;
         const hp = Math.max(0, Math.ceil(o.hp));
-        if (hp !== B.shown) { this.setLabel(B.lbl, B.icon ? `${B.icon} −${hp}` : String(hp), B.icon ? 'rgba(170,40,30,.9)' : undefined); B.shown = hp; }
+        if (hp !== B.shown) { this.setLabel(B.lbl, B.icon ? `${B.icon} −${short(hp)}` : short(hp), B.icon ? 'rgba(170,40,30,.9)' : undefined); B.shown = hp; }
         if (B.spin) { B.spin.rotation.y = t * 1.6; B.spin.position.y = 2.3 + Math.sin(t * 2.5) * 0.15; }
         B.shake = Math.max(0, B.shake - dt);
         B.m.position.x = o.x + (B.shake > 0 ? Math.sin(t * 80) * 0.06 : 0);
@@ -291,7 +293,7 @@ export class Gfx {
       A.lbl.visible = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
       if (!A.lbl.visible) continue;
       const n = Math.ceil(o.count);
-      if (n !== A.shown) { this.setLabel(A.lbl, String(n), '#d8402f'); A.shown = n; }
+      if (n !== A.shown) { this.setLabel(A.lbl, short(n), '#d8402f'); A.shown = n; }
       A.lbl.position.set((o.x0 + o.x1) / 2, 2.4, o.z + 0.5);
     }
 
