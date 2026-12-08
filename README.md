@@ -34,8 +34,8 @@ via `python tools/run_blender.py art/build_models.py`).
 
 ## Matten avgör (0.7.0)
 
-Spelet håller reda på en tänkt trupp som tagit den bästa porten i varje rad ( i game.js). Arméerna, horden,
-slutstriden och vapenlådans pris får sin storlek 130 m innan de syns, mot den tänkta truppen (, ). Den
+Spelet håller reda på en tänkt trupp som tagit den bästa porten i varje rad (`ideal` i game.js). Arméerna, horden,
+slutstriden och vapenlådans pris får sin storlek 130 m innan de syns, mot den tänkta truppen (`size`, `K.FOE`). Den
 som räknat fel möter alltså samma armé med färre soldater och får ingen hjälp tillbaka. Att skjuta på en port gör den
 högst halva talet + 2 bättre, och en trupp över dubbla målet får bara ÷ mot −.
 
