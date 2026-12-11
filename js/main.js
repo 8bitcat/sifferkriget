@@ -12,7 +12,11 @@ const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { ic
 
 const $ = id => document.getElementById(id);
 const LS = 'sifferkriget';
-const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0 }, JSON.parse(localStorage.getItem(LS) || '{}'));
+// 📊 anonym statistik (js/stats8.js → stats.8bitcat.io): ett slumpat id, dagarna appen används och stegen i spelet.
+// befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
+window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
+const stat = n => window.stats8?.h(n);
+const save =Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0 }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => upgradeCost(u, save.up[u.id]);
@@ -133,7 +137,7 @@ function onEvent(ev) {
     case 'crush': gfx.burst(g.x, 0.6, g.z - 1, '#2f7fe0', ev.k * 2, 4); break;
     case 'armyHit': gfx.burst(ev.x, 0.7, ev.z, '#d8402f', 3, 4); break;
     case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); break;
-    case 'boss': $('bossBox').hidden = false; sfx.boss(); break;
+    case 'boss': $('bossBox').hidden = false; sfx.boss(); if (save.level === save.best && levelKind(save.level) !== 'normal' && save.level <= 10) stat('forsta_boss'); break;
     case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'bossHit': break;
     case 'horde': banner(t('hordeBig'), t('hordeSmall')); sfx.boss(); break;
@@ -152,6 +156,12 @@ function endLevel(won) {
   G.playing = false;
   if (won) {
     const done = save.level;
+    // 📊 första gången banan klaras (bana 1 = introduktionen och första vinsten)
+    if (done === save.best) {
+      if (done === 1) { stat('intro_klar'); stat('forsta_vinst'); }
+      if (done === 3) stat('bana3_klar');
+      if (done === 10) stat('bana10_klar');
+    }
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
     $('resTitle').textContent = done === MAX_LEVEL ? t('conquered') : t('won');
     $('resText').innerHTML = done === MAX_LEVEL ? t('conqText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });

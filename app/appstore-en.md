@@ -70,7 +70,7 @@ https://8bitcat.github.io/sifferkriget/
 2) Purpose and audience: a casual arcade game for everyone 9+. The player steers a squad of cartoon soldiers along a road; gates add, subtract, multiply or divide the squad, and the squad fights cartoon red soldiers and a boss. No blood; defeated soldiers simply disappear.
 3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account.
 4) In-app purchases: none.
-5) External services: none. The game runs fully offline; progress is saved on the device only. No analytics, no ads, no tracking.
+5) External services: only anonymous usage statistics to our own server stats.8bitcat.io (a random app-generated ID, days used, game version and named game steps such as level 1 cleared; declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). The game plays fully offline; progress is saved on the device only. No ads, no tracking.
 6) Regional differences: none. The interface is in English, or in Swedish on Swedish devices.
 7) Regulated industry / third-party content: none. All graphics (made by us in Blender), code and sound (synthesised in code) are our own.
 ```
