@@ -1,10 +1,10 @@
 // SIFFERKRIGET — ljud gjorda i webbläsaren (inga ljudfiler).
-let ctx = null, master = null, noiseBuf = null, lastShot = 0;
+let ctx = null, master = null, noiseBuf = null, lastShot = 0, muted = false;
 function init() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
-  ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.45; master.connect(ctx.destination);
+  ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.45; master.connect(ctx.destination);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
@@ -24,6 +24,8 @@ function noise(dur, freq, vol = 0.25, type = 'lowpass') {
 }
 export const sfx = {
   init,
+  // ljudet av/på (⚙️ i menyn)
+  setMuted(m) { muted = !!m; if (master) master.gain.value = muted ? 0 : 0.45; },
   shot() { if (!ctx || ctx.currentTime - lastShot < 0.07) return; lastShot = ctx.currentTime; noise(0.045, 2600, 0.06, 'highpass'); },
   gateGood(big) { const b = big ? 1.5 : 1; [523, 659, 784].forEach((f, i) => tone(f * b, 0.14, 'triangle', 0.16, 0, i * 0.05)); },
   gateBad() { tone(220, 0.25, 'sawtooth', 0.12, -90); },

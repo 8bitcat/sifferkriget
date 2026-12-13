@@ -35,7 +35,30 @@
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
     <p class="hint" data-t="hint"></p>
+    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
     <small id="ver"></small>
+  </div>
+</div>
+
+<!-- inställningar: ljud, påminnelser, betygsätt (länk till App Store, aldrig Apples ruta från en knapp) -->
+<div id="settings" class="overlay" hidden>
+  <div class="card">
+    <h2>⚙️ <span data-t="settings"></span></h2>
+    <button id="swSound" class="sw"><span>🔊 <b data-t="sound"></b></span><i></i></button>
+    <button id="swNotis" class="sw" hidden><span>🔔 <b data-t="reminders"></b></span><i></i></button>
+    <a id="rateLink" class="sw link" target="_blank" rel="noopener"><span>⭐ <b data-t="rate"></b></span><i>›</i></a>
+    <button id="setMore" class="sw"><span>🎮 <b data-t="moreGames"></b></span><i>›</i></button>
+    <button id="setClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- «Fler spel från 8bitcat»: våra andra appar i App Store, ikonerna ligger i appen (img/more) -->
+<div id="more" class="overlay" hidden>
+  <div class="card">
+    <h2>🎮 <span data-t="moreGames"></span></h2>
+    <p class="sub" data-t="moreTip"></p>
+    <div id="moreGrid"></div>
+    <button id="moreClose" class="btn" data-t="close"></button>
   </div>
 </div>
 

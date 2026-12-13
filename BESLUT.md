@@ -1,0 +1,20 @@
+# Beslut – Add & Conquer 1.1 (session «Add & Conquer version 1.1», 2026-12-13, Carl inte vid datorn)
+
+- Bygge 7 (Codemagic 12 dec) hade bara statistiken av grundreglerna 8–10. Betygsfrågan, Fler spel och notiserna saknades.
+  Rekommenderat val: bygg in dem nu (bygge 8) och skicka inte in bygge 7.
+- Grundregel 5 (servernotiser) och 7 (köp i appen) saknas också. Båda kräver ny server/nya produkter och en
+  omgjord ekonomi, vilket inte går att göra säkert i dag. Rekommenderat val: skicka in 1.1 utan dem och ta dem i 1.2.
+  1.0 är redan ute utan dem, så 1.1 gör inget sämre.
+- Grundregel 3 (ljud från lokal AI): ljuden syntetiseras i koden (js/audio.js), så det finns inget köpt eller
+  molnbaserat ljud. Musik saknas. Den tas i 1.2 tillsammans med AI-ljudet, så att grafikkortskön inte blockerar dagens inskick.
+- Betygsfrågan ställs efter en vunnen bossbana eller bana 5+, kräver 3 speldagar eller 4 glada ögonblick och kommer högst
+  var 120:e dag (som Santa Surfer). Knappen «Betygsätt» i ⚙️ länkar till App Store (write-review).
+- Notiserna är lokala: lov frågas efter första klara banan, och påminnelser läggs nästa kväll, efter 3 och 7 dagar och vid
+  råd med en uppgradering. Högst 2 per dag, inga mellan 21 och 08, och de går att stänga av i ⚙️.
+- Fler spel: de 10 apparna (+2 bara på svenska) som var sökbara i App Store i dag. De som «kommer snart» i
+  TRE-REGLER-BRIEF fanns inte i itunes-lookup den 13 dec och är inte med. Kampanjkod ct=addconquer-flerspel.
+- Ljud av/på lades till i ⚙️, eftersom en inställningsruta utan ljudknapp vore konstig och det kostade fem rader.
+- App Store-beskrivningen sa «no data collected», vilket inte stämmer sedan statistiken kom. Den är ändrad till
+  «no personal data (only anonymous usage statistics)», och samma ändring är gjord på svenska.
+- Bygget görs hemma: ios-linux/ är kopierad från santa-surfer (b347d84), har bara två plugins och appnamnet AddConquer,
+  och appen har både stående och liggande läge och stöd för iPad som förut (UIDeviceFamily 1,2; iPad-bilderna finns redan i ASC).

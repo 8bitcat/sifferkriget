@@ -4,7 +4,10 @@ import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
 import { sfx } from './audio.js';
-import { t, translatePage } from './i18n.js';
+import { t, translatePage, LANG } from './i18n.js';
+import { happyMoment, playDay, RATE_URL } from './rate.js';
+import { notifyApp, schedule, askOnce, listen } from './notify.js';
+import { MORE } from './more.js';
 
 translatePage();
 const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
@@ -16,12 +19,15 @@ const LS = 'sifferkriget';
 // befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
 window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
 const stat = n => window.stats8?.h(n);
-const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0 }, JSON.parse(localStorage.getItem(LS) || '{}'));
+const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => upgradeCost(u, save.up[u.id]);
 
 const gfx = new Gfx($('c'));
+sfx.setMuted(!save.sound);
+playDay();
+listen();
 const G = { game: null, playing: false, last: performance.now(), drag: null, keys: {} };
 window.__sk = { G, gfx, save };
 
@@ -75,7 +81,35 @@ $('mapBtn').onclick = () => {
   grid.querySelector('.cur')?.scrollIntoView({ block: 'center' });
 };
 $('mapClose').onclick = () => { $('map').hidden = true; $('menu').hidden = false; };
-$('next').onclick = () => { sfx.init(); showMenu(); };
+$('next').onclick = () => { sfx.init(); showMenu(); if (G.askNotis) { G.askNotis = false; askOnce(save, store); } };
+
+// ------------------------------------------------------------------ inställningar och fler spel
+function renderSettings() {
+  $('swSound').classList.toggle('on', save.sound); $('swSound').querySelector('i').textContent = t(save.sound ? 'on' : 'off');
+  $('swNotis').hidden = !notifyApp();
+  $('swNotis').classList.toggle('on', save.notis); $('swNotis').querySelector('i').textContent = t(save.notis ? 'on' : 'off');
+}
+$('rateLink').href = RATE_URL;
+$('setBtn').onclick = () => { sfx.init(); sfx.tick(); renderSettings(); $('settings').hidden = false; $('menu').hidden = true; };
+$('setClose').onclick = () => { sfx.tick(); $('settings').hidden = true; $('menu').hidden = false; };
+$('swSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); renderSettings(); };
+$('swNotis').onclick = () => { save.notis = !save.notis; store(); sfx.tick(); renderSettings(); if (save.notis) askOnce(save, store); remind(); };
+function showMore(from) {
+  sfx.init(); sfx.tick();
+  $('moreGrid').innerHTML = MORE.filter(g => !g.bara || g.bara === LANG).map(g => `<a href="https://apps.apple.com/app/id${g.id}?pt=129555837&ct=addconquer-flerspel&mt=8" target="_blank" rel="noopener"><img src="img/more/${g.id}.jpg" alt="">${(g[LANG] || g.en).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a>`).join('');
+  G.moreFrom = from; $(from).hidden = true; $('more').hidden = false;
+}
+$('moreBtn').onclick = () => showMore('menu');
+$('setMore').onclick = () => showMore('settings');
+$('moreClose').onclick = () => { sfx.tick(); $('more').hidden = true; $(G.moreFrom || 'menu').hidden = false; };
+
+// påminnelserna läggs om varje gång appen går i bakgrunden (notify.js)
+function remind() {
+  const cheapest = Math.min(...UPGRADES.map(u => upCost(u)));
+  schedule({ level: save.level, boss: levelKind(save.level) !== 'normal', place: place(save.level), canUpgrade: save.coins >= cheapest, turn: save.notisTurn = (save.notisTurn | 0) + 1 }, save.notis);
+  store();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) remind(); });
 $('ver').textContent = 'v' + VERSION;
 
 function start() {
@@ -162,6 +196,9 @@ function endLevel(won) {
       if (done === 3) stat('bana3_klar');
       if (done === 10) stat('bana10_klar');
     }
+    // glada ögonblick för betygsfrågan: bossbanor räknas alltid, vanliga banor från bana 5
+    if (levelKind(done) !== 'normal' || done >= 5) happyMoment(levelKind(done) !== 'normal' ? 'boss' : 'bana');
+    G.askNotis = true;
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
     $('resTitle').textContent = done === MAX_LEVEL ? t('conquered') : t('won');
     $('resText').innerHTML = done === MAX_LEVEL ? t('conqText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
