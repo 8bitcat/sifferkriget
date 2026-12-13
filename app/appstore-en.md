@@ -48,7 +48,7 @@ Fight above the city, through the desert, the jungle, snowy mountains, across an
 
 **What's New** (max 4,000)
 ```
-– Settings (⚙️ in the menu): turn sound and reminders on or off, and rate the game
+– Settings (the gear button in the menu): turn sound and reminders on or off, and rate the game
 – Reminders: a short note when your next level or a boss is waiting (only if you allow notifications)
 – More games from 8bitcat: our other games, one tap away from the menu
 – 100 levels, a smoother difficulty curve and weapon crates you can shoot cheaper
@@ -78,7 +78,7 @@ https://8bitcat.github.io/sifferkriget/
 ```
 1) Screen recording: attached. It shows the game from launch: the menu, starting level 1, choosing gates, the long column of +1 gates beside a red army, running into a weapon crate (the soldiers pay for the weapon), and the boss at the end of the level.
 2) Purpose and audience: a casual arcade game for everyone 9+. The player steers a squad of cartoon soldiers along a road; gates add, subtract, multiply or divide the squad, and the squad fights cartoon red soldiers and a boss. No blood; defeated soldiers simply disappear.
-3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account. The ⚙️ button in the menu opens Settings (sound, reminders, a Rate link to the App Store page); "More games from 8bitcat" lists our other apps and opens their App Store pages.
+3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account. The gear button in the menu opens Settings (sound, reminders, a Rate link to the App Store page); "More games from 8bitcat" lists our other apps and opens their App Store pages.
 4) In-app purchases: none.
 5) External services: only anonymous usage statistics to our own server stats.8bitcat.io (a random app-generated ID, days used, game version and named game steps such as level 1 cleared; declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). After the first level is cleared, iOS asks once for permission to show notifications; reminders (for example "Level 5 is waiting") are scheduled locally on the device, no push server is used. The game plays fully offline; progress is saved on the device only. No ads, no tracking.
 6) Regional differences: none. The interface is in English, or in Swedish on Swedish devices.
