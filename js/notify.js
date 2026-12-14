@@ -23,11 +23,12 @@ const at = (daysAhead, h) => { const d = new Date(); d.setDate(d.getDate() + day
 // alla påminnelser som borde ligga i kö just nu. s = { level, boss (nästa bana är bossbana), place, canUpgrade, turn }
 export function plan(s, now = Date.now()) {
   const out = [];
-  const v = (s.turn | 0) % 3;   // texterna växlar mellan gångerna
-  out.push({ id: IDS.tomorrow, prio: 0, t: at(1, 18), body: s.boss ? t('nBoss', { n: s.level }) : t('nNext' + v, { n: s.level, place: s.place }) });
+  const v = (s.turn | 0) % 4;   // texterna växlar mellan gångerna (1.2: var fjärde gång dagens uppdrag)
+  out.push({ id: IDS.tomorrow, prio: 0, t: at(1, 18), body: s.boss ? t('nBoss', { n: s.level }) : v === 3 ? t('nMission') : t('nNext' + v, { n: s.level, place: s.place }) });
   if (s.canUpgrade) out.push({ id: IDS.upgrade, prio: 1, t: now + 20 * H, body: t('nUpgrade') });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: t('nBack3', { n: s.level }) });
-  out.push({ id: IDS.back7, prio: 3, t: at(7, 17), body: t('nBack7') });
+  // 1.2 (E6): den som slutar spela får höra om nya världen och det nya i spelet, en gång per version (s.news)
+  out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: s.news ? t('nWorld') : t('nBack3', { n: s.level }) });
+  out.push({ id: IDS.back7, prio: 3, t: at(7, 17), body: s.news ? t('nBack3', { n: s.level }) : t('nBack7') });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Add & Conquer'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(n); } }

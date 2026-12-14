@@ -1,5 +1,5 @@
 // ADD & CONQUER (Sifferkriget) — meny, styrning, mätare, sparning.
-import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL, upgradeCost } from './config.js';
+import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL, upgradeCost, WORLD2, SKINS, MEDALS, IAP } from './config.js';
 import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
@@ -8,10 +8,13 @@ import { t, translatePage, LANG } from './i18n.js';
 import { happyMoment, playDay, RATE_URL } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { MORE } from './more.js';
+import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, iapApp, loadPrices, owned, buy, restore,
+  gcSignIn, gcApp, gcScore, gcShow, gcSync } from './meta.js';
 
 translatePage();
 const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
-const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { icon: '👹', name: 'bigBoss', near: 'bigNear' }, mega: { icon: '🤖', name: 'megaBoss', near: 'megaNear' } };
+const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { icon: '👹', name: 'bigBoss', near: 'bigNear' }, mega: { icon: '🤖', name: 'megaBoss', near: 'megaNear' },
+  kristall: { icon: '💎', name: 'crystalBoss', near: 'crystalNear' }, titan: { icon: '👑', name: 'titanBoss', near: 'titanNear' } };
 
 const $ = id => document.getElementById(id);
 const LS = 'sifferkriget';
@@ -21,10 +24,12 @@ window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStor
 const stat = n => window.stats8?.h(n);
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
+initMeta(save);
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => upgradeCost(u, save.up[u.id]);
 
 const gfx = new Gfx($('c'));
+gfx.setSkin(skinById(save.skin));
 sfx.setMuted(!save.sound);
 playDay();
 listen();
@@ -37,6 +42,11 @@ function renderMenu() {
   $('menuLevel').textContent = `${t('level', { n: save.level })} · ${place(save.level)}${K ? ' ' + K.icon : ''}`;
   $('coins').textContent = save.coins;
   $('menuCoins').textContent = save.coins;
+  // NYTT på de nya knapparna tills de öppnats, och hur många av dagens uppdrag som är kvar
+  for (const e of document.querySelectorAll('[data-new]')) e.textContent = save.seen[e.dataset.new] ? '' : t('new');
+  const left = missions(save).list.filter(m => !m.done).length;
+  $('misCnt').textContent = left ? String(left) : '';
+  $('gcBtn').hidden = !gcApp();
   const box = $('ups'); box.innerHTML = '';
   for (const u of UPGRADES) {
     const cost = upCost(u), b = document.createElement('button');
@@ -69,10 +79,13 @@ $('mapBtn').onclick = () => {
   sfx.init(); sfx.tick();
   const grid = $('mapGrid'); grid.innerHTML = '';
   const top = Math.max(MAX_LEVEL, Math.ceil(save.best / 10) * 10);
+  const head = (cls, txt, small) => { const h = document.createElement('div'); h.className = 'wh ' + cls; h.innerHTML = txt + (small ? `<small>${small}</small>` : ''); grid.appendChild(h); };
   for (let l = 1; l <= top; l++) {
+    if (l === 1) head('w1', t('world1'));
+    if (l === WORLD2) head('w2', '💎 ' + t('world2'), save.best <= 100 ? t('w2locked') : '');
     const k = levelKind(l), b = document.createElement('button');
     const open = l <= save.best;
-    b.className = `lv ${k}${l < save.best ? ' done' : ''}${l === save.level ? ' cur' : ''}${open ? '' : ' locked'}`;
+    b.className = `lv ${k}${l >= WORLD2 ? ' w2' : ''}${l < save.best ? ' done' : ''}${l === save.level ? ' cur' : ''}${open ? '' : ' locked'}`;
     b.innerHTML = KIND[k] ? `<i>${KIND[k].icon}</i>${l}` : String(l);
     b.onclick = () => { if (!open) return; save.level = l; store(); sfx.tick(); $('map').hidden = true; showMenu(); };
     grid.appendChild(b);
@@ -100,13 +113,98 @@ function showMore(from) {
   G.moreFrom = from; $(from).hidden = true; $('more').hidden = false;
 }
 $('moreBtn').onclick = () => showMore('menu');
+$('setRestore').onclick = async () => {
+  sfx.tick(); $('setMsg').textContent = '…';
+  const n = await restore(save, false); store();
+  $('setMsg').textContent = n < 0 ? (iapApp() ? t('restoreFail') : t('shopWeb')) : n ? t('restored', { n }) : t('nothingRestore');
+};
+$('gcBtn').onclick = () => { sfx.init(); sfx.tick(); gcShow(); };
+
+// ------------------------------------------------------------------ 1.2: dagens uppdrag, samlingen och butiken
+const seen = k => { if (!save.seen[k]) { save.seen[k] = 1; store(); } };
+const open = id => { sfx.init(); sfx.tick(); $('menu').hidden = true; $(id).hidden = false; };
+const closeTo = id => { sfx.tick(); $(id).hidden = true; showMenu(); };
+const MIS_ICON = { win: '🏁', gates: '🚪', kill: '⚔️', barrels: '🛢️', crates: '📦' };
+function renderMissions() {
+  const M = missions(save), lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1), rw = missionReward(save, lc);
+  $('misList').innerHTML = M.list.map(m => `<div class="mis${m.done ? ' done' : ''}"><span class="ic">${m.done ? '✅' : MIS_ICON[m.k]}</span><div><b>${t('m_' + m.k, { n: m.goal })}</b>
+    <small>${m.n} / ${m.goal}</small><div class="bar"><i style="width:${Math.round(m.n / m.goal * 100)}%"></i></div></div><span class="rw">🪙 ${rw}</span></div>`).join('') +
+    `<p class="misall">${M.all ? '🎉 ' + t('misAllDone') : t('misAll', { c: Math.round(lc * 4) })}</p>`;
+}
+$('misBtn').onclick = () => { seen('mis'); renderMissions(); open('missions'); };
+$('misClose').onclick = () => closeTo('missions');
+
+let colTab = 'med';
+const howText = s => {
+  const h = s.how, parts = [];
+  if (h.medal) parts.push(t('how_medal', { m: t('md_' + h.medal) }));
+  if (h.missions) parts.push(t('how_missions', { n: h.missions, d: Math.min(h.missions, save.missionDays) }));
+  if (h.iap) parts.push(t('how_iap', { p: t('ip_' + h.iap) }));
+  if (s.pack) parts.push(t('how_iap', { p: t('ip_uniformer') }));
+  return parts.join(t('how_or'));
+};
+function renderCollection() {
+  $('tabMed').classList.toggle('on', colTab === 'med'); $('tabSkin').classList.toggle('on', colTab === 'skin');
+  const g = $('colGrid');
+  if (colTab === 'med') {
+    $('colTip').textContent = t('medalTip', { n: save.medals.length });
+    const prog = { gates: save.gatesTotal, daily: save.missionsDone, rich: save.coinsTotal };
+    g.innerHTML = MEDALS.map(m => `<div class="md${save.medals.includes(m.id) ? ' got' : ''}"><span>${m.icon}</span><b>${t('md_' + m.id)}</b><small>${t('md_' + m.id + '_d', { n: Math.min(prog[m.id] | 0, m.id === 'rich' ? 10000 : m.id === 'gates' ? 500 : 10) })}</small></div>`).join('');
+  } else {
+    $('colTip').textContent = '';
+    g.innerHTML = '';
+    for (const sk of SKINS) {
+      const have = skinOwned(save, sk), b = document.createElement('button');
+      b.className = 'sk' + (save.skin === sk.id ? ' on' : '') + (have ? '' : ' lock');
+      b.innerHTML = `<i class="sw8" style="background:linear-gradient(${sk.main} 55%, ${sk.dark} 55%)"></i><b>${t('sk_' + sk.id)}</b>` +
+        (have ? `<em>${save.skin === sk.id ? t('wearing') : t('wear')}</em>` : `<small>🔒 ${howText(sk)}</small>`);
+      b.onclick = () => {
+        if (!have) { if (sk.how.iap || sk.pack) { $('collection').hidden = true; showShop(); } return; }
+        save.skin = sk.id; store(); gfx.setSkin(sk); sfx.tick(); renderCollection();
+      };
+      g.appendChild(b);
+    }
+  }
+}
+$('colBtn').onclick = () => { seen('col'); colTab = 'med'; renderCollection(); open('collection'); };
+$('tabMed').onclick = () => { colTab = 'med'; sfx.tick(); renderCollection(); };
+$('tabSkin').onclick = () => { colTab = 'skin'; sfx.tick(); renderCollection(); };
+$('colClose').onclick = () => closeTo('collection');
+
+async function renderShop() {
+  const pr = iapApp() ? await loadPrices() : null;
+  $('shopList').innerHTML = Object.entries(IAP).map(([k, p]) => {
+    const own = owned(save, k), price = pr?.[p.sku];
+    return `<div class="prod${own ? ' own' : ''}"><span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${t('ip_' + k + '_d')}</small></div>
+      <button data-k="${k}" ${own || !iapApp() || !price ? 'disabled' : ''}>${own ? '✓ ' + t('owned') : price || '–'}</button></div>`;
+  }).join('');
+  if (!iapApp()) $('shopMsg').textContent = t('shopWeb');
+  for (const b of $('shopList').querySelectorAll('button[data-k]')) b.onclick = async () => {
+    b.disabled = true; sfx.tick(); $('shopMsg').textContent = '…';
+    const r = await buy(save, b.dataset.k); store();
+    $('shopMsg').textContent = r === 'ok' ? t('thanks') : r === 'pending' ? t('pending') : r === 'cancel' ? '' : r === 'web' ? t('shopWeb') : r === 'owned' ? t('owned') : t('buyFail');
+    if (r === 'ok') { sfx.weapon(); gfx.setSkin(skinById(save.skin)); }
+    renderShop();
+  };
+}
+function showShop() { seen('shop'); $('shopMsg').textContent = ''; renderShop(); open('shop'); }
+$('shopBtn').onclick = showShop;
+$('shopRestore').onclick = async () => {
+  sfx.tick(); $('shopMsg').textContent = '…';
+  const n = await restore(save, false); store();
+  $('shopMsg').textContent = n < 0 ? (iapApp() ? t('restoreFail') : t('shopWeb')) : n ? t('restored', { n }) : t('nothingRestore');
+  gfx.setSkin(skinById(save.skin)); renderShop();
+};
+$('shopClose').onclick = () => closeTo('shop');
 $('setMore').onclick = () => showMore('settings');
 $('moreClose').onclick = () => { sfx.tick(); $('more').hidden = true; $(G.moreFrom || 'menu').hidden = false; };
 
 // påminnelserna läggs om varje gång appen går i bakgrunden (notify.js)
 function remind() {
   const cheapest = Math.min(...UPGRADES.map(u => upCost(u)));
-  schedule({ level: save.level, boss: levelKind(save.level) !== 'normal', place: place(save.level), canUpgrade: save.coins >= cheapest, turn: save.notisTurn = (save.notisTurn | 0) + 1 }, save.notis);
+  // E6: första gången efter uppdateringen till 1.2 handlar «kom tillbaka»-notisen om nya världen
+  const news = save.newsFor !== '1.2'; if (news) save.newsFor = '1.2';
+  schedule({ level: save.level, boss: levelKind(save.level) !== 'normal', place: place(save.level), canUpgrade: save.coins >= cheapest, turn: save.notisTurn = (save.notisTurn | 0) + 1, news }, save.notis);
   store();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) remind(); });
@@ -123,7 +221,7 @@ function start() {
   const K = KIND[g.kind];
   $('bossBox').querySelector('b').textContent = K ? `${K.icon} ${t(K.name)}` : '';
   banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
-  G.crateHint = false;
+  G.crateHint = false; G.maxArmy = 0;
   G.playing = true;
 }
 
@@ -150,14 +248,15 @@ function onEvent(ev) {
         clearTimeout(G.combo.kill); G.combo.kill = setTimeout(() => { el.remove(); if (G.combo && G.combo.el === el) G.combo = null; }, 1100);
       } else floater((ev.d >= 0 ? '+' : '−') + Math.abs(ev.d), g.x, g.z - 1, ev.d >= 0 ? 'good' : 'bad');
       ev.d >= 0 ? sfx.gateGood(o && o.big) : sfx.gateBad();
+      if (ev.d > 0 && !(o && o.small)) { save.gatesTotal++; misDone(missionTick(save, 'gates')); }
       gfx.burst(g.x, 1.5, g.z - 1, ev.d >= 0 ? '#5fb0ff' : '#ff5a4a', 10, 5);
       break;
     }
     case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); break;
     case 'barrelHit': gfx.barrelHit(ev.id); if (Math.random() < 0.3) sfx.thud(); break;
-    case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
+    case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'barrels')); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
     case 'crate': {
-      gfx.barrelDead(ev.id); sfx.boom();
+      gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'crates'));
       if (ev.weapon) {
         const w = weaponById(ev.weapon);
         sfx.weapon(); $('wpn').textContent = w.icon;
@@ -169,8 +268,8 @@ function onEvent(ev) {
     }
     case 'boom': gfx.boom(ev.x, ev.z, ev.r); sfx.rocket(); break;
     case 'crush': gfx.burst(g.x, 0.6, g.z - 1, '#2f7fe0', ev.k * 2, 4); break;
-    case 'armyHit': gfx.burst(ev.x, 0.7, ev.z, '#d8402f', 3, 4); break;
-    case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); break;
+    case 'armyHit': gfx.burst(ev.x, 0.7, ev.z, '#d8402f', 3, 4); if (ev.k) misDone(missionTick(save, 'kill', ev.k)); break;
+    case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); misDone(missionTick(save, 'kill', ev.k)); break;
     case 'boss': $('bossBox').hidden = false; sfx.boss(); if (save.level === save.best && levelKind(save.level) !== 'normal' && save.level <= 10) stat('forsta_boss'); break;
     case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     case 'bossHit': break;
@@ -181,6 +280,8 @@ function onEvent(ev) {
     case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
   }
 }
+// ett uppdrag blev klart mitt i banan: kort ruta (belöningen betalas när banan är slut)
+function misDone(list) { for (const m of list) { banner('📋 ' + t('misDone'), t('m_' + m.k, { n: m.goal })); sfx.coin(); } }
 function banner(big, small) {
   const b = $('banner'); b.innerHTML = `<b>${big}</b><small>${small}</small>`;
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
@@ -188,6 +289,9 @@ function banner(big, small) {
 function endLevel(won) {
   const g = G.game;
   G.playing = false;
+  save.coinsTotal += g.coins;
+  if (won) misDone(missionTick(save, 'win'));
+  const lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1);
   if (won) {
     const done = save.level;
     // 📊 första gången banan klaras (bana 1 = introduktionen och första vinsten)
@@ -200,8 +304,10 @@ function endLevel(won) {
     if (levelKind(done) !== 'normal' || done >= 5) happyMoment(levelKind(done) !== 'normal' ? 'boss' : 'bana');
     G.askNotis = true;
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
-    $('resTitle').textContent = done === MAX_LEVEL ? t('conquered') : t('won');
-    $('resText').innerHTML = done === MAX_LEVEL ? t('conqText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
+    $('resTitle').textContent = done === 100 ? t('w2open') : done === MAX_LEVEL ? t('conquered') : t('won');
+    $('resText').innerHTML = done === 100 ? t('w2text', { c: g.coins }) : done === MAX_LEVEL ? t('titanText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
+    if (done === 100) stat('varld2_oppnad');
+    gcScore(save.best);
     $('next').textContent = t('next');
   } else {
     const consolation = g.coins;
@@ -210,6 +316,14 @@ function endLevel(won) {
     $('resText').innerHTML = t('lostText') + (consolation ? '<br>' + t('keep', { c: consolation }) : '');
     $('next').textContent = t('retry');
   }
+  // uppdragen och medaljerna betalas här, så att spelaren ser dem samlat
+  const mp = missionPay(save, lc), md = checkMedals(save, { maxArmy: G.maxArmy });
+  let extra = '';
+  if (mp.coins) extra += `<br>${t('misPaid', { c: mp.coins })}${mp.all ? ' 🎉' : ''}`;
+  for (const m of md.fresh) extra += `<br>${m.icon} ${t('medalGot', { m: t('md_' + m.id) })} <b>${t('medalCoins', { c: 150 })}</b>`;
+  if (md.set) extra += `<br>👑 <b>${t('setDone')}</b>`;
+  if (extra) $('resText').innerHTML += `<span class="extra">${extra}</span>`;
+  store();
   $('result').hidden = false; $('result').classList.toggle('won', won);
 }
 
@@ -239,6 +353,7 @@ function loop() {
       }
       const nb = g.bullets.length;
       g.step(dt);
+      if (g.n > G.maxArmy) G.maxArmy = g.n;
       if (g.bullets.length > nb) sfx.shot();
     }
     gfx.frame(dt, g);
@@ -262,6 +377,10 @@ addEventListener('resize', () => gfx.resize());
 gfx.resize();
 gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(() => {
   $('loading').hidden = true;
+  // 1.2: medaljer för det spelaren redan klarat före uppdateringen, köp som ska tillbaka, Game Center tyst
+  checkMedals(save); store();
   showMenu();
   loop();
+  restore(save, true).then(n => { if (n > 0) { store(); gfx.setSkin(skinById(save.skin)); renderMenu(); } });
+  gcSignIn().then(() => { gcSync(save); renderMenu(); });
 });

@@ -182,7 +182,7 @@ export class Game {
   // mynt när truppen faller: efter hur långt den kom, så att man alltid kan köpa något och komma längre nästa gång
   lostCoins() { const end = this.kind === 'normal' ? this.lv.finishZ : this.boss.z; return Math.round(this.levelCoins() * C.LOST_K * Math.max(0, Math.min(1, this.z / end))); }
   levelCoins() { return 15 + 12 * Math.pow(C.COIN_G, this.level - 1); }
-  winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3 }[this.kind] || 0)) + Math.sqrt(this.n) * 2); }
+  winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3, kristall: 1, titan: 4 }[this.kind] || 0)) + Math.sqrt(this.n) * 2); }
 
   reveal(row) {
     const gs = this.objs.filter(o => o.kind === 'gate' && o.row === row);

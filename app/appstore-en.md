@@ -35,23 +35,30 @@ Weapon crates stand on the road – but they aren't free. Run into one and pay w
 BEAT THE BOSS
 At the end of every level a giant waits with a club. Arrive with enough firepower, or get smashed.
 
-SIX PLACES
-Fight above the city, through the desert, the jungle, snowy mountains, across an ocean bridge and into a volcano.
+EIGHT PLACES, TWO WORLDS
+Fight above the city, through the desert, the jungle, snowy mountains, across an ocean bridge and into a volcano – then on into the Titan Realm: the Crystal Cave and the Cloud Kingdom.
 
 – Easy to learn: one finger, drag left and right
 – Coins and upgrades: more troops, firepower and fire rate
 – Plays offline, portrait or landscape
-– 100 levels with bosses, a Warlord and a Mega Mech
+– 130 levels with bosses, a Warlord, a Mega Mech, the Crystal Giant and the Titan
+– Daily missions, 12 medals to collect and uniforms for your army
+– Game Center leaderboard and achievements
 – Optional reminders when your next level is waiting
-– No ads, no in-app purchases, no accounts, no personal data (only anonymous usage statistics)
+– No ads, no accounts, no personal data (only anonymous usage statistics). Optional in-app purchases: Starter Pack, Uniform Pack, Titan Pack and Bag of Coins – everything else is earned by playing
 ```
 
 **What's New** (max 4,000)
 ```
-– Settings (the gear button in the menu): turn sound and reminders on or off, and rate the game
-– Reminders: a short note when your next level or a boss is waiting (only if you allow notifications)
-– More games from 8bitcat: our other games, one tap away from the menu
-– 100 levels, a smoother difficulty curve and weapon crates you can shoot cheaper
+A new world: the Titan Realm!
+– 30 new levels (101–130) in two new places, the Crystal Cave and the Cloud Kingdom
+– Two new bosses: the Crystal Giant and the Titan
+– Two new weapons: the Plasma Cannon and the Lightning Thrower
+– Daily missions with bonus coins
+– A collection of 12 medals, and the Golden Guard for the full set
+– Uniforms: new colours for your army, earned by playing
+– Shop: Starter Pack, Uniform Pack, Titan Pack and Bag of Coins
+– Game Center: Highest Level leaderboard and achievements
 ```
 
 **Keywords** (max 100, commas without spaces – words in the name and subtitle are indexed anyway)
@@ -78,9 +85,9 @@ https://8bitcat.github.io/sifferkriget/
 ```
 1) Screen recording: attached. It shows the game from launch: the menu, starting level 1, choosing gates, the long column of +1 gates beside a red army, running into a weapon crate (the soldiers pay for the weapon), and the boss at the end of the level.
 2) Purpose and audience: a casual arcade game for everyone 9+. The player steers a squad of cartoon soldiers along a road; gates add, subtract, multiply or divide the squad, and the squad fights cartoon red soldiers and a boss. No blood; defeated soldiers simply disappear.
-3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account. The gear button in the menu opens Settings (sound, reminders, a Rate link to the App Store page); "More games from 8bitcat" lists our other apps and opens their App Store pages.
-4) In-app purchases: none.
-5) External services: only anonymous usage statistics to our own server stats.8bitcat.io (a random app-generated ID, days used, game version and named game steps such as level 1 cleared; declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). After the first level is cleared, iOS asks once for permission to show notifications; reminders (for example "Level 5 is waiting") are scheduled locally on the device, no push server is used. The game plays fully offline; progress is saved on the device only. No ads, no tracking.
+3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account. The gear button in the menu opens Settings (sound, reminders, a Rate link to the App Store page, Restore Purchases); "More games from 8bitcat" lists our other apps and opens their App Store pages. New in 1.2: MISSIONS (three daily missions paying in-game coins), COLLECTION (12 medals earned by playing, and uniforms = colours for your troops), SHOP, and a trophy button that opens Game Center. Levels 101–130 (the second world) open after level 100; to see them quickly, the level list (map button) shows them locked until then.
+4) In-app purchases (new in 1.2, submitted with this version): menu → SHOP. Starter Pack, Uniform Pack and Titan Pack are non-consumables; Bag of Coins is a consumable. All of them only add in-game coins, cosmetic uniforms or starting weapons; nothing is random and the whole game can be played without buying. Restore Purchases is in the shop and in Settings.
+5) External services: Game Center (sign-in is silent; the game never waits for it) and only anonymous usage statistics to our own server stats.8bitcat.io (a random app-generated ID, days used, game version and named game steps such as level 1 cleared; declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). After the first level is cleared, iOS asks once for permission to show notifications; reminders (for example "Level 5 is waiting") are scheduled locally on the device, no push server is used. The game plays fully offline; progress is saved on the device only. No ads, no tracking.
 6) Regional differences: none. The interface is in English, or in Swedish on Swedish devices.
 7) Regulated industry / third-party content: none. All graphics (made by us in Blender), code and sound (synthesised in code) are our own.
 ```

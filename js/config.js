@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';
 
 export const C = {
   ROAD_W: 10,            // vägens bredd (x från -5 till 5)
@@ -44,17 +44,70 @@ export const WEAPONS = [
     bullet: { col: '#ff6a2a', w: 0.28, l: 0.9 } },
   { id: 'laser', name: 'Laser', icon: '⚡', tier: 4, from: 8, rate: 1.15, dmg: 1.45, pellets: 1, spread: 0, speed: 90, range: 40, pierce: 3, splash: 0,
     bullet: { col: '#3ff0ff', w: 0.08, l: 3.0 } },
+  // 1.2: Plasmakanonen (violetta klot som spricker) och Blixtkastaren (värld 2, går igenom fem saker)
+  { id: 'plasma', name: 'Plasmakanon', icon: '🔮', tier: 5, from: 30, rate: 0.85, dmg: 2.3, pellets: 1, spread: 0.02, speed: 60, range: 38, pierce: 2, splash: 1.4,
+    bullet: { col: '#c86bff', w: 0.3, l: 0.6 } },
+  { id: 'blixt', name: 'Blixtkastare', icon: '🌩️', tier: 6, from: 101, rate: 1.3, dmg: 2.1, pellets: 1, spread: 0.03, speed: 120, range: 44, pierce: 5, splash: 0,
+    bullet: { col: '#fff7a0', w: 0.1, l: 3.6 } },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
 
 // 100 banor (Carl 2026-12-07): boss på var tionde, storboss på 25, 50 och 75, megaboss på 100. Övriga banor slutar
-// med en stor röd armé före mållinjen. Efter 100 fortsätter det i samma mönster.
-export const MAX_LEVEL = 100;
-export const levelKind = l => l === 100 ? 'mega' : l % 25 === 0 ? 'big' : l % 10 === 0 ? 'boss' : 'normal';
+// med en stor röd armé före mållinjen.
+// 1.2: värld 2, «Titanens rike», banorna 101–130 i Kristallgrottan och Molnriket. Kristalljätten på 110 och 120,
+// storbossen på 125 och Titanen på 130. Efter 130 fortsätter det i samma mönster.
+export const MAX_LEVEL = 130;
+export const WORLD2 = 101;
+export const worldOf = l => l >= WORLD2 ? 2 : 1;
+export const levelKind = l => l === 100 ? 'mega' : l === 130 ? 'titan' : l % 25 === 0 ? 'big' : l % 10 === 0 ? (l > 100 ? 'kristall' : 'boss') : 'normal';
 //   hp = gånger vanlig bosslivslängd, w = halva bredden skotten träffar, smash = slagets kraft,
 //   summon = sekunder mellan varje röd trupp den kallar in, rockets = sekunder mellan raketsalvorna
 export const BOSSES = {
   boss: { model: 'boss', scale: 2.3, hp: 1, w: 2.6, smash: 1, summon: 0, rockets: 0, walk: 1.2 },
   big: { model: 'bigboss', scale: 2.5, hp: 0.8, w: 3.4, smash: 1.3, summon: 6, rockets: 0, walk: 1.0 },
   mega: { model: 'megaboss', scale: 2.9, hp: 0.6, w: 4.2, smash: 1.5, summon: 10, rockets: 6, walk: 0.8 },
+  kristall: { model: 'crystalboss', scale: 2.6, hp: 0.85, w: 3.4, smash: 1.25, summon: 8, rockets: 0, walk: 1.05 },
+  titan: { model: 'titan', scale: 3.1, hp: 0.55, w: 4.6, smash: 1.6, summon: 8, rockets: 5, walk: 0.75 },
+};
+
+// 1.2 uniformer (E2): truppens färg. main/dark = jackan och byxorna/hjälmkanten. Låses upp av medaljer, uppdrag eller köp.
+//   how: 'free' | { medal: id } | { iap: sku-slut } | { missions: antal dagar med alla tre uppdrag klara }
+export const SKINS = [
+  { id: 'bla', icon: '🔵', main: '#2f7fe0', dark: '#1f4f8f', how: 'free' },
+  { id: 'oken', icon: '🏜️', main: '#d9b26a', dark: '#8a6a3a', how: { medal: 'boss1' }, pack: 1 },
+  { id: 'djungel', icon: '🌴', main: '#3f9a4a', dark: '#25602c', how: { medal: 'big25' }, pack: 1 },
+  { id: 'fjall', icon: '🏔️', main: '#e8eef5', dark: '#8a9aab', how: { medal: 'half' }, pack: 1 },
+  { id: 'natt', icon: '🌙', main: '#3a3f4c', dark: '#16181d', how: { missions: 5 }, pack: 1 },
+  { id: 'neon', icon: '💚', main: '#2ee6c8', dark: '#138a78', how: { iap: 'uniformer' } },
+  { id: 'elit', icon: '🧡', main: '#ff7a1a', dark: '#a84a10', how: { iap: 'startpaket' } },
+  { id: 'kristall', icon: '💜', main: '#9a6bff', dark: '#5a3aa8', how: { iap: 'titanpaket', medal: 'krist' } },
+  { id: 'guld', icon: '👑', main: '#e8b31f', dark: '#9a6f10', how: { medal: 'alla' } },
+];
+
+// 1.2 medaljer (E3): en samling på tolv. Varje medalj ger mynt, hela samlingen ger Guldgardet och 3 000 mynt.
+// gc = prestationens id i Game Center (io.eightbitcat.sifferkriget.<gc>).
+export const MEDALS = [
+  { id: 'first', icon: '🎖️', gc: 'm_first' },
+  { id: 'boss1', icon: '💀', gc: 'm_boss1' },
+  { id: 'big25', icon: '👹', gc: 'm_big25' },
+  { id: 'half', icon: '🏅', gc: 'm_half' },
+  { id: 'mega', icon: '🤖', gc: 'm_mega' },
+  { id: 'krist', icon: '💎', gc: 'm_krist' },
+  { id: 'titan', icon: '👑', gc: 'm_titan' },
+  { id: 'arsenal', icon: '🧰', gc: 'm_arsenal' },
+  { id: 'army1k', icon: '🪖', gc: 'm_army1k' },
+  { id: 'gates', icon: '🚪', gc: 'm_gates' },
+  { id: 'daily', icon: '📋', gc: 'm_daily' },
+  { id: 'rich', icon: '💰', gc: 'm_rich' },
+];
+export const MEDAL_COINS = 150, SET_COINS = 3000;
+export const GC_PREFIX = 'io.eightbitcat.sifferkriget.';
+export const GC_BOARD = GC_PREFIX + 'hogsta_bana';
+
+// 1.2 köp i appen (E4). Priserna i SEK som resten av våra spel (Sverige är basland).
+export const IAP = {
+  startpaket: { sku: 'io.eightbitcat.sifferkriget.startpaket', icon: '🎁', coins: 2000, skin: 'elit', weapons: ['kulspruta', 'hagel'], once: true },
+  uniformer: { sku: 'io.eightbitcat.sifferkriget.uniformer', icon: '👕', skins: ['oken', 'djungel', 'fjall', 'natt', 'neon'], once: true },
+  titanpaket: { sku: 'io.eightbitcat.sifferkriget.titanpaket', icon: '💎', coins: 5000, skin: 'kristall', weapons: ['plasma'], once: true },
+  myntsack: { sku: 'io.eightbitcat.sifferkriget.myntsack', icon: '💰', coins: 3000 },
 };

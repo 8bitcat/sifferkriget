@@ -7,7 +7,9 @@ import { themeFor } from './themes.js';
 const MODELS = ['soldier_blue', 'soldier_red', 'barrel', 'gatepost', 'railing', 'tower_a', 'tower_b', 'tower_c', 'finish', 'boss', 'bigboss', 'megaboss',
   'gun_gevar', 'gun_kulspruta', 'gun_hagel', 'gun_raket', 'gun_laser', 'crate',
   'cactus_a', 'cactus_b', 'rock_desert', 'dune', 'mesa', 'rail_stone', 'pine_a', 'pine_b', 'rock_snow', 'mountain', 'rail_snow',
-  'palm', 'bush', 'jtree_a', 'jtree_b', 'rock_moss', 'rail_wood', 'lava_rock', 'volcano', 'rail_basalt', 'island', 'lighthouse', 'boat', 'rail_bridge'];
+  'palm', 'bush', 'jtree_a', 'jtree_b', 'rock_moss', 'rail_wood', 'lava_rock', 'volcano', 'rail_basalt', 'island', 'lighthouse', 'boat', 'rail_bridge',
+  // 1.2 värld 2: Kristallgrottan, Molnriket, Kristalljätten, Titanen och två nya vapen
+  'crystal_a', 'crystal_b', 'stalagmite', 'rail_crystal', 'cloud', 'sky_island', 'airship', 'rail_gold', 'crystalboss', 'titan', 'gun_plasma', 'gun_blixt'];
 const lerp = (a, b, t) => a + (b - a) * t;
 // stora tal kort: 54644 → 54.6K, 1250000 → 1.3M
 const short = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : String(n);
@@ -43,6 +45,24 @@ export class Gfx {
       this.models[name] = (await loader.loadAsync(`models/${name}.glb`)).scene;
       progress(++n / MODELS.length);
     }));
+  }
+  // 1.2 uniformer: soldatens blå delar färgas om (jacka → main, byxor och hjälmkant → dark), ljusare delar som märket följer med
+  setSkin(skin) { this.skin = skin; }
+  skinGeo(skin) {
+    if (!skin || skin.id === 'bla') return this.geo('soldier_blue');
+    this.skins = this.skins || {};
+    if (this.skins[skin.id]) return this.skins[skin.id];
+    const g = this.geo('soldier_blue').clone(), col = g.attributes.color;
+    const M0 = new THREE.Color('#2f7fe0'), D0 = new THREE.Color('#1f4f8f'), M = new THREE.Color(skin.main), D = new THREE.Color(skin.dark), W = new THREE.Color('#ffffff'), c = new THREE.Color();
+    if (col) for (let i = 0; i < col.count; i++) {
+      const r = col.getX(i), gg = col.getY(i), b = col.getZ(i);
+      if (!(b > r * 1.6 && b > gg * 1.15)) continue;              // bara de blå delarna (inte hud, kängor eller vapen)
+      const t = (b - D0.b) / (M0.b - D0.b);
+      if (t <= 1) c.copy(D).lerp(M, Math.max(0, t)); else c.copy(M).lerp(W, Math.min(1, (t - 1) * 0.9));
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    if (col) col.needsUpdate = true;
+    return this.skins[skin.id] = g;
   }
   geo(name) { let g = null; this.models[name].traverse(o => { if (o.isMesh && !g) g = o.geometry; }); return g; }
   clone(name) {
@@ -135,8 +155,8 @@ export class Gfx {
       const n = 700, pos = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 60; pos[i * 3 + 1] = Math.random() * 25; pos[i * 3 + 2] = -Math.random() * 70 + 15; }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const snow = T.fx === 'snow';
-      this.fx = new THREE.Points(geo, new THREE.PointsMaterial({ color: snow ? '#ffffff' : '#ff9a3a', size: snow ? 0.22 : 0.16, transparent: true, opacity: snow ? 0.9 : 0.85, depthWrite: false }));
+      const snow = T.fx === 'snow', spark = T.fx === 'sparkle';
+      this.fx = new THREE.Points(geo, new THREE.PointsMaterial({ color: snow ? '#ffffff' : spark ? '#c9a8ff' : '#ff9a3a', size: snow ? 0.22 : spark ? 0.14 : 0.16, transparent: true, opacity: snow ? 0.9 : 0.85, depthWrite: false }));
       this.fx.userData = { snow }; this.fx.frustumCulled = false; this.scene.add(this.fx);
     }
 
@@ -172,7 +192,7 @@ export class Gfx {
     W.add(this.boss);
 
     // soldaterna
-    this.blue = new THREE.InstancedMesh(this.geo('soldier_blue'), this.mat, C.SHOW_MAX); this.blue.castShadow = true; this.blue.frustumCulled = false; W.add(this.blue);
+    this.blue = new THREE.InstancedMesh(this.skinGeo(this.skin), this.mat, C.SHOW_MAX); this.blue.castShadow = true; this.blue.frustumCulled = false; W.add(this.blue);
     this.red = new THREE.InstancedMesh(this.geo('soldier_red'), this.mat, 1600); this.red.castShadow = true; this.red.frustumCulled = false; W.add(this.red);
     this.offs = [];                // varje blå soldats plats i formationen (följer målet mjukt)
     // skott och gnistor
@@ -373,7 +393,7 @@ export class Gfx {
       // snöflingor faller, glöd stiger; lagret följer truppen
       const P = this.fx.geometry.attributes.position, A = P.array, snow = this.fx.userData.snow;
       for (let i = 0; i < A.length; i += 3) {
-        A[i + 1] += (snow ? -2.2 : 1.6) * dt; A[i] += Math.sin(t + i) * (snow ? 0.6 : 0.3) * dt;
+        A[i + 1] += (snow ? -2.2 : this.theme.fx === 'sparkle' ? 0.7 : 1.6) * dt; A[i] += Math.sin(t + i) * (snow ? 0.6 : 0.3) * dt;
         if (A[i + 1] < 0) A[i + 1] += 25; if (A[i + 1] > 25) A[i + 1] -= 25;
       }
       P.needsUpdate = true; this.fx.position.set(this.camX, 0, this.camZ);

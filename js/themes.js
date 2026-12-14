@@ -25,4 +25,15 @@ export const THEMES = [
     road: '#38373c', edge: '#ff8a24', dash: '#7d6f6a', rail: 'rail_basalt', ground: '#2c2523', fx: 'embers', lava: '#ff6a14',
     props: [{ m: ['lava_rock'], step: 5, x: [7, 36], s: [0.6, 1.7] }, { m: ['volcano'], step: 70, x: [90, 160], s: [1, 1.6] }] },
 ];
-export const themeFor = level => THEMES[(level - 1) % THEMES.length];
+// 1.2 värld 2, «Titanens rike» (bana 101–): Kristallgrottan och Molnriket turas om
+export const THEMES2 = [
+  { id: 'kristall', name: 'Kristallgrottan', sky: '#2a2240', fog: ['#3a2f58', 30, 160], hemi: ['#d8c8ff', '#2a2238', 1.1], sun: ['#e6d8ff', 2.1],
+    road: '#3d3a48', edge: '#b07cff', dash: '#7d72a0', rail: 'rail_crystal', ground: '#2e2740', fx: 'sparkle',
+    props: [{ m: ['crystal_a', 'crystal_b'], step: 5, x: [7.5, 34], s: [0.8, 1.6] }, { m: ['stalagmite'], step: 8, x: [9, 40], s: [0.8, 1.8] },
+      { m: ['crystal_b'], step: 30, x: [40, 90], s: [3, 5] }] },
+  { id: 'moln', name: 'Molnriket', sky: '#8fc8ff', fog: ['#cfe6ff', 60, 230], hemi: ['#ffffff', '#7aa0c8', 1.35], sun: ['#fff4d8', 2.6],
+    road: '#5c606a', edge: '#e8b31f', dash: '#e9e2d2', rail: 'rail_gold', high: { pillar: '#e9e4d6', mist: '#ffffff' },
+    props: [{ m: ['cloud'], step: 16, x: [16, 90], y: [-24, -10], s: [1, 2.4] }, { m: ['sky_island'], step: 34, x: [24, 80], y: [-8, 6], s: [0.8, 1.5] },
+      { m: ['airship'], step: 70, x: [30, 70], y: [8, 16], s: [1.2, 1.8] }] },
+];
+export const themeFor = level => level >= 101 ? THEMES2[(level - 101) % THEMES2.length] : THEMES[(level - 1) % THEMES.length];

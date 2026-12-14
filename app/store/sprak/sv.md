@@ -33,23 +33,30 @@ Vapenlådor står på vägen – men de är inte gratis. Spring in i en och beta
 BESEGRA BOSSEN
 I slutet av varje bana väntar en jätte med klubba. Kom fram med tillräckligt mycket eldkraft, annars blir ni krossade.
 
-SEX PLATSER
-Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och in i en vulkan.
+ÅTTA PLATSER, TVÅ VÄRLDAR
+Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och in i en vulkan – och sedan vidare in i Titanens rike: Kristallgrottan och Molnriket.
 
 – Lätt att lära: ett finger, dra åt sidorna
 – Mynt och uppgraderingar: fler soldater, mer skada och snabbare eld
 – Fungerar utan nät, stående eller liggande
-– 100 banor med bossar, en krigsherre och en megarobot
+– 130 banor med bossar, en krigsherre, en megarobot, Kristalljätten och Titanen
+– Dagliga uppdrag, 12 medaljer att samla och uniformer till armén
+– Topplista och prestationer i Game Center
 – Påminnelser när nästa bana väntar, om du vill
-– Inga annonser, inga köp, inga konton, inga personuppgifter (bara anonym statistik)
+– Inga annonser, inga konton, inga personuppgifter (bara anonym statistik). Frivilliga köp: Startpaketet, Uniformpaketet, Titanpaketet och Myntsäcken – allt annat tjänar du ihop genom att spela
 ```
 
 **What's New** (max 4,000)
 ```
-– Inställningar (kugghjulet i menyn): slå av och på ljud och påminnelser, och betygsätt spelet
-– Påminnelser: en kort notis när nästa bana eller en boss väntar (bara om du tillåter notiser)
-– Fler spel från 8bitcat: våra andra spel, ett tryck från menyn
-– 100 banor, en jämnare svårighetskurva och vapenlådor som går att skjuta billigare
+En ny värld: Titanens rike!
+– 30 nya banor (101–130) på två nya platser, Kristallgrottan och Molnriket
+– Två nya bossar: Kristalljätten och Titanen
+– Två nya vapen: Plasmakanonen och Blixtkastaren
+– Dagliga uppdrag med extra mynt
+– En samling med 12 medaljer, och Guldgardet för hela samlingen
+– Uniformer: nya färger på armén, som du tjänar ihop genom att spela
+– Butik: Startpaketet, Uniformpaketet, Titanpaketet och Myntsäcken
+– Game Center: topplistan Högsta bana och prestationer
 ```
 
 **Keywords** (max 100)

@@ -35,7 +35,11 @@
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
     <p class="hint" data-t="hint"></p>
-    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
+    <!-- 1.2: uppdrag, samling (medaljer + uniformer) och butik direkt från menyn -->
+    <div class="menubar three"><button id="misBtn" class="mb wide">📋 <span data-t="missions"></span><em class="nb" data-new="mis"></em><em class="cnt" id="misCnt"></em></button>
+      <button id="colBtn" class="mb wide">🎖️ <span data-t="collection"></span><em class="nb" data-new="col"></em></button>
+      <button id="shopBtn" class="mb wide">🛒 <span data-t="shop"></span><em class="nb" data-new="shop"></em></button></div>
+    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="gcBtn" class="mb" aria-label="Game Center" hidden>🏆</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
     <small id="ver"></small>
   </div>
 </div>
@@ -48,6 +52,8 @@
     <button id="swNotis" class="sw" hidden><span>🔔 <b data-t="reminders"></b></span><i></i></button>
     <a id="rateLink" class="sw link" target="_blank" rel="noopener"><span>⭐ <b data-t="rate"></b></span><i>›</i></a>
     <button id="setMore" class="sw"><span>🎮 <b data-t="moreGames"></b></span><i>›</i></button>
+    <button id="setRestore" class="sw go"><span>↻ <b data-t="restore"></b></span><i>›</i></button>
+    <p id="setMsg" class="msg"></p>
     <button id="setClose" class="btn" data-t="close"></button>
   </div>
 </div>
@@ -59,6 +65,37 @@
     <p class="sub" data-t="moreTip"></p>
     <div id="moreGrid"></div>
     <button id="moreClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 dagens uppdrag -->
+<div id="missions" class="overlay" hidden>
+  <div class="card">
+    <h2>📋 <span data-t="missions"></span></h2>
+    <p class="sub" data-t="misTip"></p>
+    <div id="misList"></div>
+    <button id="misClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 samlingen: medaljer och uniformer -->
+<div id="collection" class="overlay" hidden>
+  <div class="card">
+    <div class="tabs"><button id="tabMed" class="tab on">🎖️ <span data-t="medals"></span></button><button id="tabSkin" class="tab">👕 <span data-t="uniforms"></span></button></div>
+    <p class="sub" id="colTip"></p>
+    <div id="colGrid"></div>
+    <button id="colClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 butiken (köp i appen) -->
+<div id="shop" class="overlay" hidden>
+  <div class="card">
+    <h2>🛒 <span data-t="shop"></span></h2>
+    <div id="shopList"></div>
+    <p id="shopMsg" class="msg"></p>
+    <button id="shopRestore" class="sw go"><span>↻ <b data-t="restore"></b></span><i>›</i></button>
+    <button id="shopClose" class="btn" data-t="close"></button>
   </div>
 </div>
 

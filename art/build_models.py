@@ -473,6 +473,176 @@ def boat():
     return model("boat", b.obj("boat"))
 
 
+# ---------------------------------------------------------------- värld 2 (1.2): Kristallgrottan och Molnriket
+
+def crystal(name, seed, cols):
+    """Kristallkluster: sexkantiga stavar som pekar uppåt och lite utåt."""
+    b = B(seed); r = b.rnd
+    b.add("ico", "#3a2f4a", scale=(1.3, 1.1, 0.5), loc=(0, 0, 0.15), sub=1, jitter=0.15, vary=0.08)
+    for k in range(r.randint(5, 7)):
+        c = r.choice(cols)
+        h = r.uniform(1.6, 4.2)
+        a = r.uniform(0, TAU)
+        tilt = r.uniform(0.0, 0.45)
+        x, y = math.cos(a) * r.uniform(0, 0.7), math.sin(a) * r.uniform(0, 0.7)
+        rot = (math.sin(a) * tilt, -math.cos(a) * tilt, r.uniform(0, 1))
+        rr = r.uniform(0.22, 0.42)
+        b.add("cyl", c, seg=6, r1=rr, r2=rr * 0.9, depth=h, loc=(x, y, 0.1), rot=rot, vary=0.06, top=mix(c, "#ffffff", 0.4))
+        b.add("cone", mix(c, "#ffffff", 0.3), seg=6, r1=rr * 0.9, r2=0.0, depth=rr * 1.6, loc=(x + math.sin(a) * tilt * h * 0.0, y, 0.1 + h * math.cos(tilt)), rot=rot, vary=0.04)
+    return model(name, b.obj(name))
+
+
+def stalagmite():
+    b = B(481); r = b.rnd
+    for k in range(3):
+        h = r.uniform(3, 7)
+        b.add("cone", "#4a4058", seg=7, r1=r.uniform(0.6, 1.1), r2=0.05, depth=h, loc=(r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8), 0), jitter=0.12, vary=0.07, top="#6a5a80")
+    return model("stalagmite", b.obj("stalagmite"))
+
+
+def crystal_rail():
+    b = B(482)
+    b.add("box", "#3a3346", scale=(0.4, 4.0, 0.4), loc=(0, -2.0, 0.2), vary=0.05)
+    for k in range(4):
+        c = "#b07cff" if k % 2 == 0 else "#3ff0ff"
+        b.add("cyl", c, seg=6, r1=0.12, r2=0.0, depth=0.6, loc=(0, -0.5 - k * 1.0, 0.35), vary=0.04)
+    return model("rail_crystal", b.obj("rail_crystal"))
+
+
+def cloud(name, seed):
+    b = B(seed); r = b.rnd
+    for k in range(6):
+        b.add("ico", "#ffffff", scale=(r.uniform(3, 6), r.uniform(2.5, 4.5), r.uniform(1.6, 2.6)), loc=(r.uniform(-6, 6), r.uniform(-3, 3), r.uniform(-0.5, 1.2)),
+              sub=1, jitter=0.25, vary=0.04, top="#ffffff")
+    return model(name, b.obj(name))
+
+
+def sky_island():
+    b = B(491)
+    b.add("cone", "#8a6a4a", seg=8, r1=5.0, r2=0.4, depth=6.0, loc=(0, 0, -6.0), rot=(math.pi, 0, 0), jitter=0.4, vary=0.08)
+    b.add("cyl", "#5cae46", seg=8, r1=5.1, depth=0.6, loc=(0, 0, -0.3), jitter=0.3, vary=0.06, top="#7ac85a")
+    bush_at = [(-1.5, 1.0), (2.0, -1.2), (0.5, 2.2)]
+    for x, y in bush_at:
+        b.add("ico", "#3f8a37", scale=1.1, loc=(x, y, 0.8), sub=1, jitter=0.1, vary=0.08)
+    b.add("cyl", "#6b4a2b", seg=6, r1=0.25, depth=2.4, loc=(0.2, -0.3, 0.2), vary=0.05)
+    b.add("ico", "#4f9a45", scale=(1.8, 1.8, 1.4), loc=(0.2, -0.3, 3.0), sub=1, jitter=0.15, vary=0.08)
+    return model("sky_island", b.obj("sky_island"))
+
+
+def airship():
+    b = B(492)
+    b.add("ico", "#e8b31f", scale=(2.0, 6.0, 2.0), loc=(0, 0, 4.0), sub=2, vary=0.03, top="#f2c94a")
+    for y in (-2.0, 0.0, 2.0):
+        b.add("cyl", "#9a6f10", seg=12, r1=2.02, depth=0.2, loc=(0, y, 4.0), rot=(math.pi / 2, 0, 0), center=True, vary=0.02)
+    b.add("box", "#6b4a2b", scale=(1.0, 2.4, 0.7), loc=(0, 0, 1.4), vary=0.04)
+    for x in (-0.4, 0.4):
+        b.add("cyl", "#3a2c20", seg=4, r1=0.04, depth=1.4, loc=(x, 0, 1.8), vary=0)
+    b.add("box", "#c23b2e", scale=(0.1, 1.4, 1.6), loc=(0, 5.6, 4.0), vary=0.03)  # roder
+    b.add("box", "#c23b2e", scale=(1.6, 1.4, 0.1), loc=(0, 5.6, 4.0), vary=0.03)
+    return model("airship", b.obj("airship"))
+
+
+def gold_rail():
+    b = B(493)
+    b.add("box", "#f2f4f7", scale=(0.25, 4.0, 0.14), loc=(0, -2.0, 0.95), vary=0.03)
+    for k in range(5):
+        b.add("cyl", "#e8b31f", seg=8, r1=0.07, depth=0.85, loc=(0, -0.4 - k * 0.8, 0.05), vary=0.03)
+        b.add("ico", "#f2c94a", scale=0.11, loc=(0, -0.4 - k * 0.8, 0.95), vary=0.02)
+    b.add("box", "#e9edf2", scale=(0.3, 4.0, 0.25), loc=(0, -2.0, 0.12), vary=0.03)
+    return model("rail_gold", b.obj("rail_gold"))
+
+
+def world2_guns():
+    # Plasmakanon: violett kolv med glödande spole och klot i mynningen
+    b = B(306)
+    b.add("box", "#3a3346", scale=(0.1, 0.42, 0.12), loc=(0.03, -0.3, 0.45), vary=0.03)
+    for k in range(3):
+        b.add("cyl", "#b07cff", seg=10, r1=0.07, depth=0.04, loc=(0.03, -0.42 - k * 0.07, 0.46), rot=R90, center=True, vary=0.02)
+    b.add("cyl", "#5a4a70", seg=10, r1=0.045, depth=0.28, loc=(0.03, -0.62, 0.46), rot=R90, center=True, vary=0.02)
+    b.add("ico", "#e0b0ff", scale=0.075, loc=(0.03, -0.78, 0.46), vary=0.02)
+    b.add("box", "#3a3346", scale=(0.05, 0.08, 0.14), loc=(0.03, -0.2, 0.36), vary=0.03)
+    model("gun_plasma", b.obj("gun_plasma"))
+    # Blixtkastare: koppar och glas med två gaffelspetsar
+    b = B(307)
+    b.add("box", "#b8733a", scale=(0.09, 0.36, 0.1), loc=(0.03, -0.28, 0.45), vary=0.04)
+    b.add("cyl", "#cfe8ff", seg=8, r1=0.06, depth=0.2, loc=(0.03, -0.44, 0.47), rot=R90, center=True, vary=0.02)
+    for x in (-0.01, 0.07):
+        b.add("cyl", "#d9a93a", seg=6, r1=0.016, depth=0.28, loc=(x, -0.62, 0.47), rot=R90, center=True, vary=0.02)
+        b.add("ico", "#fff7a0", scale=0.035, loc=(x, -0.77, 0.47), vary=0)
+    b.add("box", "#8a5228", scale=(0.05, 0.08, 0.14), loc=(0.03, -0.2, 0.36), vary=0.03)
+    model("gun_blixt", b.obj("gun_blixt"))
+
+
+def crystalboss():
+    """Kristalljätten (bana 110 och 120): en golem av sten med kristaller på ryggen och kristallnävar."""
+    st, dk, cr, cr2 = "#5a5068", "#3a3346", "#b07cff", "#3ff0ff"
+    parts = []
+    b = B(101)
+    for x in (-0.4, 0.4):
+        b.add("box", dk, scale=(0.5, 0.55, 0.9), loc=(x, 0, 0.45), vary=0.06)
+    b.add("ico", st, scale=(1.0, 0.75, 0.85), loc=(0, 0, 1.55), sub=1, jitter=0.08, vary=0.07)
+    b.add("ico", cr2, scale=(0.18, 0.06, 0.18), loc=(0, -0.72, 1.6), vary=0.03)  # hjärtat
+    for k in range(5):
+        a = -0.9 + k * 0.45
+        b.add("cyl", cr if k % 2 == 0 else cr2, seg=6, r1=0.16, r2=0.0, depth=0.9 + (k % 2) * 0.4, loc=(math.sin(a) * 0.6, 0.5, 2.0), rot=(-0.5, a * 0.6, 0), vary=0.04)
+    b.add("ico", st, scale=(0.42, 0.38, 0.36), loc=(0, -0.1, 2.5), sub=1, jitter=0.05, vary=0.05)
+    for x in (-1, 1):
+        b.add("box", cr2, scale=(0.12, 0.04, 0.06), loc=(x * 0.14, -0.44, 2.52), vary=0)  # ögon
+    b.add("cyl", cr, seg=6, r1=0.1, r2=0.0, depth=0.5, loc=(0, -0.05, 2.8), vary=0.03)
+    parts.append(b.obj("body", (0, 0, 0)))
+    for side, x in (("L", 0.95), ("R", -0.95)):
+        b = B(102)
+        b.add("ico", st, scale=(0.4, 0.4, 0.36), loc=(0, 0, 0.05), sub=1, vary=0.05)
+        b.add("box", dk, scale=(0.36, 0.36, 0.8), loc=(0, 0, -0.45), vary=0.06)
+        b.add("ico", cr if side == "R" else cr2, scale=(0.42, 0.42, 0.42), loc=(0, -0.05, -1.0), sub=0, vary=0.04)  # kristallnäve
+        parts.append(b.obj("arm" + side, (x, 0, 2.0)))
+    return model("crystalboss", parts)
+
+
+def titan():
+    """Titanen (bana 130): världens slutboss, en jätte i vit sten och guld med en strålkrona och ett svärd."""
+    st, dk, gold, glow = "#e9e4d6", "#8a8270", "#e8b31f", "#ffd84a"
+    parts = []
+    b = B(111)
+    for x in (-0.5, 0.5):
+        b.add("box", dk, scale=(0.55, 0.6, 1.1), loc=(x, 0, 0.55), vary=0.04)
+        b.add("box", gold, scale=(0.6, 0.75, 0.25), loc=(x, -0.06, 0.14), vary=0.03)
+    b.add("box", gold, scale=(1.5, 0.95, 0.4), loc=(0, 0, 1.15), vary=0.03)  # bälte
+    b.add("box", st, scale=(1.8, 1.05, 1.4), loc=(0, 0, 1.95), taper=1.2, vary=0.04)
+    b.add("box", gold, scale=(1.2, 0.15, 0.9), loc=(0, -0.55, 2.0), vary=0.03)
+    b.add("ico", glow, scale=(0.22, 0.06, 0.22), loc=(0, -0.64, 2.05), vary=0.02)
+    for x in (-1, 1):
+        b.add("box", gold, scale=(0.6, 0.9, 0.3), loc=(x * 1.05, 0, 2.65), rot=(0, x * 0.25, 0), vary=0.03)  # axlar
+    b.add("ico", st, scale=(0.5, 0.48, 0.52), loc=(0, -0.05, 3.1), sub=2, vary=0.03)
+    for x in (-1, 1):
+        b.add("box", glow, scale=(0.12, 0.03, 0.06), loc=(x * 0.16, -0.48, 3.12), vary=0)
+    for k in range(7):  # strålkronan
+        a = -1.2 + k * 0.4
+        b.add("cone", gold, seg=4, r1=0.09, r2=0.0, depth=0.7, loc=(math.sin(a) * 0.45, 0.05, 3.45 + math.cos(a) * 0.2), rot=(0, a, 0), vary=0.02)
+    b.add("box", "#c23b2e", scale=(1.6, 0.1, 2.2), loc=(0, 0.6, 1.6), taper=1.25, vary=0.04)  # mantel
+    parts.append(b.obj("body", (0, 0, 0)))
+    for side, x in (("L", 1.35), ("R", -1.35)):
+        b = B(112)
+        b.add("box", st, scale=(0.45, 0.45, 1.1), loc=(0, 0, -0.5), vary=0.04)
+        b.add("box", gold, scale=(0.5, 0.5, 0.25), loc=(0, 0, -0.95), vary=0.03)
+        b.add("ico", st, scale=0.28, loc=(0, -0.05, -1.2), vary=0.03)
+        if side == "R":  # svärdet
+            b.add("box", "#cfd6e0", scale=(0.16, 2.4, 0.06), loc=(0, -1.4, -1.25), vary=0.02)
+            b.add("box", gold, scale=(0.6, 0.12, 0.12), loc=(0, -0.2, -1.25), vary=0.02)
+        else:  # sköld med sol
+            b.add("cyl", gold, seg=12, r1=0.7, depth=0.12, loc=(0.2, -0.35, -0.8), rot=(math.pi / 2, 0, 0.2), vary=0.03)
+            b.add("cyl", glow, seg=12, r1=0.28, depth=0.16, loc=(0.2, -0.38, -0.8), rot=(math.pi / 2, 0, 0.2), vary=0.02)
+        parts.append(b.obj("arm" + side, (x, 0, 2.7)))
+    return model("titan", parts)
+
+
+def world2():
+    crystal("crystal_a", 483, ["#b07cff", "#8a5cff"]); crystal("crystal_b", 484, ["#3ff0ff", "#7ab8ff", "#b07cff"])
+    stalagmite(); crystal_rail()
+    cloud("cloud", 494); sky_island(); airship(); gold_rail()
+    world2_guns(); crystalboss(); titan()
+
+
 def all_props():
     cactus("cactus_a", 441); cactus("cactus_b", 442)
     rock("rock_desert", 443, "#c99a62", top="#e0b97f")
@@ -512,6 +682,7 @@ def main():
     guns()
     crate()
     all_props()
+    world2()
 
     def tree(o):
         return [o] + [c for ch in o.children for c in tree(ch)]
