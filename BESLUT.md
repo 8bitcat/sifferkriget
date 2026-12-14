@@ -20,3 +20,4 @@
   och appen har både stående och liggande läge och stöd för iPad som förut (UIDeviceFamily 1,2; iPad-bilderna finns redan i ASC).
 - Inskickat 13 dec 17:54: 1.1 bygge 8 (hemmabygge, VALID), inskick 45a1f9a9-c9c2-469c-9d23-87e0dbc49e43, AFTER_APPROVAL.
   Ingen granskningsfilm, eftersom appen redan är godkänd (1.0) och film bara krävs för nya appar. Bygge 7 kopplades aldrig.
+- 2026-12-14: 1.1 (bygge 8) är godkänd och READY_FOR_SALE. Kontrolltornet sa «Pusha alla / ta nästa», men uppdraget är klart, så jag började inte på 1.2 (servernotiser, köp, musik) utan Carls uppdrag. Rekommenderat val: inget nytt bygge.
