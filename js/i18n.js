@@ -1,6 +1,17 @@
-// ADD & CONQUER (Sifferkriget) — texterna på engelska och svenska. Svenska om telefonen är på svenska, annars engelska.
-const SV = /^sv/i.test(navigator.language || '');
-export const LANG = SV ? 'sv' : 'en';
+// ADD & CONQUER (Sifferkriget) — texterna på 15 språk (grundregel 0). Engelska och svenska står här, de andra 13 i js/lang/<id>.js
+// (samma 13 som Frostline Angler: latinskt alfabet). Språket följer telefonens språklista; finns inget av dem blir det engelska.
+// Saknas en nyckel i ett språk används engelskan.   Kolla: node tools/i18n-koll.mjs
+import da from './lang/da.js'; import de from './lang/de.js'; import es from './lang/es.js'; import fr from './lang/fr.js';
+import it from './lang/it.js'; import nl from './lang/nl.js'; import nb from './lang/nb.js'; import fi from './lang/fi.js';
+import pl from './lang/pl.js'; import pt from './lang/pt.js'; import tr from './lang/tr.js'; import id from './lang/id.js'; import cs from './lang/cs.js';
+const EXTRA = { da, de, es, fr, it, nl, nb, fi, pl, pt, tr, id, cs };
+export const LANGS = ['en', 'sv', ...Object.keys(EXTRA)];
+function valj() {
+  const lista = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || [];
+  for (const l of lista) { let k = String(l || '').toLowerCase().split(/[-_]/)[0]; if (k === 'no' || k === 'nn') k = 'nb'; if (LANGS.includes(k)) return k; }
+  return 'en';
+}
+export const LANG = valj();
 const T = {
   en: {
     level: 'Level {n}', boss: 'BOSS', bigBoss: 'BIG BOSS', megaBoss: 'MEGA BOSS', bossNear: 'A boss waits at the end!',
@@ -116,6 +127,8 @@ const T = {
     nWorld: 'Ny värld öppen: Titanens rike! Och nya dagliga uppdrag, medaljer och uniformer.', nMission: 'Dagens uppdrag väntar – tjäna extra mynt.',
   },
 };
+Object.assign(T, EXTRA);
+export { T };
 export function t(key, vars = {}) {
   const s = (T[LANG][key] ?? T.en[key] ?? key);
   return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
