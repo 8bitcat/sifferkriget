@@ -5,7 +5,7 @@ import { Game } from './game.js';
 import { Gfx } from './gfx.js';
 import { sfx } from './audio.js';
 import { t, translatePage, LANG } from './i18n.js';
-import { happyMoment, playDay, RATE_URL } from './rate.js';
+import { happyMoment, playDay, RATE_URL, APP_ID } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { MORE } from './more.js';
 
@@ -19,6 +19,7 @@ const LS = 'sifferkriget';
 // befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
 window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
 const stat = n => window.stats8?.h(n);
+const nyInstallation = localStorage.getItem(LS) == null;
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
@@ -63,7 +64,7 @@ function showMenu() {
   gfx.build(G.game);
   renderMenu();
 }
-$('play').onclick = () => { sfx.init(); start(); };
+$('play').onclick = () => { sfx.init(); if (gI >= 0) { gI = GUIDE.length; guideStep(); } start(); };
 // banorna: välj vilken nådd bana som helst (bossbanorna har egen färg)
 $('mapBtn').onclick = () => {
   sfx.init(); sfx.tick();
@@ -94,11 +95,59 @@ $('setBtn').onclick = () => { sfx.init(); sfx.tick(); renderSettings(); $('setti
 $('setClose').onclick = () => { sfx.tick(); $('settings').hidden = true; $('menu').hidden = false; };
 $('swSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); renderSettings(); };
 $('swNotis').onclick = () => { save.notis = !save.notis; store(); sfx.tick(); renderSettings(); if (save.notis) askOnce(save, store); remind(); };
+// Fler spel: listan kommer från appar.8bitcat.io/flerspel (App Store direkt, bara våra spel som är ute, utan Add & Conquer).
+// js/more.js med ikonerna i img/more är reserven när nätet saknas. Saknas en Apple-ikon offline: appens egen, annars ingen.
+const MORE_RESERV = () => MORE.filter(g => !g.bara || g.bara === LANG).map(g => ({ id: g.id, namn: g[LANG] || g.en,
+  ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=addconquer-flerspel&mt=8` }));
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function renderMore(list) {
+  $('moreGrid').innerHTML = list.filter(a => a && a.url && /^https:\/\/apps\.apple\.com\//.test(a.url)).map(a => {
+    const lokal = MORE.some(g => g.id === String(a.id)) ? `img/more/${a.id}.jpg` : '';
+    return `<a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.ikon || lokal)}" alt="" data-lokal="${lokal}">${esc(a.namn)}</a>`;
+  }).join('');
+  for (const img of $('moreGrid').querySelectorAll('img')) img.onerror = () => {
+    if (img.dataset.lokal && !img.src.endsWith(img.dataset.lokal)) img.src = img.dataset.lokal; else img.style.visibility = 'hidden';
+  };
+}
 function showMore(from) {
   sfx.init(); sfx.tick();
-  $('moreGrid').innerHTML = MORE.filter(g => !g.bara || g.bara === LANG).map(g => `<a href="https://apps.apple.com/app/id${g.id}?pt=129555837&ct=addconquer-flerspel&mt=8" target="_blank" rel="noopener"><img src="img/more/${g.id}.jpg" alt="">${(g[LANG] || g.en).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a>`).join('');
+  const hamta = window.flerspel8?.hamta;
+  if (!hamta) renderMore(MORE_RESERV());
+  else hamta({ app: 'addconquer', bundle: 'io.eightbitcat.sifferkriget', reserv: MORE_RESERV() }).then(renderMore, () => renderMore(MORE_RESERV()));
   G.moreFrom = from; $(from).hidden = true; $('more').hidden = false;
 }
+// Dela: alltid appens riktiga App Store-länk (flerspel8.dela), med bästa banan i texten
+async function share(msgEl) {
+  sfx.init(); sfx.tick();
+  const klarat = (save.best || 1) - 1, text = klarat > 0 ? t('shareText', { n: klarat }) : t('shareText0');
+  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
+  if (r === 'delad') stat('delad');
+  if (r === 'kopierad' && msgEl) { msgEl.textContent = t('shareCopied'); setTimeout(() => { if (msgEl.textContent === t('shareCopied')) msgEl.textContent = msgEl.id === 'ver' ? 'v' + VERSION : ''; }, 2500); }
+}
+$('shareBtn').onclick = () => share($('ver'));
+// Guiden (Carl 13 dec: «en tutorial som visar på ett enkelt sätt hur man använder appen»): sex steg som pekar på menyns
+// riktiga knappar. Visas en gång för nya spelare, kan hoppas över och öppnas igen under ⚙️ «Så spelar du».
+const GUIDE = [['g1', 'play'], ['g2', null], ['g3', 'ups'], ['g4', 'wpns'], ['g5', 'mapBtn'], ['g6', 'setBtn']];
+let gI = -1, gMal = null;
+function guideStep() {
+  gMal?.classList.remove('gmal'); gMal = null;
+  if (gI >= GUIDE.length) { $('guide').hidden = true; gI = -1; save.guide = 1; store(); stat('guide_klar'); return; }
+  const [k, id] = GUIDE[gI];
+  $('gText').innerHTML = t(k); $('gStep').textContent = t('gStepOf', { i: gI + 1, n: GUIDE.length });
+  $('gNext').textContent = t(gI === GUIDE.length - 1 ? 'gDone' : 'gNext');
+  if (id) { gMal = $(id); gMal.classList.add('gmal'); gMal.scrollIntoView?.({ block: 'nearest' }); }
+  // rutan hamnar på den halva av skärmen där knappen inte är
+  const r = gMal?.getBoundingClientRect(), upp = r && r.top + r.height / 2 > innerHeight / 2;
+  $('guide').classList.toggle('upp', !!upp);
+}
+function showGuide() {
+  $('settings').hidden = true; $('more').hidden = true; $('menu').hidden = false;
+  gI = 0; $('guide').hidden = false; guideStep();
+}
+$('gNext').onclick = () => { sfx.init(); sfx.tick(); gI++; guideStep(); };
+$('gSkip').onclick = () => { sfx.tick(); gI = GUIDE.length; guideStep(); stat('guide_hoppad'); };
+$('setGuide').onclick = () => { sfx.init(); sfx.tick(); showGuide(); };
+$('setShare').onclick = () => share($('setMsg'));
 $('moreBtn').onclick = () => showMore('menu');
 $('setMore').onclick = () => showMore('settings');
 $('moreClose').onclick = () => { sfx.tick(); $('more').hidden = true; $(G.moreFrom || 'menu').hidden = false; };
@@ -264,4 +313,5 @@ gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(()
   $('loading').hidden = true;
   showMenu();
   loop();
+  if (!save.guide) { if (nyInstallation) showGuide(); else { save.guide = 1; store(); } }
 });

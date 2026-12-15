@@ -48,10 +48,9 @@ Fight above the city, through the desert, the jungle, snowy mountains, across an
 
 **What's New** (max 4,000)
 ```
-– Settings (the gear button in the menu): turn sound and reminders on or off, and rate the game
-– Reminders: a short note when your next level or a boss is waiting (only if you allow notifications)
-– More games from 8bitcat: our other games, one tap away from the menu
-– 100 levels, a smoother difficulty curve and weapon crates you can shoot cheaper
+– Share with a friend: the new share button in the menu and in Settings sends the game's App Store link
+– More games from 8bitcat now always shows our latest games
+– Small fixes
 ```
 
 **Keywords** (max 100, commas without spaces – words in the name and subtitle are indexed anyway)

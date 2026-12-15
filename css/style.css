@@ -96,7 +96,7 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .sw[hidden] { display: none; }
 .sw i { font-style: normal; font-weight: 900; font-size: 13px; min-width: 52px; text-align: center; padding: 4px 8px; border-radius: 10px; background: #e0453a; box-shadow: 0 3px 0 #9a2a22; }
 .sw.on i { background: #2a86ee; box-shadow: 0 3px 0 #154f99; }
-.sw.link i, #setMore i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
+.sw.link i, #setMore i, #setShare i, #setGuide i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
 #settings .btn, #more .btn { margin-top: 8px; }
 /* Fler spel: ikonerna i ett rutnät, ett tryck öppnar App Store */
 #moreGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; max-height: 56vh; overflow: auto; touch-action: pan-y; }
@@ -104,3 +104,17 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 #moreGrid img { width: 64px; height: 64px; border-radius: 15px; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 @media (max-height: 500px) { #moreGrid { grid-template-columns: repeat(6, 1fr); max-height: calc(100vh - 150px); } #moreGrid img { width: 52px; height: 52px; } .menubar { margin: 8px 0 4px; } }
 #more h2 { font-size: 24px; }
+
+/* guiden (1.1.1): rutan nere eller uppe, knappen den pekar på lyser genom */
+#guide { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; }
+#guide[hidden] { display: none; }
+#guide.upp { align-items: flex-start; padding-top: calc(18px + env(safe-area-inset-top)); }
+#guide .gbox { pointer-events: auto; width: min(420px, 100%); background: #fff8ec; color: #1d2433; border-radius: 18px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); text-align: left; }
+#guide small { font-weight: 800; opacity: .6; }
+#guide p { margin: 4px 0 12px; font-size: 17px; line-height: 1.35; }
+#guide .gbtns { display: flex; gap: 10px; align-items: center; }
+#guide .gbtns .btn { flex: 1; padding: 12px; font-size: 18px; }
+#gSkip { border: 0; background: none; font: inherit; font-weight: 800; color: #5a6478; padding: 10px 6px; }
+.gmal { position: relative; z-index: 40; outline: 4px solid #ffd84a; outline-offset: 4px; border-radius: 14px; animation: gpuls 1s ease-in-out infinite alternate; }
+@keyframes gpuls { from { outline-color: #ffd84a; } to { outline-color: rgba(255,216,74,.35); } }
+.msg { min-height: 1.2em; margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: #ffd84a; }

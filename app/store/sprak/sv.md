@@ -46,10 +46,9 @@ Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och i
 
 **What's New** (max 4,000)
 ```
-– Inställningar (kugghjulet i menyn): slå av och på ljud och påminnelser, och betygsätt spelet
-– Påminnelser: en kort notis när nästa bana eller en boss väntar (bara om du tillåter notiser)
-– Fler spel från 8bitcat: våra andra spel, ett tryck från menyn
-– 100 banor, en jämnare svårighetskurva och vapenlådor som går att skjuta billigare
+– Tipsa en kompis: den nya dela-knappen i menyn och i Inställningar skickar spelets App Store-länk
+– Fler spel från 8bitcat visar nu alltid våra senaste spel
+– Små rättningar
 ```
 
 **Keywords** (max 100)

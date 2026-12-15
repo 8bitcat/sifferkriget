@@ -35,7 +35,7 @@
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
     <p class="hint" data-t="hint"></p>
-    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
+    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="shareBtn" class="mb" aria-label="Share">📤</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
     <small id="ver"></small>
   </div>
 </div>
@@ -47,12 +47,21 @@
     <button id="swSound" class="sw"><span>🔊 <b data-t="sound"></b></span><i></i></button>
     <button id="swNotis" class="sw" hidden><span>🔔 <b data-t="reminders"></b></span><i></i></button>
     <a id="rateLink" class="sw link" target="_blank" rel="noopener"><span>⭐ <b data-t="rate"></b></span><i>›</i></a>
+    <button id="setShare" class="sw"><span>📤 <b data-t="share"></b></span><i>›</i></button>
+    <button id="setGuide" class="sw"><span>❓ <b data-t="guide"></b></span><i>›</i></button>
     <button id="setMore" class="sw"><span>🎮 <b data-t="moreGames"></b></span><i>›</i></button>
+    <p id="setMsg" class="msg"></p>
     <button id="setClose" class="btn" data-t="close"></button>
   </div>
 </div>
 
-<!-- «Fler spel från 8bitcat»: våra andra appar i App Store, ikonerna ligger i appen (img/more) -->
+<!-- guiden: visas första gången, pekar på de riktiga knapparna i menyn, kan hoppas över och öppnas igen i ⚙️ -->
+<div id="guide" hidden>
+  <div class="gbox"><small id="gStep"></small><p id="gText"></p>
+    <div class="gbtns"><button id="gSkip" data-t="gSkip"></button><button id="gNext" class="btn"></button></div></div>
+</div>
+
+<!-- «Fler spel från 8bitcat»: listan kommer från appar.8bitcat.io/flerspel (js/flerspel8.js); js/more.js + img/more är reserven utan nät -->
 <div id="more" class="overlay" hidden>
   <div class="card">
     <h2>🎮 <span data-t="moreGames"></span></h2>
@@ -83,6 +92,8 @@
 
 <!-- anonym statistik till stats.8bitcat.io (main.js startar den) -->
 <script src="js/stats8.js"></script>
+<!-- Fler spel + dela-länken (App Store), kopierad oförändrad från appar-8bitcat/klient -->
+<script src="js/flerspel8.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
