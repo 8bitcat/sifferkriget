@@ -10,3 +10,6 @@ app/store/film/*.png
 app/store/skarmbilder/oversikt-*.png
 
 .vscode/
+
+server/.wrangler/
+server/.dev.vars

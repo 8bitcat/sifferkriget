@@ -54,3 +54,37 @@ Rekommenderade val (ingen fråga till Carl):
 - Prov: tools/dela-test.mjs (Playwright) gav allt ok på sv och en, med skärmbilder i shots/.
 - Bygge 9 (hemmabygge, VALID 15 dec 03:05) föll två gånger på ASC 429 innan det gick igenom. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
 - Inskickad 15 dec: 1.1.1 med bygge 9, inskick 46847787…, AFTER_APPROVAL, WAITING_FOR_REVIEW.
+
+## Servernotiser (grundregel 5 + bonus 15 «Vi saknar dig»), 2026-12-15
+
+- Servern `server/` (Worker `addconquer`, https://addconquer.8bitcat.io) är en kopia av Toy Tycoons Hub: en SQLite-Durable
+  Object och ett larm varje timme (`alarm()`, `crons = []`), eftersom kontots fem gratis cron-triggers är slut.
+- Appen skickar `POST /push {token, lang, best, tz, on}` vid start och varje gång den kommer fram. Servern sparar koden,
+  språket, bästa banan, tidszonen och när appen senast öppnades. Utöver det sparas bara vad som redan skickats (tid, steg
+  och om nyheten gått ut). Tidszonen behövs för att hålla tyst 21–08. Koder som inte hörts av på 60 dagar tas bort.
+- «Vi saknar dig» går ut efter 14 och efter 21 dagar och sedan inget mer. Den som hittas först efter 21 dagar får bara en,
+  och efter dag 28 skickas ingen. Dag 3 och 7 sköter de lokala påminnelserna som förut.
+- Pushen skickas bara 17–20 i spelarens tid, så natten (21–08) hålls fri och en push per dygn räcker som spärr.
+- Nya världen («Ny värld öppen! 30 nya banor väntar i Titanens rike») går ut en gång till den som har klarat bana 1, inte
+  nått bana 101 (`best <= 100`) och inte öppnat spelet på minst 3 dagar, från `LANSERING` (2026-12-21) och 30 dagar
+  framåt. Efter det vore den gammal. Sammanfaller den med en «Vi saknar dig» räknas den som dagens push.
+  **Flytta `LANSERING` i wrangler.toml om 1.2 inte är ute 21 dec** (sedan `bash tools/server-deploy.sh`).
+- Texterna finns på de 15 språken i servern (d14 nämner banan, d21 och nyheten gör det inte). Den som har klarat alla 130
+  banor får d21-texten även dag 14.
+- Lovet frågas inte separat. Pushkoden hämtas efter samma iOS-ruta som de lokala påminnelserna, när första banan är klar
+  (iOS har ett gemensamt lov för båda). Utan lov hämtas ingen kod och inget skickas. Stängs notiserna av under ⚙️, eller
+  dras lovet tillbaka i iOS, skickar appen `on: false` och koden tas bort på servern.
+- Koden ligger i `js/push.js`, och notify.js logik är orörd. index.html har ingen CSP, så ingen connect-src behövdes.
+- App Privacy: raden Device ID · App Functionality · inte kopplat till identitet lades till via Apple ID-sessionen
+  (`app/tools/apple-privacy.rb satt`, som bara lägger till och aldrig tar bort). Statistikens två rader ligger kvar.
+  Bästa banan räknas som en del av samma funktion och deklareras inte som Gameplay Content (Carls val i uppdraget).
+- privacy.html: ett stycke om pushkoden. Meningen «no in-app purchases» stämmer inte i 1.2 och ändrades till att köpen
+  sköts av Apple.
+- PUSH_NOTIFICATIONS slogs på på App ID:t (`tools/formagor.mjs`). Apple ogiltigförklarade då de två App Store-profilerna
+  (INVALID), och `ios-linux/asc-xtool.mjs signering` gör en ny med push vid nästa bygge.
+- AppDelegate.swift skickar vidare pushkoden till Capacitor (`capacitorDidRegisterForRemoteNotifications`) som i Toy Tycoon.
+  Utan det kommer händelsen `registration` aldrig.
+- Driftsatt 15 dec med `bash tools/server-deploy.sh --secrets` (APNS_KEY och TEST_NYCKEL satta). `node server/test.mjs`
+  mot addconquer.8bitcat.io: 32 OK, och Apple svarar BadDeviceToken på en påhittad kod, så nyckeln godtas.
+  `npm install` i server/ hängde två gånger eftersom datorn var hårt belastad. Därför kördes driftsättningen med Toy Tycoons
+  wrangler genom en tillfällig länk, som togs bort efteråt. `server/package-lock.json` är Toy Tycoons lås (samma wrangler ^4).
