@@ -1,4 +1,4 @@
-# Överlämning – Add & Conquer 1.2 (uppdaterad 2026-12-15 10:40 av sifferkriget-82)
+# Överlämning – Add & Conquer 1.2 (uppdaterad 2026-12-15 16:00 av sifferkriget-82, efter «Bygg om och skicka in»)
 
 Uppdraget kommer från Kontrolltornet (appstore-oversikt-4e), enligt rekommenderat val. Svara tornet vid varje milstolpe och börja
 varje svar med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
@@ -13,17 +13,29 @@ varje svar med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderad
   - De fyra köpen står READY_TO_SUBMIT (USD 1,99/2,99/2,99/0,99, 174 länder, sv+en, granskningsbild `app/store/iap/butik-en.jpg`).
   - Händelsen «Titanens rike öppnar» (6847530303) är DRAFT med bilder och tiderna 21 dec–20 jan.
   - Game Center ✓.
-- **Kvar:** bara inskicket av 1.2. Apple tillåter ingen ny version medan 1.1.1 väntar på granskning.
+- **«Bygg om och skicka in» (Carls klick 15 dec eftermiddag):** allt går in i 1.2, som får **bygge 11** (bygg:108, job-000152).
+  Bygge 10 ska inte skickas in.
+  - 15 språk (4b4b0fe): spelet (js/lang/) och App Store-texterna (app/store/sprak/), `node tools/i18n-koll.mjs` allt ok.
+  - Servernotiser (7bc9298, 37400ca, 662fc5c, 0cb9d0d): addconquer.8bitcat.io, PUSH_NOTIFICATIONS på App ID:t, App Privacy och privacy.html
+    klara. `LANSERING` i server/wrangler.toml är 2026-12-21. Flytta den om 1.2 inte är ute då, och kör `bash tools/server-deploy.sh`.
+    En riktig push på telefonen är inte provad än. Prova den i TestFlight med bygge 11.
+  - AI-ljud: **gpu:53 (job-000140) körs fristående** via `jobb.mjs kor gpu:53 --utan-heavy -- bash /d/GamesProjects/ai-ljud/ac_kedja.sh`
+    (logg `ai-ljud/ut-ac-kedja.log`). Det väntar i grafikkortets kö. När det är klart ligger filerna i `audio/` och `js/ljudfiler.js`.
+    Committa dem (`feat(ljud): AI-ljud`) och ta med dem i nästa bygge. Finns de före 1.2:s inskick: bygg om (bygge 12) och skicka in det.
+    Dör jobbet för att fönstret stängs: `jobb.mjs ny --ko gpu …` och `ai-ljud/ac_start.cmd <jobb>`. Färdiga filer hoppas över.
+  - Lokala notiser och betygsfrågan fanns redan. PPO görs när 1.2 är ute (inga framhävda köp utan PurchaseIntent, se APPLE-FEL.md C).
+- **Kvar:** bygge 11 → TestFlight-kollen, sedan inskicket när 1.1.1 är godkänd. Apple tillåter ingen ny version medan 1.1.1 granskas.
 
 ## När 1.1.1 är godkänd (eller avvisad)
 Ingen vakt kör (tornet 15 dec: att vänta på Apple räknas som klart). **Kontrolltornet väcker nästa session när 1.1.1 ändrar läge.**
 Kontrollera först läget med `node app/tools/asc-app.mjs koll`.
 1. Har 1.1.1 avvisats: läs avslaget, rätta i `rel/1.1.1` och skicka om. 1.2 väntar.
-2. Är 1.1.1 godkänd: gå igenom `D:\GamesProjects\APPLE-FEL.md` och grundreglerna (första versionen med köp: «Återställ köp» finns i
+2. Är 1.1.1 godkänd: gå igenom `D:\GamesProjects\APPLE-FEL.md` (avsnitt C: Kina otillgänglig, inga framhävda köp, varje
+   Game Center-språk med bild, iPad 13"-bilder finns för en-US och sv) och grundreglerna (första versionen med köp: «Återställ köp» finns i
    butiken och i ⚙️, och App Privacy ska stämma med köpen). Kör sedan ett anrop i taget:
    - `node app/tools/asc-app.mjs nyversion --version 1.2`
    - `node app/tools/asc-app.mjs version`, som skriver texterna med What's New ur app/appstore-en.md och app/store/sprak/sv.md
-   - `node app/tools/asc-app.mjs bygge`, som kopplar bygge 10
+   - `node app/tools/asc-app.mjs bygge`, som kopplar senaste VALID-bygget (11, eller 12 med AI-ljud). Kontrollera numret.
    - `node app/tools/asc-app.mjs autoslapp`, som sätter AFTER_APPROVAL
    - `node app/tools/asc-gamecenter.mjs koppla 1.2`
    - `node app/tools/asc-app.mjs skicka`. Den lägger appversionen, de fyra köpen (inAppPurchaseVersion) och händelsen (appEvent) i samma
