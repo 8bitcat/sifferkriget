@@ -8,7 +8,7 @@ import { t, translatePage, LANG } from './i18n.js';
 import { happyMoment, playDay, RATE_URL } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { MORE } from './more.js';
-import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, iapApp, loadPrices, owned, buy, restore,
+import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
   gcSignIn, gcApp, gcScore, gcShow, gcSync } from './meta.js';
 
 translatePage();
@@ -129,7 +129,7 @@ function renderMissions() {
   const M = missions(save), lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1), rw = missionReward(save, lc);
   $('misList').innerHTML = M.list.map(m => `<div class="mis${m.done ? ' done' : ''}"><span class="ic">${m.done ? '✅' : MIS_ICON[m.k]}</span><div><b>${t('m_' + m.k, { n: m.goal })}</b>
     <small>${m.n} / ${m.goal}</small><div class="bar"><i style="width:${Math.round(m.n / m.goal * 100)}%"></i></div></div><span class="rw">🪙 ${rw}</span></div>`).join('') +
-    `<p class="misall">${M.all ? '🎉 ' + t('misAllDone') : t('misAll', { c: Math.round(lc * 4) })}</p>`;
+    `<p class="misall">${M.all ? '🎉 ' + t('misAllDone') : t('misAll', { c: missionBonus(lc) })}</p>`;
 }
 $('misBtn').onclick = () => { seen('mis'); renderMissions(); open('missions'); };
 $('misClose').onclick = () => closeTo('missions');

@@ -25,7 +25,7 @@ export function checkMedals(save, ctx = {}) {
   if (ctx.maxArmy >= 1000) save.army1k = true;
   for (const m of MEDALS) if (ok[m.id] && !have.has(m.id)) { save.medals.push(m.id); save.coins += MEDAL_COINS; fresh.push(m); gcAchieve(m.gc); }
   let set = false;
-  if (fresh.length && save.medals.length === MEDALS.length) { save.coins += SET_COINS; set = true; stat('samling_klar'); }
+  if (fresh.length && save.medals.length === MEDALS.length) { save.coins += SET_COINS; set = true; if (!save.skins.includes('guld')) save.skins.push('guld'); stat('samling_klar'); }
   return { fresh, set };
 }
 
@@ -33,6 +33,7 @@ export function checkMedals(save, ctx = {}) {
 export function skinOwned(save, s) {
   const h = s.how;
   if (h === 'free' || save.skins.includes(s.id)) return true;
+  if (h.medal === 'alla' && save.medals.length === MEDALS.length) return true;
   if (h.medal && save.medals.includes(h.medal)) return true;
   if (h.iap && save.bought.includes(h.iap)) return true;
   if (h.iap && Object.entries(IAP).some(([k, p]) => save.bought.includes(k) && (p.skin === s.id || p.skins?.includes(s.id)))) return true;
@@ -68,13 +69,15 @@ export function missionTick(save, k, n = 1) {
   for (const m of M.list) if (m.k === k && !m.done) { m.n = Math.min(m.goal, m.n + n); if (m.n >= m.goal) { m.done = true; done.push(m); } }
   return done;
 }
-export const missionReward = (save, levelCoins) => Math.round(levelCoins * 2.5);
+// belöningen följer banans mynt: ett uppdrag ≈ en och en halv bana, alla tre + bonus ≈ sju banor (köpen är fortfarande värda sitt pris)
+export const missionReward = (save, levelCoins) => Math.round(levelCoins * 1.5);
+export const missionBonus = levelCoins => Math.round(levelCoins * 3);
 // betala ut klara uppdrag (görs när banan är slut). Ger { coins, all }
 export function missionPay(save, levelCoins) {
   const M = missions(save);
   let coins = 0, all = false;
   for (const m of M.list) if (m.done && !m.paid) { m.paid = true; coins += missionReward(save, levelCoins); save.missionsDone++; stat('uppdrag_klart'); }
-  if (!M.all && M.list.every(m => m.done)) { M.all = true; all = true; coins += Math.round(levelCoins * 4); save.missionDays++; }
+  if (!M.all && M.list.every(m => m.done)) { M.all = true; all = true; coins += missionBonus(levelCoins); save.missionDays++; }
   save.coins += coins;
   return { coins, all };
 }
@@ -148,4 +151,4 @@ export function gcAchieve(id) { const g = GC(); if (!g || !gcIn) return; g.repor
 export function gcScore(best) { const g = GC(); if (!g || !gcIn) return; g.submitScore({ leaderboardId: GC_BOARD, score: Math.max(1, best - 1) }).catch(() => {}); }
 export async function gcShow() { const g = GC(); if (!g) return false; try { const r = await g.show(); if (r?.ok && !r.inloggning) gcIn = true; return !!r?.ok; } catch { return false; } }
 // efter inloggningen: skicka allt som redan är klart (medaljer från före 1.2, bästa banan)
-export function gcSync(save) { if (!gcIn) return; for (const m of MEDALS) if (save.medals.includes(m.id)) gcAchieve(m.gc); gcScore(save.best)
+export function gcSync(save) { if (!gcIn) return; for (const m of MEDALS) if (save.medals.includes(m.id)) gcAchieve(m.gc); gcScore(save.best); }
