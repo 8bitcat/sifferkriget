@@ -36,6 +36,9 @@ Rekommenderade val (ingen fråga till Carl):
   (guiden bjuder på den billigaste), 3 tryck på vapnet, 4 tryck på Dagens uppdrag, 5 tryck på Stäng, 6 tryck på SPELA. Ingen «Nästa» i
   steg 2–6, resten av skärmen nedtonad och spärrad, handen pekar. Kartan och ⚙️ nämns i sista steget i stället för egna steg (högst 6).
   Spelare med sparning från 1.1.1 som redan sett guiden ser den inte igen. Prov: tools/dela-test.mjs, allt ok på sv och en.
+- 15 dec, provspel: boten (tools/career.mjs 130) klarade alla 130 banor utan att fastna, 244 försök totalt. 101–130 tog 1,6 försök i snitt
+  (värld 1: 1,9). Kristalljätten 110: 2, 120: 6, storbossen 125: 5, Titanen 130: 1. Ingen justering behövs. Skärmbilderna av 101–130
+  (kristallgrottan, molnriket, bossarna) gav inga fel och inga saknade filer.
 - «−0» på en port är ingen bugg: skotten gör en minusport bättre i steg (sedan 0.7.0), och talet avrundas nedåt.
 ## 1.1.1 – Dela + Fler spel (Kontrolltornet «Dela + Fler spel», 15 dec, session sifferkriget-82)
 Rekommenderade val (ingen fråga till Carl):
