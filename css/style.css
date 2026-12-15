@@ -96,7 +96,7 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .sw[hidden] { display: none; }
 .sw i { font-style: normal; font-weight: 900; font-size: 13px; min-width: 52px; text-align: center; padding: 4px 8px; border-radius: 10px; background: #e0453a; box-shadow: 0 3px 0 #9a2a22; }
 .sw.on i { background: #2a86ee; box-shadow: 0 3px 0 #154f99; }
-.sw.link i, #setMore i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
+.sw.link i, #setMore i, #setShare i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
 #settings .btn, #more .btn { margin-top: 8px; }
 /* Fler spel: ikonerna i ett rutnät, ett tryck öppnar App Store */
 #moreGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; max-height: 56vh; overflow: auto; touch-action: pan-y; }
