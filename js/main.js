@@ -22,6 +22,7 @@ const LS = 'sifferkriget';
 // befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
 window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
 const stat = n => window.stats8?.h(n);
+const nyInstallation = localStorage.getItem(LS) == null;
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
 initMeta(save);
@@ -73,7 +74,7 @@ function showMenu() {
   gfx.build(G.game);
   renderMenu();
 }
-$('play').onclick = () => { sfx.init(); start(); };
+$('play').onclick = () => { sfx.init(); if (gI >= 0) { gI = GUIDE.length; guideStep(); } start(); };
 // banorna: välj vilken nådd bana som helst (bossbanorna har egen färg)
 $('mapBtn').onclick = () => {
   sfx.init(); sfx.tick();
@@ -131,12 +132,64 @@ function showMore(from) {
 // Dela: alltid appens riktiga App Store-länk (flerspel8.dela), med bästa banan i texten
 async function share(msgEl) {
   sfx.init(); sfx.tick();
-  const text = t('shareText', { n: Math.max(1, (save.best || 1) - 1) });
+  const klarat = (save.best || 1) - 1, text = klarat > 0 ? t('shareText', { n: klarat }) : t('shareText0');
   const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
   if (r === 'delad') stat('delad');
   if (r === 'kopierad' && msgEl) { msgEl.textContent = t('shareCopied'); setTimeout(() => { if (msgEl.textContent === t('shareCopied')) msgEl.textContent = msgEl.id === 'ver' ? 'v' + VERSION : ''; }, 2500); }
 }
 $('shareBtn').onclick = () => share($('ver'));
+// Guiden (Carl 13 dec: «en tutorial som visar på ett enkelt sätt hur man använder appen»; 15 dec, grundregel 1c: spelaren
+// gör för att komma framåt). Ett steg som pekar på en knapp går vidare först när spelaren trycker på just den, utan «Nästa».
+// Resten av skärmen är nedtonad och tar inte emot tryck, och en hand pekar på knappen. Bara första steget förklarar och har
+// «Nästa». Uppgraderingssteget bjuder på mynten som behövs. Visas en gång för nya spelare, kan hoppas över och öppnas igen
+// under ⚙️ «Så spelar du».
+//   mal = knappen som lyser, klick = det i den som räknas som rätt tryck (annars hela knappen)
+const GUIDE = [{ k: 'g1' }, { k: 'g2', mal: 'ups', klick: 'button' }, { k: 'g3', mal: 'wpns', klick: '.wp:not(.locked)' },
+  { k: 'g4', mal: 'misBtn' }, { k: 'g5', mal: 'misClose' }, { k: 'g6', mal: 'play' }];
+let gI = -1;
+function guideStep() {
+  if (gI >= GUIDE.length) { $('guide').hidden = true; gI = -1; save.guide = 1; store(); stat('guide_klar'); return; }
+  const s = GUIDE[gI];
+  if (s.mal === 'ups') {   // den billigaste uppgraderingen ska gå att köpa, annars fastnar steget
+    const min = Math.min(...UPGRADES.map(upCost));
+    if (save.coins < min) { save.coins = min; store(); renderMenu(); }
+  }
+  $('gText').innerHTML = t(s.k); $('gStep').textContent = t('gStepOf', { i: gI + 1, n: GUIDE.length });
+  $('gNext').hidden = !!s.mal; $('gNext').textContent = t('gNext');
+  $('guide').classList.toggle('mal', !!s.mal);
+  if (s.mal) $(s.mal).scrollIntoView?.({ block: 'nearest' });
+  guidePlace();
+}
+// hålet i den nedtonade skärmen, handen och rutan följer knappen (menyn kan skrollas och vridas)
+function guidePlace() {
+  if (gI < 0) return;
+  const s = GUIDE[gI], el = s.mal && $(s.mal), r = el?.getBoundingClientRect(), h = $('gHole'), hand = $('gHand');
+  if (r && r.width) {
+    Object.assign(h.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
+    const ner = r.top + r.height / 2 > innerHeight / 2;   // knappen i nedre halvan: rutan överst och handen ovanför knappen
+    $('guide').classList.toggle('upp', ner); hand.classList.toggle('ner', ner); hand.textContent = ner ? '👇' : '👆';
+    Object.assign(hand.style, { left: r.left + r.width / 2 + 'px', top: (ner ? r.top - 8 : r.bottom + 8) + 'px' });
+    hand.hidden = false;
+  } else { Object.assign(h.style, { left: '50%', top: '50%', width: '0', height: '0' }); hand.hidden = true; $('guide').classList.remove('upp'); }
+}
+const guideLoop = () => { if (gI < 0) return; guidePlace(); requestAnimationFrame(guideLoop); };
+// alla tryck under guiden: rätt knapp tas emot och för guiden vidare, allt annat utanför rutan stoppas
+document.addEventListener('click', e => {
+  if (gI < 0 || $('guide').contains(e.target)) return;
+  const s = GUIDE[gI], el = s.mal && $(s.mal);
+  if (el && el.contains(e.target) && (!s.klick || e.target.closest(s.klick)?.closest('#' + s.mal))) {
+    const i = gI; setTimeout(() => { if (gI === i) { gI++; guideStep(); } }, 0); return;
+  }
+  e.preventDefault(); e.stopPropagation();
+}, true);
+function showGuide() {
+  for (const id of ['settings', 'more', 'map', 'missions', 'collection', 'shop']) $(id) && ($(id).hidden = true);
+  $('menu').hidden = false; renderMenu();
+  gI = 0; $('guide').hidden = false; guideStep(); requestAnimationFrame(guideLoop);
+}
+$('gNext').onclick = () => { sfx.init(); sfx.tick(); gI++; guideStep(); };
+$('gSkip').onclick = () => { sfx.tick(); gI = GUIDE.length; guideStep(); stat('guide_hoppad'); };
+$('setGuide').onclick = () => { sfx.init(); sfx.tick(); showGuide(); };
 $('setShare').onclick = () => share($('setMsg'));
 $('moreBtn').onclick = () => showMore('menu');
 $('setRestore').onclick = async () => {
@@ -409,4 +462,5 @@ gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(()
   loop();
   restore(save, true).then(n => { if (n > 0) { store(); gfx.setSkin(skinById(save.skin)); renderMenu(); } });
   gcSignIn().then(() => { gcSync(save); renderMenu(); });
+  if (!save.guide) { if (nyInstallation) showGuide(); else { save.guide = 1; store(); } }
 });

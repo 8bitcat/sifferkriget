@@ -31,3 +31,23 @@ Rekommenderade val (ingen fråga till Carl):
 - E5 Tre dagliga uppdrag med myntbelöning. Game Center: topplistan «Högsta bana» och en prestation per medalj. Händelsen «Titanens rike öppnar» som In-App Event.
 - E6 Märket «NYTT» på de nya knapparna tills de har öppnats. En engångsnotis till dem som slutat spela («Ny värld öppen!»). Nyheter i versionen på engelska och svenska.
 - Ljuden görs i spelet som förut (Web Audio, inga filer), så grafikkortets kö behövs inte. Modellerna byggs med spelets eget Blender-skript.
+- 15 dec: modellerna för värld 2 exporterade (gpu:43, 24 s). rel/1.1.1 sammanslagen hit (delning, Fler spel, guide).
+- 15 dec, guiden enligt grundregel 1c (Kontrolltornet: «i samma släpp»): 1 förklarar styrning och portar (Nästa), 2 tryck på en uppgradering
+  (guiden bjuder på den billigaste), 3 tryck på vapnet, 4 tryck på Dagens uppdrag, 5 tryck på Stäng, 6 tryck på SPELA. Ingen «Nästa» i
+  steg 2–6, resten av skärmen nedtonad och spärrad, handen pekar. Kartan och ⚙️ nämns i sista steget i stället för egna steg (högst 6).
+  Spelare med sparning från 1.1.1 som redan sett guiden ser den inte igen. Prov: tools/dela-test.mjs, allt ok på sv och en.
+- «−0» på en port är ingen bugg: skotten gör en minusport bättre i steg (sedan 0.7.0), och talet avrundas nedåt.
+## 1.1.1 – Dela + Fler spel (Kontrolltornet «Dela + Fler spel», 15 dec, session sifferkriget-82)
+Rekommenderade val (ingen fråga till Carl):
+- Ingen självuppdatering finns (ingen tools/slapp.mjs), så det blev en ny version. 1.1.1 bygger på 1.1-koden (791e0b7, gren rel/1.1.1),
+  eftersom 1.2 på dev/100-banor inte startar: de 12 modellerna för värld 2 har aldrig exporterats (se BLOCKERAT.md där).
+- Spelet delade ingenting förut. Nu delar 📤 i menyn och «Tipsa en kompis» i ⚙️ https://apps.apple.com/app/id6844266864 via flerspel8.dela
+  (js/flerspel8.js oförändrad från appar-8bitcat/klient). Texten nämner bästa klarade banan; utan delningsruta kopieras länken.
+  Inget @capacitor/share-plugin (som Cafe Tycoon): navigator.share i WKWebView, annars kopiering, så bygget fick inga nya plugins.
+- Fler spel läser appar.8bitcat.io/flerspel (app=addconquer så kampanjkoden förblir addconquer-flerspel, utan=io.eightbitcat.sifferkriget).
+  js/more.js + img/more är reserven utan nät. Ingen CSP fanns i index.html, så inget att lägga till där.
+- Guide vid första start (krav före inskick sedan 13 dec, saknades i 1.1): sex steg som pekar på SPELA, styrningen, uppgraderingarna,
+  vapnen, kartan och ⚙️. «Hoppa över» stänger den, och den öppnas igen med «Så spelar du» i ⚙️. Spelare som redan har en sparning ser den inte.
+- Prov: tools/dela-test.mjs (Playwright) gav allt ok på sv och en, med skärmbilder i shots/.
+- Bygge 9 (hemmabygge, VALID 15 dec 03:05) föll två gånger på ASC 429 innan det gick igenom. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+- Inskickad 15 dec: 1.1.1 med bygge 9, inskick 46847787…, AFTER_APPROVAL, WAITING_FOR_REVIEW.

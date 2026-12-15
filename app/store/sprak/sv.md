@@ -57,6 +57,7 @@ En ny värld: Titanens rike!
 – Uniformer: nya färger på armén, som du tjänar ihop genom att spela
 – Butik: Startpaketet, Uniformpaketet, Titanpaketet och Myntsäcken
 – Game Center: topplistan Högsta bana och prestationer
+– En ny guide som visar runt i menyn genom att du trycker på de riktiga knapparna
 ```
 
 **Keywords** (max 100)

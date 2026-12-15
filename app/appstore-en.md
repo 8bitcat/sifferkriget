@@ -59,6 +59,7 @@ A new world: the Titan Realm!
 – Uniforms: new colours for your army, earned by playing
 – Shop: Starter Pack, Uniform Pack, Titan Pack and Bag of Coins
 – Game Center: Highest Level leaderboard and achievements
+– A new guide that shows you around the menu by letting you tap the real buttons
 ```
 
 **Keywords** (max 100, commas without spaces – words in the name and subtitle are indexed anyway)

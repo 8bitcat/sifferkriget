@@ -96,7 +96,7 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .sw[hidden] { display: none; }
 .sw i { font-style: normal; font-weight: 900; font-size: 13px; min-width: 52px; text-align: center; padding: 4px 8px; border-radius: 10px; background: #e0453a; box-shadow: 0 3px 0 #9a2a22; }
 .sw.on i { background: #2a86ee; box-shadow: 0 3px 0 #154f99; }
-.sw.link i, #setMore i, #setShare i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
+.sw.link i, #setMore i, #setShare i, #setGuide i { background: none; box-shadow: none; font-size: 22px; min-width: 0; color: #ffd84a; }
 #settings .btn, #more .btn { margin-top: 8px; }
 /* Fler spel: ikonerna i ett rutnät, ett tryck öppnar App Store */
 #moreGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 12px; max-height: 56vh; overflow: auto; touch-action: pan-y; }
@@ -143,3 +143,21 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .lv.kristall { background: linear-gradient(#9a6bff, #4a2f8a); } .lv.titan { background: linear-gradient(#e8b31f, #a8462f); }
 .lv.w2 { box-shadow: inset 0 -3px 0 rgba(176,124,255,.6); }
 @media (max-height: 500px) { #colGrid { grid-template-columns: repeat(5, 1fr); max-height: calc(100vh - 150px); } .menubar.three { margin-top: 6px; } .mis { padding: 6px 10px; } }
+/* guiden (1.1.1): rutan nere eller uppe, knappen den pekar på lyser genom */
+#guide { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; }
+#guide[hidden] { display: none; }
+#guide.upp { align-items: flex-start; padding-top: calc(18px + env(safe-area-inset-top)); }
+#guide .gbox { position: relative; z-index: 2; pointer-events: auto; width: min(420px, 100%); background: #fff8ec; color: #1d2433; border-radius: 18px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.45); text-align: left; }
+#guide small { font-weight: 800; opacity: .6; }
+#guide p { margin: 4px 0 12px; font-size: 17px; line-height: 1.35; }
+#guide .gbtns { display: flex; gap: 10px; align-items: center; }
+#guide .gbtns .btn { flex: 1; padding: 12px; font-size: 18px; }
+#gSkip { border: 0; background: none; font: inherit; font-weight: 800; color: #5a6478; padding: 10px 6px; }
+/* 1c: allt utom knappen tonas ner (hålets skugga), knappen pulserar och handen pekar */
+#gHole { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax rgba(8, 12, 22, .66); pointer-events: none; }
+#guide.mal #gHole { outline: 4px solid #ffd84a; animation: gpuls .8s ease-in-out infinite alternate; }
+@keyframes gpuls { from { outline-color: #ffd84a; outline-offset: 0; } to { outline-color: rgba(255,216,74,.4); outline-offset: 5px; } }
+#gHand { position: fixed; font-size: 40px; line-height: 1; transform: translate(-50%, 0); pointer-events: none; animation: ghand .7s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+#gHand.ner { transform: translate(-50%, -100%); animation-name: ghandn; }
+#gHand[hidden] { display: none; }
+@keyframes ghand { to { margin-top: 10px; } } @keyframes ghandn { to { margin-top: -10px; } }
