@@ -21,3 +21,18 @@
 - Inskickat 13 dec 17:54: 1.1 bygge 8 (hemmabygge, VALID), inskick 45a1f9a9-c9c2-469c-9d23-87e0dbc49e43, AFTER_APPROVAL.
   Ingen granskningsfilm, eftersom appen redan är godkänd (1.0) och film bara krävs för nya appar. Bygge 7 kopplades aldrig.
 - 2026-12-14: 1.1 (bygge 8) är godkänd och READY_FOR_SALE. Kontrolltornet sa «Pusha alla / ta nästa», men uppdraget är klart, så jag började inte på 1.2 (servernotiser, köp, musik) utan Carls uppdrag. Rekommenderat val: inget nytt bygge.
+
+## 1.1.1 – Dela + Fler spel (Kontrolltornet «Dela + Fler spel», 15 dec, session sifferkriget-82)
+Rekommenderade val (ingen fråga till Carl):
+- Ingen självuppdatering finns (ingen tools/slapp.mjs), så det blev en ny version. 1.1.1 bygger på 1.1-koden (791e0b7, gren rel/1.1.1),
+  eftersom 1.2 på dev/100-banor inte startar: de 12 modellerna för värld 2 har aldrig exporterats (se BLOCKERAT.md där).
+- Spelet delade ingenting förut. Nu delar 📤 i menyn och «Tipsa en kompis» i ⚙️ https://apps.apple.com/app/id6844266864 via flerspel8.dela
+  (js/flerspel8.js oförändrad från appar-8bitcat/klient). Texten nämner bästa klarade banan; utan delningsruta kopieras länken.
+  Inget @capacitor/share-plugin (som Cafe Tycoon): navigator.share i WKWebView, annars kopiering, så bygget fick inga nya plugins.
+- Fler spel läser appar.8bitcat.io/flerspel (app=addconquer så kampanjkoden förblir addconquer-flerspel, utan=io.eightbitcat.sifferkriget).
+  js/more.js + img/more är reserven utan nät. Ingen CSP fanns i index.html, så inget att lägga till där.
+- Guide vid första start (krav före inskick sedan 13 dec, saknades i 1.1): sex steg som pekar på SPELA, styrningen, uppgraderingarna,
+  vapnen, kartan och ⚙️. «Hoppa över» stänger den, och den öppnas igen med «Så spelar du» i ⚙️. Spelare som redan har en sparning ser den inte.
+- Prov: tools/dela-test.mjs (Playwright) gav allt ok på sv och en, med skärmbilder i shots/.
+- Bygge 9 (hemmabygge, VALID 15 dec 03:05) föll två gånger på ASC 429 innan det gick igenom. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+- Inskickad 15 dec: 1.1.1 med bygge 9, inskick 46847787…, AFTER_APPROVAL, WAITING_FOR_REVIEW.
