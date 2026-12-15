@@ -31,10 +31,10 @@ const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ 
 const LOC = { sv: 'sv', en: 'en-US' };
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier
 export const EVENTS = {
-  // 1.2: värld 2 «Titanens rike» (bana 101–130), nya bossar, uppdrag, medaljer och uniformer. Från dagen efter inskicket, 30 dagar.
+  // 1.2: värld 2 «Titanens rike» (bana 101–130), nya bossar, uppdrag, medaljer och uniformer. Från 21 dec (1.2 skickas in efter att 1.1.1 är godkänd), 30 dagar. Flytta tiderna om 1.2 inte är ute 20 dec.
   titan: {
     ref: 'Titanens rike öppnar (1.2)', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
-    publish: '2026-12-16T08:00:00Z', start: '2026-12-17T08:00:00Z', slut: '2027-01-16T08:00:00Z',
+    publish: '2026-12-20T08:00:00Z', start: '2026-12-21T08:00:00Z', slut: '2027-01-20T08:00:00Z',
     text: {
       sv: ['Titanens rike öppnar', 'En ny värld, nya bossar och dagliga uppdrag', 'Slå megaroboten och ta dig in i Kristallgrottan och Molnriket: 30 nya banor, Kristalljätten och Titanen.'],
       en: ['The Titan Realm Opens', 'A new world, new bosses and daily missions', 'Beat the Mega Mech and march into the Crystal Cave and the Cloud Kingdom: 30 new levels, a Crystal Giant and the Titan.'],
