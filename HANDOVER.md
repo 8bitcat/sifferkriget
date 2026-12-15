@@ -16,8 +16,8 @@ varje svar med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderad
 - **Kvar:** bara inskicket av 1.2. Apple tillåter ingen ny version medan 1.1.1 väntar på granskning.
 
 ## När 1.1.1 är godkänd (eller avvisad)
-Vakten `scratchpad\vakta-111.mjs` frågar ASC var 20:e minut och slutar när 1.1.1 lämnar granskningen. Den dör om fönstret stängs.
-Kolla då själv med `node app/tools/asc-app.mjs koll`.
+Ingen vakt kör (tornet 15 dec: att vänta på Apple räknas som klart). **Kontrolltornet väcker nästa session när 1.1.1 ändrar läge.**
+Kontrollera först läget med `node app/tools/asc-app.mjs koll`.
 1. Har 1.1.1 avvisats: läs avslaget, rätta i `rel/1.1.1` och skicka om. 1.2 väntar.
 2. Är 1.1.1 godkänd: gå igenom `D:\GamesProjects\APPLE-FEL.md` och grundreglerna (första versionen med köp: «Återställ köp» finns i
    butiken och i ⚙️, och App Privacy ska stämma med köpen). Kör sedan ett anrop i taget:
