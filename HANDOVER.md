@@ -1,46 +1,43 @@
-# Överlämning – Add & Conquer 1.2 (skriven 2026-12-15 av sifferkriget-82)
+# Överlämning – Add & Conquer 1.2 (uppdaterad 2026-12-15 10:40 av sifferkriget-82)
 
 Uppdraget kommer från Kontrolltornet (appstore-oversikt-4e), enligt rekommenderat val. Svara tornet vid varje milstolpe och börja
 varje svar med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
 
 ## Läget
-- **1.1.1 bygge 9** är inskickad 15 dec (WAITING_FOR_REVIEW, AFTER_APPROVAL), gren `rel/1.1.1` i worktree
-  `D:\GamesProjects\sifferkriget-111`. Den innehåller delningen (App Store-länken), Fler spel från appar.8bitcat.io och guiden.
-- **1.2** (den här mappen, gren `dev/100-banor`) startar inte. Laddningen fastnar på 78 %, eftersom 12 modeller för värld 2
-  saknas i `models/`. Koden för dem finns i `art/build_models.py` (`world2()`), men den har aldrig exporterats. Se BLOCKERAT.md.
-- **Blender-jobbet står i grafikkortskön:** `gpu:43` (job-000112), `kor … --utan-heavy -- python -I tools/run_blender.py
-  art/build_models.py`, loggen i sessionens scratchpad. Stängs fönstret dör väntandet: lägg in jobbet igen med `jobb.mjs ny --ko gpu`
-  (om gpu:43 är borta) och `jobb.mjs kor gpu:<nr> --utan-heavy -- python -I tools/run_blender.py art/build_models.py`.
-- **ASC för 1.2:** Game Center ✓ (topplistan och 12 prestationer med bilder). Köp ✗ (inga produkter). In-App Event ✗.
+- **1.1.1 bygge 9** är inskickad 15 dec (WAITING_FOR_REVIEW, AFTER_APPROVAL), gren `rel/1.1.1` (worktree `D:\GamesProjects\sifferkriget-111`).
+- **1.2 bygge 10** (gren `dev/100-banor`, 1dd5658 + e318d7b) är VALID och ligger i TestFlight. Bygget står IN_BETA_TESTING och Carl som INSTALLED.
+  - Den innehåller värld 2 (bana 101–130, de 12 modellerna 7d6933c) och rel/1.1.1 inslaget (delning, Fler spel).
+  - Guiden följer grundregel 1c (4ba83e4): spelaren trycker på de riktiga knapparna, det finns ingen «Nästa» i steg 2–6 och resten är nedtonat.
+  - Prov: `tools/dela-test.mjs` sv+en allt ok. Botprovet `tools/career.mjs 130` klarade alla 130 banor (BESLUT.md).
+- **ASC:**
+  - De fyra köpen står READY_TO_SUBMIT (USD 1,99/2,99/2,99/0,99, 174 länder, sv+en, granskningsbild `app/store/iap/butik-en.jpg`).
+  - Händelsen «Titanens rike öppnar» (6847530303) är DRAFT med bilder och tiderna 21 dec–20 jan.
+  - Game Center ✓.
+- **Kvar:** bara inskicket av 1.2. Apple tillåter ingen ny version medan 1.1.1 väntar på granskning.
 
-## Ordningen (tornet 15 dec)
-1. ✅ 1.1.1: bygge, TestFlight och inskick.
-2. **Blender** när gpu:43 får sin tur. Vakt var 5:e minut: står loggen still i 15 minuter, avbryt din egen process, skriv en rad och
-   försök igen. Kontrollera efteråt att alla 12 GLB finns: crystal_a, crystal_b, stalagmite, rail_crystal, cloud, sky_island,
-   airship, rail_gold, crystalboss, titan, gun_plasma och gun_blixt.
-3. **Titta och provspela:** skärmbilder av modellerna och bana 101–130 med Playwright (`tools/shot.mjs`, botten i `tools/bot.mjs`).
-   Använd en egen port, eftersom 8957 och 8961 används av andra spels servrar. Rätta i `art/build_models.py` om något ser fel ut.
-4. **ASC, ett anrop i taget** (nyckeln har gett 429 i natt):
-   - Köpen: `node app/tools/asc-iap.mjs allt`. Priserna är USD 1,99 / 2,99 / 2,99 / 0,99 (BESLUT.md E4). Spelets butik visar Apples
-     `priceString`, så det här är butikens pris. Kommentaren om SEK i js/config.js är gammal.
-   - Granskningsbilderna läses från `app/store/iap/butik-en.jpg`, och mappen finns inte än. Ta en skärmbild av butiken i 1.2 först.
-   - Händelsen: `node app/tools/asc-event.mjs skapa`, sedan `bilder <id> <mapp>` (kort.jpg 1920×1080 och sida.jpg 1080×1920 ur 1.2).
-   - Game Center: `asc-gamecenter.mjs koppla 1.2` när versionen finns.
-5. **Merga `rel/1.1.1` till `dev/100-banor`.** Guiden, `#setMsg` och CSS-raderna kommer därifrån. Konflikter väntas i index.html
-   (menyraden har 🏆 + 📤) och main.js (share finns redan, 874cc0e). Kör `tools/dela-test.mjs` efteråt.
-   - Lägg till ett guidesteg för de nya knapparna (uppdrag, samling, butik).
-   - Sätt `app/package.json` appVersion till 1.2 och VERSION i js/config.js.
-   - What's New finns i app/appstore-en.md och app/store/sprak/sv.md.
-6. **Bygg 1.2** via byggkön: `jobb.mjs ny --ko bygg …`, sedan
-   `MSYS_NO_PATHCONV=1 node …/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/sifferkriget/ios-linux/bygg.sh sk 1.2`.
-   Utan MSYS_NO_PATHCONV skriver Git Bash om /mnt/d-sökvägen. Blir jobbet FAILED (t.ex. på 429) måste det läggas in på nytt.
-   - Gör sedan `asc-testflight.mjs --bundle io.eightbitcat.sifferkriget`. Bygget ska stå IN_BETA_TESTING och Carl INSTALLED eller ACCEPTED.
-7. **Skicka in 1.2 när 1.1.1 är godkänd.** Använd `asc-app.mjs nyversion --version 1.2`, `version`, `bygge` och `skicka`. Köpen ska
-   med i samma reviewSubmission, som `inAppPurchaseVersion`.
-   - Bocka av APPLE-FEL.md och grundreglerna först. Det här blir första versionen med köp.
-   - Kolla att App Privacy stämmer med köpen.
+## När 1.1.1 är godkänd (eller avvisad)
+Vakten `scratchpad\vakta-111.mjs` frågar ASC var 20:e minut och slutar när 1.1.1 lämnar granskningen. Den dör om fönstret stängs.
+Kolla då själv med `node app/tools/asc-app.mjs koll`.
+1. Har 1.1.1 avvisats: läs avslaget, rätta i `rel/1.1.1` och skicka om. 1.2 väntar.
+2. Är 1.1.1 godkänd: gå igenom `D:\GamesProjects\APPLE-FEL.md` och grundreglerna (första versionen med köp: «Återställ köp» finns i
+   butiken och i ⚙️, och App Privacy ska stämma med köpen). Kör sedan ett anrop i taget:
+   - `node app/tools/asc-app.mjs nyversion --version 1.2`
+   - `node app/tools/asc-app.mjs version`, som skriver texterna med What's New ur app/appstore-en.md och app/store/sprak/sv.md
+   - `node app/tools/asc-app.mjs bygge`, som kopplar bygge 10
+   - `node app/tools/asc-app.mjs autoslapp`, som sätter AFTER_APPROVAL
+   - `node app/tools/asc-gamecenter.mjs koppla 1.2`
+   - `node app/tools/asc-app.mjs skicka`. Den lägger appversionen, de fyra köpen (inAppPurchaseVersion) och händelsen (appEvent) i samma
+     reviewSubmission. Den delen lades till 15 dec och är inte prövad mot Apple än. Vägrar Apple händelsen i samma inskick: skicka
+     den direkt efter med `node app/tools/asc-event.mjs skicka titan`.
+3. Är 1.2 inte ute 20 dec: flytta händelsens tider i `app/tools/asc-event.mjs` och kör `skapa titan` igen.
+4. Säg till tornet med version, bygge och inskicks-id. Kör
+   `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Add & Conquer' --typ expandera --text '…'` och svara tornet KLAR.
 
 ## Bra att veta
-- Prov av delning, Fler spel och guide: `NPM=D:/GamesProjects/sifferkriget/tools/_npm/ PORT=<port> node tools/dela-test.mjs [--en]`,
-  med `node tools/serve.mjs <port>` igång.
-- Spelare som redan har en sparning ser inte guiden automatiskt (`save.guide` sätts tyst).
+- Prov av delning, Fler spel och guide: `PORT=<port> node tools/dela-test.mjs [--en]`, med `node tools/serve.mjs <port>` igång.
+  Använd en egen port, eftersom 8957 och 8961 används av andra spels servrar.
+- Bygget: `jobb.mjs ny --ko bygg …` och sedan
+  `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/sifferkriget/ios-linux/bygg.sh sk <version>`.
+  Med MSYS_NO_PATHCONV måste jobb.mjs anges som `D:/…`, eftersom `/d/…` inte hittas.
+- «−0» på en port är ingen bugg. Skotten förbättrar minusportar i steg.
+- Spelare som redan har en sparning ser inte guiden automatiskt (`save.guide` sätts tyst). Den öppnas från ⚙️ «Så spelar du».
