@@ -1,2 +1,4 @@
 # skripten för bygget i WSL måste ha LF
 ios-linux/** text eol=lf
+# servern driftsätts från Git Bash
+tools/*.sh text eol=lf
