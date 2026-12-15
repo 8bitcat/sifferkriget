@@ -5,7 +5,7 @@ import { Game } from './game.js';
 import { Gfx } from './gfx.js';
 import { sfx } from './audio.js';
 import { t, translatePage, LANG } from './i18n.js';
-import { happyMoment, playDay, RATE_URL } from './rate.js';
+import { happyMoment, playDay, RATE_URL, APP_ID } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { MORE } from './more.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
@@ -107,11 +107,37 @@ $('setBtn').onclick = () => { sfx.init(); sfx.tick(); renderSettings(); $('setti
 $('setClose').onclick = () => { sfx.tick(); $('settings').hidden = true; $('menu').hidden = false; };
 $('swSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); renderSettings(); };
 $('swNotis').onclick = () => { save.notis = !save.notis; store(); sfx.tick(); renderSettings(); if (save.notis) askOnce(save, store); remind(); };
+// Fler spel: listan kommer från appar.8bitcat.io/flerspel (App Store direkt, bara våra spel som är ute, utan Add & Conquer).
+// js/more.js med ikonerna i img/more är reserven när nätet saknas. Saknas en Apple-ikon offline: appens egen, annars ingen.
+const MORE_RESERV = () => MORE.filter(g => !g.bara || g.bara === LANG).map(g => ({ id: g.id, namn: g[LANG] || g.en,
+  ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=addconquer-flerspel&mt=8` }));
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function renderMore(list) {
+  $('moreGrid').innerHTML = list.filter(a => a && a.url && /^https:\/\/apps\.apple\.com\//.test(a.url)).map(a => {
+    const lokal = MORE.some(g => g.id === String(a.id)) ? `img/more/${a.id}.jpg` : '';
+    return `<a href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.ikon || lokal)}" alt="" data-lokal="${lokal}">${esc(a.namn)}</a>`;
+  }).join('');
+  for (const img of $('moreGrid').querySelectorAll('img')) img.onerror = () => {
+    if (img.dataset.lokal && !img.src.endsWith(img.dataset.lokal)) img.src = img.dataset.lokal; else img.style.visibility = 'hidden';
+  };
+}
 function showMore(from) {
   sfx.init(); sfx.tick();
-  $('moreGrid').innerHTML = MORE.filter(g => !g.bara || g.bara === LANG).map(g => `<a href="https://apps.apple.com/app/id${g.id}?pt=129555837&ct=addconquer-flerspel&mt=8" target="_blank" rel="noopener"><img src="img/more/${g.id}.jpg" alt="">${(g[LANG] || g.en).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a>`).join('');
+  const hamta = window.flerspel8?.hamta;
+  if (!hamta) renderMore(MORE_RESERV());
+  else hamta({ app: 'addconquer', bundle: 'io.eightbitcat.sifferkriget', reserv: MORE_RESERV() }).then(renderMore, () => renderMore(MORE_RESERV()));
   G.moreFrom = from; $(from).hidden = true; $('more').hidden = false;
 }
+// Dela: alltid appens riktiga App Store-länk (flerspel8.dela), med bästa banan i texten
+async function share(msgEl) {
+  sfx.init(); sfx.tick();
+  const text = t('shareText', { n: Math.max(1, (save.best || 1) - 1) });
+  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
+  if (r === 'delad') stat('delad');
+  if (r === 'kopierad' && msgEl) { msgEl.textContent = t('shareCopied'); setTimeout(() => { if (msgEl.textContent === t('shareCopied')) msgEl.textContent = msgEl.id === 'ver' ? 'v' + VERSION : ''; }, 2500); }
+}
+$('shareBtn').onclick = () => share($('ver'));
+$('setShare').onclick = () => share($('setMsg'));
 $('moreBtn').onclick = () => showMore('menu');
 $('setRestore').onclick = async () => {
   sfx.tick(); $('setMsg').textContent = '…';
