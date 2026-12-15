@@ -88,3 +88,17 @@ Rekommenderade val (ingen fråga till Carl):
   mot addconquer.8bitcat.io: 32 OK, och Apple svarar BadDeviceToken på en påhittad kod, så nyckeln godtas.
   `npm install` i server/ hängde två gånger eftersom datorn var hårt belastad. Därför kördes driftsättningen med Toy Tycoons
   wrangler genom en tillfällig länk, som togs bort efteråt. `server/package-lock.json` är Toy Tycoons lås (samma wrangler ^4).
+
+## 1.2 – «Bygg om och skicka in» (Kontrolltornet, Carls klick 15 dec eftermiddag)
+Rekommenderade val (ingen fråga till Carl). 1.1.1 ligger hos Apple och dras inte tillbaka, så allt nytt går in i 1.2 (bygge 11).
+- 15 språk (grundregel 0): sv, en + de fr es it pt nl nb da fi pl tr id cs, samma 13 som Frostline Angler. Spelet har systemtypsnitt,
+  men latinskt alfabet räcker för de 15. Språket följer telefonens språklista (no/nn → nb, annars engelska). Inget eget språkval i
+  ⚙️ (färre knappar). Fem agenter översatte. tools/i18n-koll.mjs: allt ok. App Store-texterna i app/store/sprak/<locale>.md laddas
+  upp med `asc-app.mjs version` när 1.2 skapas. Köpens, Game Centers och händelsens texter är kvar på sv+en (övriga ser engelska).
+- Lokala notiser och betygsfrågan fanns redan (0.8.0). Tornets skanning hann inte läsa js/notify.js och js/rate.js.
+- Servernotiser (grundregel 5, bonus 15): se push-stycket. Servern addconquer.8bitcat.io, App ID med PUSH_NOTIFICATIONS, App Privacy
+  Device ID / App Functionality.
+- AI-ljud (grundregel 3): kedjan ai-ljud/ac_kedja.sh (Stable Audio, 15 effekter, och ACE-Step, meny + strid). Jobbet gpu:53
+  (job-000140) står i grafikkortets kö. Spelet tar filerna när de finns och använder annars syntesen (1e9eca3). Appen har ingen
+  självuppdatering, så ljuden kommer med 1.2 om jobbet blir klart före bygget, annars i nästa version.
+- PPO (bonus 13): görs när 1.2 är ute. Testet ska visa värld 2 och kan inte startas medan en version granskas.
