@@ -4,7 +4,8 @@
 //   - «du har råd med en uppgradering» när mynten räcker
 //   - kom tillbaka efter 3 och 7 dagar; efter det kommer inget mer
 // Regler: lov frågas först när första banan är klar (inte vid start), högst 2 per dag, inga mellan 21 och 08,
-// kan stängas av under ⚙️. Inget lämnar telefonen. Servernotiser (grundregel 5) har appen inte än.
+// kan stängas av under ⚙️. Inget av detta lämnar telefonen. Servernotiserna (grundregel 5, dag 14/21 och nya
+// världen) finns i push.js och använder samma lov.
 import { t } from './i18n.js';
 
 const LN = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.LocalNotifications || null : null; } catch { return null; } };

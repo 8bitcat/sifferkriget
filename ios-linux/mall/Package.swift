@@ -14,6 +14,7 @@ let package = Package(
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.6.3"),
         .package(name: "CapacitorCommunityInAppReview", path: "plugins/in-app-review"),
         .package(name: "CapacitorLocalNotifications", path: "plugins/local-notifications"),
+        .package(name: "CapacitorPushNotifications", path: "plugins/push-notifications"),
         .package(name: "CapgoNativePurchases", path: "plugins/native-purchases"),
     ],
     targets: [
@@ -24,6 +25,7 @@ let package = Package(
                 .product(name: "Cordova", package: "capacitor-swift-pm"),
                 .product(name: "CapacitorCommunityInAppReview", package: "CapacitorCommunityInAppReview"),
                 .product(name: "CapacitorLocalNotifications", package: "CapacitorLocalNotifications"),
+                .product(name: "CapacitorPushNotifications", package: "CapacitorPushNotifications"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
             ]
         ),

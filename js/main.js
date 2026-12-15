@@ -7,6 +7,7 @@ import { sfx } from './audio.js';
 import { t, translatePage, LANG } from './i18n.js';
 import { happyMoment, playDay, RATE_URL, APP_ID } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
+import { startPush, pushSync } from './push.js';
 import { MORE } from './more.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
   gcSignIn, gcApp, gcScore, gcShow, gcSync } from './meta.js';
@@ -34,6 +35,7 @@ gfx.setSkin(skinById(save.skin));
 sfx.setMuted(!save.sound);
 playDay();
 listen();
+startPush(save);   // servernotiser (js/push.js): pushkoden till addconquer.8bitcat.io, bara med lov
 const G = { game: null, playing: false, last: performance.now(), drag: null, keys: {} };
 window.__sk = { G, gfx, save };
 
@@ -95,7 +97,7 @@ $('mapBtn').onclick = () => {
   grid.querySelector('.cur')?.scrollIntoView({ block: 'center' });
 };
 $('mapClose').onclick = () => { $('map').hidden = true; $('menu').hidden = false; };
-$('next').onclick = () => { sfx.init(); showMenu(); if (G.askNotis) { G.askNotis = false; askOnce(save, store); } };
+$('next').onclick = () => { sfx.init(); showMenu(); if (G.askNotis) { G.askNotis = false; askOnce(save, store).then(pushSync); } };
 
 // ------------------------------------------------------------------ inställningar och fler spel
 function renderSettings() {
@@ -107,7 +109,7 @@ $('rateLink').href = RATE_URL;
 $('setBtn').onclick = () => { sfx.init(); sfx.tick(); renderSettings(); $('settings').hidden = false; $('menu').hidden = true; };
 $('setClose').onclick = () => { sfx.tick(); $('settings').hidden = true; $('menu').hidden = false; };
 $('swSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); renderSettings(); };
-$('swNotis').onclick = () => { save.notis = !save.notis; store(); sfx.tick(); renderSettings(); if (save.notis) askOnce(save, store); remind(); };
+$('swNotis').onclick = () => { save.notis = !save.notis; store(); sfx.tick(); renderSettings(); (save.notis ? askOnce(save, store) : Promise.resolve()).then(pushSync); remind(); };
 // Fler spel: listan kommer från appar.8bitcat.io/flerspel (App Store direkt, bara våra spel som är ute, utan Add & Conquer).
 // js/more.js med ikonerna i img/more är reserven när nätet saknas. Saknas en Apple-ikon offline: appens egen, annars ingen.
 const MORE_RESERV = () => MORE.filter(g => !g.bara || g.bara === LANG).map(g => ({ id: g.id, namn: g[LANG] || g.en,
