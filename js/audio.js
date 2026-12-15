@@ -39,7 +39,8 @@ function load(key, path) {
   if (key in buf) return Promise.resolve(buf[key]);
   if (pending[key]) return pending[key];
   return (pending[key] = fetch(new URL(path, document.baseURI).href)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    // iPhone: Capacitors filserver svarar ljudfiler med status 0 (ok = false) fast filen kom (APPLE-FEL.md, Beacon Beat 5c97e93).
+    .then(r => { if ((!r.ok && r.status !== 0)) throw new Error(r.status); return r.arrayBuffer(); })
     .then(decode).then(b => (buf[key] = b)).catch(() => (buf[key] = null)));
 }
 const loadSfx = f => FINNS.sfx.has(f) ? load('s_' + f, `audio/sfx/${f}.m4a`) : Promise.resolve(null);
