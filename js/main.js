@@ -71,6 +71,7 @@ function renderMenu() {
 }
 function showMenu() {
   $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false;
+  sfx.music('meny');   // börjar låta vid första trycket (webbläsaren kräver det)
   // nästa banas plats syns bakom menyn
   G.game = new Game(save.level, upVal('start'), { dmg: 1, rate: 1, weapon: save.wpn }, () => {});
   gfx.build(G.game);
@@ -304,6 +305,7 @@ function start() {
   banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
   G.crateHint = false; G.maxArmy = 0;
   G.playing = true;
+  sfx.music('strid');
 }
 
 // ------------------------------------------------------------------ händelser från reglerna
