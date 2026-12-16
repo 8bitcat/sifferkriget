@@ -4,6 +4,14 @@ Uppdraget kommer från Kontrolltornet (appstore-oversikt-4e), enligt rekommender
 varje svar med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
 
 ## Läget
+- **Ljudet på iPhone (16 dec, LJUDFIX-16-DEC.md):** rättningen för status 0 från Capacitors filserver ligger i `js/audio.js`
+  (f788ce2), och provet `node tools/ljud-status0.mjs` visar det (allt ok; med `--gammal` fallerar koden före rättningen som den ska).
+  Ingen version som är ute eller hos Apple är drabbad: 1.1 och 1.1.1 (bygge 9) hämtar inga ljudfiler, bara syntljud, och
+  bygge 11 (15 dec ~20:11, före rättningen) har en tom `js/ljudfiler.js`, så inget hämtas där heller. Därför blev det inget
+  nytt bygge bara för rättningen. **Nästa bygge (12, med AI-ljudet från gpu:53) har rättningen automatiskt.** Bygg aldrig in
+  AI-ljudfilerna på en commit före f788ce2. Bygge 11 är IN_BETA_TESTING med Carl INSTALLED (16 dec); den pausade raden
+  bygg:117 (job-000163) är stängd. gpu:53 (job-000140) är PAUSAD av stoppvakten 16 dec 07:00 och måste startas igen
+  (`jobb.mjs kor job-000140 --utan-heavy -- bash /d/GamesProjects/ai-ljud/ac_kedja.sh`) för att 1.2 ska få AI-ljudet.
 - **1.1.1 bygge 9** är inskickad 15 dec (WAITING_FOR_REVIEW, AFTER_APPROVAL), gren `rel/1.1.1` (worktree `D:\GamesProjects\sifferkriget-111`).
 - **1.2 bygge 10** (gren `dev/100-banor`, 1dd5658 + e318d7b) är VALID och ligger i TestFlight. Bygget står IN_BETA_TESTING och Carl som INSTALLED.
   - Den innehåller värld 2 (bana 101–130, de 12 modellerna 7d6933c) och rel/1.1.1 inslaget (delning, Fler spel).

@@ -102,3 +102,9 @@ Rekommenderade val (ingen fråga till Carl). 1.1.1 ligger hos Apple och dras int
   (job-000140) står i grafikkortets kö. Spelet tar filerna när de finns och använder annars syntesen (1e9eca3). Appen har ingen
   självuppdatering, så ljuden kommer med 1.2 om jobbet blir klart före bygget, annars i nästa version.
 - PPO (bonus 13): görs när 1.2 är ute. Testet ska visa värld 2 och kan inte startas medan en version granskas.
+
+## Ljudet på iPhone – status 0 (Tornet, superprio 16 dec)
+- 16 dec: rättningen f788ce2 (`js/audio.js` godtar status 0) är den enda ljudhämtningen i spelet (flerspel8/stats8/push är
+  serveranrop, inte ljud). Nytt prov `tools/ljud-status0.mjs`: status 0, 200, 404 och tom fil ok, och koden före rättningen
+  fallerar. Rekommenderat val: inget nytt bygge och inget återkallat inskick, eftersom 1.1/1.1.1 och bygge 11 inte hämtar några
+  ljudfiler (syntljud, tom ljudfiler.js). Appen har ingen självuppdatering. Rättningen följer med nästa bygge (12, AI-ljudet).
