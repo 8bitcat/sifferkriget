@@ -86,6 +86,7 @@ const T = {
     gateBig: 'Shots make gates better!', gateTip: 'Keep shooting the red gates: −4 can turn into a plus.',
     lg1: 'Drag your troops to the <b>blue gate</b>. It makes your army bigger.', lg2: 'Your troops shoot by themselves. Shoot the <b>red gate</b> and it gets better!',
     lgDone: 'Well done!',
+    how_all: 'All 12 medals',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -159,6 +160,7 @@ const T = {
     gateBig: 'Skott gör porten bättre!', gateTip: 'Fortsätt skjuta på de röda portarna: −4 kan bli plus.',
     lg1: 'Dra truppen till den <b>blå porten</b>. Den gör armén större.', lg2: 'Truppen skjuter själv. Skjut på den <b>röda porten</b> så blir den bättre!',
     lgDone: 'Bra jobbat!',
+    how_all: 'Alla 12 medaljer',
   },
 };
 Object.assign(T, EXTRA);

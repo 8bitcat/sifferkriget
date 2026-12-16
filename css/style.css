@@ -227,3 +227,5 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .floater.dmg { color: #ffe066; font-size: 20px; animation-duration: .7s; }
 #bossBox.hit .bar { animation: bosshit .3s ease-out; }
 @keyframes bosshit { 0% { border-color: #ffe066; box-shadow: 0 0 14px #ffe066; transform: scale(1.06); } 100% { border-color: #fff; box-shadow: none; transform: scale(1); } }
+.sk .kop { background: linear-gradient(#4cc46a, #2e9a4a); color: #fff; border-radius: 8px; padding: 3px 8px; margin-top: 2px; font-size: 11px; box-shadow: 0 2px 0 #1f6e34; }
+.sk.lock { opacity: 1; } .sk.lock .sw8, .sk.lock b, .sk.lock small { opacity: .6; }

@@ -255,7 +255,7 @@ $('misClose').onclick = () => closeTo('missions');
 let colTab = 'med';
 const howText = s => {
   const h = s.how, parts = [];
-  if (h.medal) parts.push(t('how_medal', { m: t('md_' + h.medal) }));
+  if (h.medal) parts.push(h.medal === 'alla' ? t('how_all') : t('how_medal', { m: t('md_' + h.medal) }));   // 1.3: «Medalj: md_alla» rättad
   if (h.missions) parts.push(t('how_missions', { n: h.missions, d: Math.min(h.missions, save.missionDays) }));
   if (h.iap) parts.push(t('how_iap', { p: t('ip_' + h.iap) }));
   if (s.pack) parts.push(t('how_iap', { p: t('ip_uniformer') }));
@@ -275,7 +275,7 @@ function renderCollection() {
       const have = skinOwned(save, sk), b = document.createElement('button');
       b.className = 'sk' + (save.skin === sk.id ? ' on' : '') + (have ? '' : ' lock');
       b.innerHTML = `<i class="sw8" style="background:linear-gradient(${sk.main} 55%, ${sk.dark} 55%)"></i><b>${t('sk_' + sk.id)}</b>` +
-        (have ? `<em>${save.skin === sk.id ? t('wearing') : t('wear')}</em>` : `<small>🔒 ${howText(sk)}</small>`);
+        (have ? `<em>${save.skin === sk.id ? t('wearing') : t('wear')}</em>` : `<small>🔒 ${howText(sk)}</small>${sk.how.iap || sk.pack ? `<em class="kop">🛒 ${t('buy')}</em>` : ''}`);
       b.onclick = () => {
         if (!have) { if (sk.how.iap || sk.pack) { $('collection').hidden = true; showShop(); } return; }
         save.skin = sk.id; store(); gfx.setSkin(sk); sfx.tick(); renderCollection();

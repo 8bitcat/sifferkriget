@@ -170,7 +170,9 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   // banans ordning slumpas (Carl 2026-12-08: «banorna … funkar på samma sätt», «mycket längre, tänk 4 gånger»).
   // Tunga delar (armé, horde, filerna) kommer aldrig två i rad, och vapenlådor finns inte alltid.
   const kind = levelKind(level);
-  const segs = Math.round(K.LEN * (5 + Math.min(6, Math.floor(level / 3))));
+  // 1.3 (rapporten m14): bana 1–3 på 45–60 sekunder (bana 1 tog 109 s), sedan växer längden tillbaka till den gamla vid bana 8
+  const SHORT = level === 3 ? 0.35 : level <= 2 ? 0.42 : Math.min(1, 0.42 + (level - 3) * 0.116);
+  const segs = Math.max(6, Math.round(K.LEN * (5 + Math.min(6, Math.floor(level / 3))) * SHORT));
   const heavy = new Set([army, horde, triple]);
   const pool = [[gatePair, 30], [gauntlet, level >= 2 ? 10 : 0], [army, 15], [horde, level >= 5 ? 8 : 0], [barrels, 11], [triple, 11]];
   const wsum = pool.reduce((s, p) => s + p[1], 0);
