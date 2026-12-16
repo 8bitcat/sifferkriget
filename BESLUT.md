@@ -108,3 +108,11 @@ Rekommenderade val (ingen fråga till Carl). 1.1.1 ligger hos Apple och dras int
   serveranrop, inte ljud). Nytt prov `tools/ljud-status0.mjs`: status 0, 200, 404 och tom fil ok, och koden före rättningen
   fallerar. Rekommenderat val: inget nytt bygge och inget återkallat inskick, eftersom 1.1/1.1.1 och bygge 11 inte hämtar några
   ljudfiler (syntljud, tom ljudfiler.js). Appen har ingen självuppdatering. Rättningen följer med nästa bygge (12, AI-ljudet).
+
+## Apprapporten (Tornet, Carls klick 16 dec)
+- 16 dec: apprapport med fem flikar på https://kingensdator.taildec823.ts.net/rapport/sifferkriget/ (artefakt
+  https://claude.ai/artifact/39wN28qAAaVtDzAct5922Z). Ingen appkod ändrad. Största fynden: ingen paus på banor som tar 2–5 min,
+  «Försök igen» går till menyn, 0 av 6 sa ja till iOS-notisfrågan, och en förlust nära målet ger mer mynt än en vinst (LOST_K 3).
+  Inga förslag kan gå som självuppdatering, eftersom appen saknar det. Rekommenderat val: p1 lägger till självuppdatering.
+- 16 dec: App Store-läget har namnförslag (https://claude.ai/artifact/6cfehT5GiHVRMP4L1YMGQE). Bäst för Add & Conquer:
+  «Crowd Runner: Math Gates War» (poäng 70 → 521). Läs Carls val i D:\GamesProjects\NAMNVAL.md inför nästa version.
