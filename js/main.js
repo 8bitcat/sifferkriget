@@ -54,13 +54,18 @@ function renderMenu() {
   for (const u of UPGRADES) {
     const cost = upCost(u), b = document.createElement('button');
     b.className = 'up'; b.disabled = save.coins < cost;
-    b.innerHTML = `<span class="ic">${u.icon}</span><b>${t('up_' + u.id)}</b><small>${t('up_' + u.id + '_v', { v: u.id === 'start' ? u.val(save.up[u.id]) : u.val(save.up[u.id]).toFixed(2) })}</small><span class="cost">🪙 ${cost}</span>`;
-    b.onclick = () => { if (save.coins < cost) return; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); renderMenu(); };
+    // 1.3 (u1): vad nästa köp ger, inte bara totalen
+    b.innerHTML = `<span class="ic">${u.icon}</span><b>${t('up_' + u.id)}</b><span class="nx">${upNext(u)}</span><span class="cost">🪙 ${cost}</span>`;
+    b.onclick = () => { if (save.coins < cost) return; buyUp(u); renderMenu(); };
     box.appendChild(b);
   }
-  // vapnen man har hittat: välj vilket truppen börjar med
+  // vapnen: de man har först, fyra åt gången, och de låsta bakom pilen (1.3, u1)
   const wb = $('wpns'); wb.innerHTML = '';
-  for (const w of WEAPONS) {
+  const list = [...WEAPONS.filter(w => save.weapons.includes(w.id)), ...WEAPONS.filter(w => !save.weapons.includes(w.id))];
+  const pages = Math.ceil(list.length / 4);
+  if (G.wpnPage == null) G.wpnPage = Math.floor(Math.max(0, list.findIndex(w => w.id === save.wpn)) / 4);
+  G.wpnPage %= pages;
+  for (const w of list.slice(G.wpnPage * 4, G.wpnPage * 4 + 4)) {
     const have = save.weapons.includes(w.id), b = document.createElement('button');
     b.className = 'wp' + (save.wpn === w.id ? ' on' : '') + (have ? '' : ' locked');
     b.innerHTML = have ? `<span>${w.icon}</span><small>${wname(w)}</small>` : `<span>🔒</span><small>${t('lockedFrom', { n: w.from })}</small>`;
@@ -68,7 +73,18 @@ function renderMenu() {
     b.onclick = () => { if (!have) return; save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu(); };
     wb.appendChild(b);
   }
+  for (let i = list.length - G.wpnPage * 4; i < 4; i++) wb.appendChild(document.createElement('i'));
+  const pil = document.createElement('button');
+  pil.className = 'wp pil'; pil.textContent = G.wpnPage < pages - 1 ? '›' : '‹'; pil.setAttribute('aria-label', 'More weapons');
+  pil.onclick = () => { sfx.init(); sfx.tick(); G.wpnPage = (G.wpnPage + 1) % pages; renderMenu(); };
+  wb.appendChild(pil);
 }
+// vad nästa uppgradering ger: «+3 → 33», «+18 % skada», «+10 % skott»
+function upNext(u) {
+  const l = save.up[u.id], a = u.val(l), b = u.val(l + 1);
+  return u.id === 'start' ? t('upNextStart', { d: b - a, v: b }) : t('upNext_' + u.id, { p: Math.round((b / a - 1) * 100) });
+}
+function buyUp(u) { const cost = upCost(u); if (save.coins < cost) return false; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); return true; }
 function showMenu() {
   $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false;
   sfx.music('meny');   // börjar låta vid första trycket (webbläsaren kräver det)
@@ -140,7 +156,6 @@ async function share(msgEl) {
   if (r === 'delad') stat('delad');
   if (r === 'kopierad' && msgEl) { msgEl.textContent = t('shareCopied'); setTimeout(() => { if (msgEl.textContent === t('shareCopied')) msgEl.textContent = msgEl.id === 'ver' ? 'v' + VERSION : ''; }, 2500); }
 }
-$('shareBtn').onclick = () => share($('ver'));
 // Guiden (Carl 13 dec: «en tutorial som visar på ett enkelt sätt hur man använder appen»; 15 dec, grundregel 1c: spelaren
 // gör för att komma framåt). Ett steg som pekar på en knapp går vidare först när spelaren trycker på just den, utan «Nästa».
 // Resten av skärmen är nedtonad och tar inte emot tryck, och en hand pekar på knappen. Bara första steget förklarar och har
@@ -194,7 +209,6 @@ $('gNext').onclick = () => { sfx.init(); sfx.tick(); gI++; guideStep(); };
 $('gSkip').onclick = () => { sfx.tick(); gI = GUIDE.length; guideStep(); stat('guide_hoppad'); };
 $('setGuide').onclick = () => { sfx.init(); sfx.tick(); showGuide(); };
 $('setShare').onclick = () => share($('setMsg'));
-$('moreBtn').onclick = () => showMore('menu');
 $('setRestore').onclick = async () => {
   sfx.tick(); $('setMsg').textContent = '…';
   const n = await restore(save, false); store();
@@ -289,7 +303,23 @@ function remind() {
   schedule({ level: save.level, boss: levelKind(save.level) !== 'normal', place: place(save.level), canUpgrade: save.coins >= cheapest, turn: save.notisTurn = (save.notisTurn | 0) + 1, news }, save.notis);
   store();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) remind(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { remind(); if (G.playing) pause(); } });
+
+// ------------------------------------------------------------------ 1.3 paus (rapporten u2)
+function pauseSound() { $('pSound').classList.toggle('on', save.sound); $('pSound').querySelector('i').textContent = t(save.sound ? 'on' : 'off'); }
+function pause() {
+  if (!G.playing || G.game.state === 'won' || G.game.state === 'lost') return;
+  G.playing = false; G.paused = true; G.drag = null;
+  const g = G.game, total = g.kind === 'normal' ? -g.lv.finishZ : -g.boss.z;
+  $('pauseInfo').textContent = t('pauseInfo', { n: save.level, p: Math.round(Math.min(100, Math.max(0, -g.z / total * 100))), s: g.n });
+  pauseSound(); $('pause').hidden = false; sfx.tick();
+}
+function resume() { if (!G.paused) return; G.paused = false; $('pause').hidden = true; G.last = performance.now(); G.playing = true; sfx.init(); }
+$('pauseBtn').onclick = e => { e.stopPropagation(); sfx.init(); pause(); };
+$('pResume').onclick = () => resume();
+$('pRestart').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.init(); sfx.tick(); stat('borja_om'); start(); };
+$('pQuit').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.tick(); stat('lamna_bana'); showMenu(); };
+$('pSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); pauseSound(); };
 $('ver').textContent = 'v' + VERSION;
 
 function start() {
@@ -365,13 +395,14 @@ function onEvent(ev) {
 }
 // ett uppdrag blev klart mitt i banan: kort ruta (belöningen betalas när banan är slut)
 function misDone(list) { for (const m of list) { banner('📋 ' + t('misDone'), t('m_' + m.k, { n: m.goal })); sfx.coin(); } }
-function banner(big, small) {
-  const b = $('banner'); b.innerHTML = `<b>${big}</b><small>${small}</small>`;
+function banner(big, small, long) {
+  const b = $('banner'); b.innerHTML = `<b>${big}</b><small>${small || ''}</small>`;
+  b.classList.toggle('long', !!long || (small || '').length > 40);
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
 function endLevel(won) {
   const g = G.game;
-  G.playing = false;
+  G.playing = false; G.paused = false; $('pause').hidden = true;
   save.coinsTotal += g.coins;
   if (won) misDone(missionTick(save, 'win'));
   const lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1);
@@ -412,7 +443,7 @@ function endLevel(won) {
 
 // ------------------------------------------------------------------ styrning: dra fingret (eller musen) i sidled, eller piltangenterna
 const cv = $('c');
-addEventListener('pointerdown', e => { if (!G.playing) return; G.drag = { x0: e.clientX, gx: G.game.x }; });
+addEventListener('pointerdown', e => { if (!G.playing || e.target.closest?.('button')) return; G.drag = { x0: e.clientX, gx: G.game.x }; });
 addEventListener('pointermove', e => { if (!G.drag || !G.playing) return; G.target = G.drag.gx + (e.clientX - G.drag.x0) / Math.min(innerWidth, 520) * 13 * C.STEER; });
 addEventListener('pointerup', () => { G.drag = null; });
 addEventListener('pointercancel', () => { G.drag = null; });
@@ -432,7 +463,7 @@ function loop() {
       // första vapenlådan på banan: förklara att den kostar soldater
       if (!G.crateHint && save.crateHints < 4) {
         const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 40);
-        if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateSmall', { n: Math.ceil(cr.hp) })); }
+        if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateTip'), true); }
       }
       const nb = g.bullets.length;
       g.step(dt);

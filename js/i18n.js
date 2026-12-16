@@ -69,6 +69,10 @@ const T = {
     ip_titanpaket: 'Titan Pack', ip_titanpaket_d: 'Crystal Guard uniform, Plasma Cannon and 🪙 5000',
     ip_myntsack: 'Bag of Coins', ip_myntsack_d: '🪙 3000 for upgrades', gc: 'Game Center',
     nWorld: 'A new world is open: the Titan Realm! Plus daily missions, medals and uniforms.', nMission: 'Today’s missions are waiting – earn bonus coins.',
+    // 1.3 rapportvalen
+    missionsShort: 'Missions', menuMore: 'Menu', upNextStart: '+{d} → {v}', upNext_dmg: '+{p} % damage', upNext_rate: '+{p} % shots',
+    paused: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Leave level', pauseInfo: 'Level {n} · {p} % of the way · {s} soldiers',
+    crateTip: 'Shoot the crate to make it cheaper. Then run into it for the weapon.',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -125,6 +129,10 @@ const T = {
     ip_titanpaket: 'Titanpaketet', ip_titanpaket_d: 'Uniformen Kristallgardet, Plasmakanonen och 🪙 5000',
     ip_myntsack: 'Myntsäcken', ip_myntsack_d: '🪙 3000 till uppgraderingar', gc: 'Game Center',
     nWorld: 'Ny värld öppen: Titanens rike! Och nya dagliga uppdrag, medaljer och uniformer.', nMission: 'Dagens uppdrag väntar – tjäna extra mynt.',
+    // 1.3 rapportvalen
+    missionsShort: 'Uppdrag', menuMore: 'Meny', upNextStart: '+{d} → {v}', upNext_dmg: '+{p} % skada', upNext_rate: '+{p} % skott',
+    paused: 'Paus', resume: 'Fortsätt', restart: 'Börja om', quit: 'Lämna banan', pauseInfo: 'Bana {n} · {p} % av vägen · {s} soldater',
+    crateTip: 'Skjut på lådan så blir den billigare. Spring sedan in för vapnet.',
   },
 };
 Object.assign(T, EXTRA);

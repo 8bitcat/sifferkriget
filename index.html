@@ -14,6 +14,7 @@
 
 <div id="hud" class="dim">
   <div class="top">
+    <button id="pauseBtn" class="chip" aria-label="Pause">⏸</button>
     <div id="lvl" class="chip">1</div>
     <div class="prog"><i id="progBar"></i></div>
     <div class="chip">🪙 <span id="coins">0</span></div>
@@ -26,20 +27,19 @@
 </div>
 
 <div id="menu" class="overlay" hidden>
+  <!-- 1.3 (rapporten u1): kortet ligger överst och slutar ovanför truppen. Vapnen fyra åt gången med pil, uppgraderingarna
+       visar vad nästa köp ger, och en rad med fyra knappar med text. Dela, Fler spel och Game Center ligger i ⚙️. -->
   <div class="card">
     <h1>ADD &amp; <span>CONQUER</span></h1>
-    <p class="sub" data-t="sub"></p>
-    <div class="row"><button id="mapBtn" class="mapbtn">🗺️ <b id="menuLevel"></b></button><span>🪙 <b id="menuCoins">0</b></span></div>
+    <div class="row"><button id="mapBtn" class="mapbtn"><span class="mi">🗺️</span><span class="mt"><small data-t="map"></small><b id="menuLevel"></b></span><i>›</i></button><span class="coinchip">🪙 <b id="menuCoins">0</b></span></div>
     <div id="ups"></div>
     <div class="wtitle" data-t="startWeapon"></div>
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
-    <p class="hint" data-t="hint"></p>
-    <!-- 1.2: uppdrag, samling (medaljer + uniformer) och butik direkt från menyn -->
-    <div class="menubar three"><button id="misBtn" class="mb wide">📋 <span data-t="missions"></span><em class="nb" data-new="mis"></em><em class="cnt" id="misCnt"></em></button>
-      <button id="colBtn" class="mb wide">🎖️ <span data-t="collection"></span><em class="nb" data-new="col"></em></button>
-      <button id="shopBtn" class="mb wide">🛒 <span data-t="shop"></span><em class="nb" data-new="shop"></em></button></div>
-    <div class="menubar"><button id="setBtn" class="mb" aria-label="Settings">⚙️</button><button id="gcBtn" class="mb" aria-label="Game Center" hidden>🏆</button><button id="shareBtn" class="mb" aria-label="Share">📤</button><button id="moreBtn" class="mb wide">🎮 <span data-t="moreGames"></span></button></div>
+    <div class="menubar four"><button id="misBtn" class="mb">📋<span data-t="missionsShort"></span><em class="nb" data-new="mis"></em><em class="cnt" id="misCnt"></em></button>
+      <button id="colBtn" class="mb">🎖️<span data-t="collection"></span><em class="nb" data-new="col"></em></button>
+      <button id="shopBtn" class="mb">🛒<span data-t="shop"></span><em class="nb" data-new="shop"></em></button>
+      <button id="setBtn" class="mb">⚙️<span data-t="menuMore"></span></button></div>
     <small id="ver"></small>
   </div>
 </div>
@@ -54,6 +54,7 @@
     <button id="setShare" class="sw"><span>📤 <b data-t="share"></b></span><i>›</i></button>
     <button id="setGuide" class="sw"><span>❓ <b data-t="guide"></b></span><i>›</i></button>
     <button id="setMore" class="sw"><span>🎮 <b data-t="moreGames"></b></span><i>›</i></button>
+    <button id="gcBtn" class="sw" hidden><span>🏆 <b data-t="gc"></b></span><i>›</i></button>
     <button id="setRestore" class="sw go"><span>↻ <b data-t="restore"></b></span><i>›</i></button>
     <p id="setMsg" class="msg"></p>
     <button id="setClose" class="btn" data-t="close"></button>
@@ -115,6 +116,17 @@
     <p class="sub" data-t="mapTip"></p>
     <div id="mapGrid"></div>
     <button id="mapClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten u2): paus under banan. Spelet pausar också av sig självt när appen går i bakgrunden -->
+<div id="pause" class="overlay" hidden>
+  <div class="card">
+    <h2>⏸ <span data-t="paused"></span></h2>
+    <p class="sub" id="pauseInfo"></p>
+    <button id="pResume" class="btn">▶ <span data-t="resume"></span></button>
+    <div class="pbtns"><button id="pRestart" class="mb">↺ <span data-t="restart"></span></button><button id="pQuit" class="mb" data-t="quit"></button></div>
+    <button id="pSound" class="sw"><span>🔊 <b data-t="sound"></b></span><i></i></button>
   </div>
 </div>
 
