@@ -18,6 +18,7 @@ const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { ic
   kristall: { icon: '💎', name: 'crystalBoss', near: 'crystalNear' }, titan: { icon: '👑', name: 'titanBoss', near: 'titanNear' } };
 
 const $ = id => document.getElementById(id);
+const PLACE_ICON = { stad: '🏙️', oken: '🏜️', djungel: '🌴', vinter: '🏔️', hav: '🌊', vulkan: '🌋', kristall: '💎', moln: '☁️' };
 const LS = 'sifferkriget';
 // 📊 anonym statistik (js/stats8.js → stats.8bitcat.io): ett slumpat id, dagarna appen används och stegen i spelet.
 // befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
@@ -100,13 +101,18 @@ $('mapBtn').onclick = () => {
   const grid = $('mapGrid'); grid.innerHTML = '';
   const top = Math.max(MAX_LEVEL, Math.ceil(save.best / 10) * 10);
   const head = (cls, txt, small) => { const h = document.createElement('div'); h.className = 'wh ' + cls; h.innerHTML = txt + (small ? `<small>${small}</small>` : ''); grid.appendChild(h); };
+  // 1.3 (u6): en rad om nästa boss överst, fem rutor per rad och platsens ikon på varje ruta
+  let nb = save.best; while (levelKind(nb) === 'normal') nb++;
+  const NK = KIND[levelKind(nb)];
+  $('mapNext').innerHTML = t('nextBoss', { i: NK.icon, n: nb, k: nb - save.best });
+  $('mapLegend').innerHTML = Object.entries(PLACE_ICON).filter(([id]) => save.best > 100 || !['kristall', 'moln'].includes(id)).map(([id, ic]) => `<span>${ic} ${t('p_' + id)}</span>`).join('');
   for (let l = 1; l <= top; l++) {
     if (l === 1) head('w1', t('world1'));
     if (l === WORLD2) head('w2', '💎 ' + t('world2'), save.best <= 100 ? t('w2locked') : '');
     const k = levelKind(l), b = document.createElement('button');
     const open = l <= save.best;
     b.className = `lv ${k}${l >= WORLD2 ? ' w2' : ''}${l < save.best ? ' done' : ''}${l === save.level ? ' cur' : ''}${open ? '' : ' locked'}`;
-    b.innerHTML = KIND[k] ? `<i>${KIND[k].icon}</i>${l}` : String(l);
+    b.innerHTML = `<i>${KIND[k] ? KIND[k].icon : PLACE_ICON[themeFor(l).id]}</i>${l}`; b.title = place(l);
     b.onclick = () => { if (!open) return; save.level = l; store(); sfx.tick(); $('map').hidden = true; showMenu(); };
     grid.appendChild(b);
   }
@@ -285,9 +291,10 @@ $('colClose').onclick = () => closeTo('collection');
 
 async function renderShop() {
   const pr = iapApp() ? await loadPrices() : null;
-  $('shopList').innerHTML = Object.entries(IAP).map(([k, p]) => {
-    const own = owned(save, k), price = pr?.[p.sku];
-    return `<div class="prod${own ? ' own' : ''}"><span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${t('ip_' + k + '_d')}</small></div>
+  // 1.3 (u5): Startpaketet först med ram och «Bästa köpet», innehållet som ikoner, och Myntsäcken säger vad mynten räcker till
+  $('shopList').innerHTML = ['startpaket', 'titanpaket', 'uniformer', 'myntsack'].map(k => {
+    const p = IAP[k], own = owned(save, k), price = pr?.[p.sku], best = k === 'startpaket' && !own;
+    return `<div class="prod${own ? ' own' : ''}${best ? ' best' : ''}">${best ? `<em class="bestb">${t('bestBuy')}</em>` : ''}<span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${prodText(k)}</small></div>
       <button data-k="${k}" ${own || !iapApp() || !price ? 'disabled' : ''}>${own ? '✓ ' + t('owned') : price || '–'}</button></div>`;
   }).join('');
   if (!iapApp()) $('shopMsg').textContent = t('shopWeb');
@@ -298,6 +305,23 @@ async function renderShop() {
     if (r === 'ok') { sfx.weapon(); gfx.setSkin(skinById(save.skin)); }
     renderShop();
   };
+}
+// innehållet i ett köp som ikoner: «🪙 2 000 · 🧡 Elitstyrkan · 🎯 Kulspruta · 💥 Hagelgevär»
+const tal = n => n.toLocaleString(LANG === 'en' ? 'en-US' : LANG);
+function prodText(k) {
+  const p = IAP[k];
+  if (k === 'myntsack') return t('coinsWorth', { c: tal(p.coins), n: upgradesFor(p.coins) });
+  if (k === 'uniformer') return t('ip_uniformer_d');
+  const parts = [];
+  if (p.coins) parts.push('🪙 ' + tal(p.coins));
+  if (p.skin) parts.push(`${skinById(p.skin).icon} ${t('sk_' + p.skin)}`);
+  for (const w of p.weapons || []) parts.push(`${weaponById(w).icon} ${wname(weaponById(w))}`);
+  return parts.map(x => `<span class="pt">${x}</span>`).join('');
+}
+// hur många uppgraderingar mynten räcker till om man köper den billigaste varje gång
+function upgradesFor(coins) {
+  const lv = { ...save.up }; let n = 0;
+  for (;;) { const u = UPGRADES.reduce((a, b) => upgradeCost(a, lv[a.id]) <= upgradeCost(b, lv[b.id]) ? a : b), c = upgradeCost(u, lv[u.id]); if (c > coins) return n; coins -= c; lv[u.id]++; n++; }
 }
 function showShop() { seen('shop'); $('shopMsg').textContent = ''; renderShop(); open('shop'); }
 $('shopBtn').onclick = showShop;

@@ -79,6 +79,8 @@ const T = {
     helpUp: '{u} gives {x}.', buyUp: 'Buy {u} · 🪙 {c}', needCoins: '🪙 {c} more for {u}', upBought: '✓ {u} bought – try again!',
     notisTitle: 'Well done, commander!', notisText: 'Want to know when new daily missions arrive and when the next boss is waiting? At most two reminders a day, never at night.',
     notisYes: 'Yes, remind me', notisLater: 'Not now',
+    bestBuy: 'Best value', coinsWorth: '🪙 {c} = about {n} upgrades',
+    nextBoss: 'Next boss: {i} <b>Level {n}</b> · {k} levels to go',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -145,6 +147,8 @@ const T = {
     helpUp: '{u} ger {x}.', buyUp: 'Köp {u} · 🪙 {c}', needCoins: '🪙 {c} till för {u}', upBought: '✓ {u} köpt – försök igen!',
     notisTitle: 'Bra jobbat, befälhavare!', notisText: 'Vill du få veta när dagens uppdrag är nya och när nästa boss väntar? Högst två påminnelser om dagen, aldrig på natten.',
     notisYes: 'Ja, påminn mig', notisLater: 'Inte nu',
+    bestBuy: 'Bästa köpet', coinsWorth: '🪙 {c} = ungefär {n} uppgraderingar',
+    nextBoss: 'Nästa boss: {i} <b>Bana {n}</b> · {k} banor kvar',
   },
 };
 Object.assign(T, EXTRA);
