@@ -223,3 +223,7 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 #tip p { margin: 0; font-size: 17px; line-height: 1.35; text-align: center; }
 #tip[hidden], #tip[hidden] + #tipHand { display: none; }
 #tipHand { position: absolute; font-size: 44px; line-height: 1; transform: translate(-50%, -100%); animation: ghandn .6s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+/* 1.3 skadan på bossen (a3): små gula tal, och mätaren blinkar vid stora träffar */
+.floater.dmg { color: #ffe066; font-size: 20px; animation-duration: .7s; }
+#bossBox.hit .bar { animation: bosshit .3s ease-out; }
+@keyframes bosshit { 0% { border-color: #ffe066; box-shadow: 0 0 14px #ffe066; transform: scale(1.06); } 100% { border-color: #fff; box-shadow: none; transform: scale(1); } }

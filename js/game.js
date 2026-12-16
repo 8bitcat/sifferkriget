@@ -236,7 +236,7 @@ export class Game {
       if (o.kind === 'barrel' && Math.hypot(o.x - x, o.z - z) < rad + o.r) { o.hp -= dmg * 0.6; if (o.hp <= 0) this.killBox(o); }
       if (o.kind === 'army' && o.count > 0 && x > o.x0 - rad && x < o.x1 + rad && z < o.z + rad && z > o.z - o.depth - rad) this.hurtArmy(o, dmg * 0.8, x);
     }
-    if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < this.B.w + rad && skip !== this.boss) this.boss.hp -= dmg * 0.5;
+    if (this.state !== 'run' && this.boss.hp > 0 && Math.abs(z - this.boss.z) < rad + 1.5 && Math.abs(x) < this.B.w + rad && skip !== this.boss) { this.boss.hp -= dmg * 0.5; this.emit({ e: 'bossHit', d: dmg * 0.5 }); }
   }
   hurtArmy(o, dmg, x) {
     o.hp = (o.hp || 0) + dmg / (o.tough || 1);   // skada samlas; senare banors soldater tål mer (tough)
@@ -278,7 +278,7 @@ export class Game {
         }
       }
       if (!hit && this.state !== 'run' && this.boss.hp > 0 && z0 >= this.boss.z && b.z <= this.boss.z + 1 && Math.abs(b.x) < this.B.w && !(b.hits && b.hits.includes(-1))) {
-        this.boss.hp -= b.dmg; hit = this.boss; this.emit({ e: 'bossHit' });
+        this.boss.hp -= b.dmg; hit = this.boss; this.emit({ e: 'bossHit', d: b.dmg });
       }
       if (hit && b.splash) this.blast(b.x, b.z, b.splash, b.dmg, hit);
       let gone = b.d > b.range;

@@ -248,7 +248,9 @@ export class Gfx {
     const { cv, t } = sp.userData, x = cv.getContext('2d');
     x.clearRect(0, 0, 256, 96);
     x.fillStyle = bg; x.beginPath(); x.roundRect(18, 14, 220, 68, 30); x.fill();
-    x.font = '900 52px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(text, 128, 50);
+    let fs = 52; x.font = `900 ${fs}px system-ui, sans-serif`;
+    while (fs > 30 && x.measureText(text).width > 200) { fs -= 4; x.font = `900 ${fs}px system-ui, sans-serif`; }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(text, 128, 50);
     t.needsUpdate = true;
   }
 
@@ -338,8 +340,10 @@ export class Gfx {
       if (!A) { if (!vis) continue; const lbl = this.label(); this.world.add(lbl); A = this.armyLbl[o.id] = { lbl, shown: -1 }; }
       A.lbl.visible = vis;
       if (!vis) continue;
-      const n = Math.ceil(o.count);
-      if (n !== A.shown) { this.setLabel(A.lbl, short(n), '#d8402f'); A.shown = n; }
+      // 1.3 (a6): en sköld med «×3» när en röd soldat tar flera blå, så att förlusten går att förstå
+      const n = Math.ceil(o.count), m = Math.max(0.25, Math.min(6, (o.tough || 1) / (g.dmg * (1 + g.wpn.tier * 0.15)))), mm = m >= 1.5 ? Math.round(m) : 0;
+      const key = n * 10 + mm;
+      if (key !== A.shown) { this.setLabel(A.lbl, (mm ? `🛡×${mm} ` : '') + short(n), '#d8402f'); A.shown = key; }
       A.lbl.position.set((o.x0 + o.x1) / 2, 2.4, o.z + 0.5);
     }
 

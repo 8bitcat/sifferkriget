@@ -380,8 +380,8 @@ function start() {
 }
 
 // ------------------------------------------------------------------ händelser från reglerna
-function floater(text, x, z, cls) {
-  const p = gfx.project(x, 1.6, z), d = document.createElement('div');
+function floater(text, x, z, cls, y = 1.6) {
+  const p = gfx.project(x, y, z), d = document.createElement('div');
   d.className = 'floater ' + (cls || ''); d.textContent = text;
   d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
   $('floaters').appendChild(d); setTimeout(() => d.remove(), 900);
@@ -426,7 +426,18 @@ function onEvent(ev) {
     case 'melee': gfx.burst(g.x, 0.7, g.z - g.radius(), '#d8402f', ev.k * 2, 5); gfx.burst(g.x, 0.7, g.z - g.radius() + 0.4, '#2f7fe0', ev.k * 2, 5); sfx.melee(); misDone(missionTick(save, 'kill', ev.k)); break;
     case 'boss': $('bossBox').hidden = false; sfx.boss(); if (save.level === save.best && levelKind(save.level) !== 'normal' && save.level <= 10) stat('forsta_boss'); break;
     case 'smash': gfx.smash(); sfx.smash(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
-    case 'bossHit': break;
+    case 'bossHit': {
+      // 1.3 (a3): små tal när skotten träffar bossen (samlade fyra gånger i sekunden), och mätaren blinkar vid stora träffar
+      G.bossDmg = (G.bossDmg || 0) + ev.d;
+      const now = performance.now();
+      if (ev.d >= g.boss.mhp * 0.03) { const bx = $('bossBox'); bx.classList.remove('hit'); void bx.offsetWidth; bx.classList.add('hit'); }
+      if (now - (G.bossDmgT || 0) > 250) {
+        G.bossDmgT = now;
+        const v = Math.round(G.bossDmg); G.bossDmg = 0;
+        if (v > 0) floater('−' + (v >= 10000 ? Math.round(v / 1000) + 'K' : v), (Math.random() - 0.5) * g.B.w * 1.2, gfx.boss.position.z + 1, 'dmg', 3 + g.B.scale);
+      }
+      break;
+    }
     case 'horde': banner(t('hordeBig'), t('hordeSmall')); sfx.boss(); break;
     case 'summon':banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
     case 'rockets': gfx.rockets(g.x, g.z, g.radius()); sfx.rocket(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
