@@ -25,6 +25,8 @@ export class Game {
     this.lane = null;                // fil man är låst i (bland väggarna)
     this.wpn = weaponById(up.weapon);  // vapnet truppen bär
   }
+  // hur stor del av vägen truppen kom (0–1), till mållinjen eller bossen
+  progress() { const end = this.kind === 'normal' ? this.lv.finishZ : this.boss.z; return Math.max(0, Math.min(1, this.z / end)); }
   radius() { return 0.3 + 0.23 * Math.sqrt(Math.min(this.n, C.SHOW_MAX)); }
 
   // styrning: önskad x-position
@@ -72,7 +74,7 @@ export class Game {
         if (this.x >= o.x0 && this.x <= o.x1) {
           const before = this.n;
           if (o.row) this.ideal = Math.max(...this.objs.filter(p => p.row === o.row).map(p => applyOp(this.ideal, p.op, Math.floor(p.v))));
-          this.n = applyOp(this.n, o.op, Math.floor(o.v));
+          this.n = applyOp(this.n, o.op, Math.floor(o.v)); if (this.n < before) this.lastHit = 'gate';
           if (o.row) rowD += this.n - before;
           o.used = 1;
           this.emit({ e: 'gate', id: o.id, d: this.n - before });
@@ -82,13 +84,13 @@ export class Game {
       }
       // vapenlådan: springer truppens mitt igenom den betalas priset med soldater, och vapnet blir truppens
       if (o.kind === 'crate' && !o.used && this.z <= o.z) {
-        if (this.pz >= o.z && Math.abs(this.x - o.x) < 1.3) { o.used = 1; const k = Math.min(this.n, Math.ceil(o.hp)); this.n -= k; o.hp = 0; this.emit({ e: 'crush', id: o.id, k }); if (this.n > 0) this.killBox(o); else o.dead = 1; }
+        if (this.pz >= o.z && Math.abs(this.x - o.x) < 1.3) { o.used = 1; const k = Math.min(this.n, Math.ceil(o.hp)); this.n -= k; o.hp = 0; if (k) this.lastHit = 'crate'; this.emit({ e: 'crush', id: o.id, k }); if (this.n > 0) this.killBox(o); else o.dead = 1; }
         else o.used = 1;   // bara i ögonblicket truppen passerar lådans linje, som en port
       }
       if (o.kind === 'barrel' && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
         const k = Math.min(this.n, C.BARREL_CRUSH * dt + (this.crushAcc || 0));
         const whole = Math.floor(k); this.crushAcc = k - whole;
-        this.n -= whole; o.hp -= whole;
+        this.n -= whole; o.hp -= whole; if (whole) this.lastHit = 'barrel';
         this.z = Math.max(this.z, o.z + o.r + r * 0.6 - 0.05);   // tunnan stoppar truppen
         if (whole) this.emit({ e: 'crush', id: o.id, k: whole });
         if (o.hp <= 0) this.killBox(o);
@@ -112,7 +114,7 @@ export class Game {
           let whole = Math.floor(k); o.acc = k - whole;
           const lost = Math.min(this.n, Math.round(whole * m));
           if (lost >= this.n) whole = Math.min(whole, Math.ceil(this.n / m));
-          this.n -= lost; o.count -= whole;
+          this.n -= lost; o.count -= whole; if (lost) this.lastHit = o.summoned ? 'boss' : 'army';
           if (whole) this.emit({ e: 'melee', id: o.id, k: whole });
           o.depth = Math.min(o.depth, Math.max(1, o.count / ((o.x1 - o.x0) * 2.2)));
           if (o.count <= 0) { o.dead = 1; this.emit({ e: 'armyDead', id: o.id }); }
@@ -131,7 +133,7 @@ export class Game {
       if (this.z - b.z <= reach + r * 0.7 && b.cd <= 0) {
         b.cd = 1.4; b.atk = 0.01;
         const k = Math.min(this.n, Math.round((3 + Math.floor(Math.min(this.level, 40) * 0.8) + Math.floor(this.n * 0.06)) * B.smash));
-        this.n -= k;
+        this.n -= k; this.lastHit = 'boss';
         this.emit({ e: 'smash', k });
       }
       // storbossen och megabossen kallar in röda trupper framför sig
@@ -145,7 +147,7 @@ export class Game {
       if (B.rockets && (b.rkT -= dt) <= 0) {
         b.rkT = B.rockets;
         const k = Math.min(this.n, 3 + Math.floor(this.n * 0.05));
-        this.n -= k; this.emit({ e: 'rockets', k });
+        this.n -= k; this.lastHit = 'boss'; this.emit({ e: 'rockets', k });
       }
     }
 

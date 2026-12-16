@@ -130,11 +130,26 @@
   </div>
 </div>
 
+<!-- 1.3 (rapporten u3): kort väg. «Försök igen» och «Nästa bana» startar direkt, och efter en förlust en knapp för
+     uppgraderingen som hjälper. «Meny» går tillbaka till menyn. -->
 <div id="result" class="overlay" hidden>
   <div class="card">
     <h2 id="resTitle"></h2>
     <p id="resText"></p>
+    <div id="resHelp" hidden><p id="resWhy"></p><button id="resBuy" class="buy"></button></div>
     <button id="next" class="btn"></button>
+    <button id="resMenu" class="mb resmenu" data-t="menuBack"></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten u4): spelets egen notisfråga. Bara «Ja» öppnar iOS-rutan -->
+<div id="notisAsk" class="overlay" hidden>
+  <div class="card">
+    <div class="bell">🔔</div>
+    <h2 data-t="notisTitle"></h2>
+    <p class="sub" data-t="notisText"></p>
+    <button id="nYes" class="btn" data-t="notisYes"></button>
+    <button id="nLater" class="mb resmenu" data-t="notisLater"></button>
   </div>
 </div>
 

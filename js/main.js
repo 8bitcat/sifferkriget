@@ -114,7 +114,23 @@ $('mapBtn').onclick = () => {
   grid.querySelector('.cur')?.scrollIntoView({ block: 'center' });
 };
 $('mapClose').onclick = () => { $('map').hidden = true; $('menu').hidden = false; };
-$('next').onclick = () => { sfx.init(); showMenu(); if (G.askNotis) { G.askNotis = false; askOnce(save, store).then(pushSync); } };
+// 1.3 (u3): «Nästa bana» och «Försök igen» startar direkt, «Meny» går till menyn. Efter första vinsten (och efter första
+// bossen om svaret var «Inte nu») kommer först spelets egen notisfråga (u4).
+const efterResultat = go => () => { sfx.init(); $('result').hidden = true; if (G.askNotis) { G.askNotis = false; notisFraga(go); } else go(); };
+$('next').onclick = efterResultat(() => start());
+$('resMenu').onclick = efterResultat(() => showMenu());
+
+// ------------------------------------------------------------------ 1.3 egen notisfråga före iOS-rutan (rapporten u4)
+// I 1.2 öppnades iOS-rutan direkt efter första vinsten, och 0 av 6 sa ja. Nu frågar spelet först i sin egen stil, och bara
+// ett «Ja» öppnar iOS-rutan. Ett «Inte nu» frågar igen efter första bossen, och efter två «Inte nu» frågar spelet inte mer
+// (iOS-rutan är då fortfarande oanvänd, så påminnelserna kan slås på under ⚙️).
+const kanFragaNotis = () => (notifyApp() || window.__notisTest) && !save.notisAsked && save.notisSoft !== 'no';
+function notisFraga(go) {
+  $('notisAsk').hidden = false; stat('notis_fraga');
+  const klar = () => { $('notisAsk').hidden = true; go(); };
+  $('nYes').onclick = () => { sfx.tick(); stat('notis_egen_ja'); save.notisSoft = 'ja'; store(); askOnce(save, store).then(pushSync).finally(klar); };
+  $('nLater').onclick = () => { sfx.tick(); stat('notis_egen_nej'); save.notisSoft = save.notisSoft === 'later' ? 'no' : 'later'; store(); klar(); };
+}
 
 // ------------------------------------------------------------------ inställningar och fler spel
 function renderSettings() {
@@ -333,7 +349,7 @@ function start() {
   const K = KIND[g.kind];
   $('bossBox').querySelector('b').textContent = K ? `${K.icon} ${t(K.name)}` : '';
   banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
-  G.crateHint = false; G.maxArmy = 0;
+  G.crateHint = false; G.maxArmy = 0; G.paid = false;
   G.playing = true;
   sfx.music('strid');
 }
@@ -402,7 +418,7 @@ function banner(big, small, long) {
 }
 function endLevel(won) {
   const g = G.game;
-  G.playing = false; G.paused = false; $('pause').hidden = true;
+  G.playing = false; G.paused = false; $('pause').hidden = true; G.paid = true;
   save.coinsTotal += g.coins;
   if (won) misDone(missionTick(save, 'win'));
   const lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1);
@@ -416,19 +432,26 @@ function endLevel(won) {
     }
     // glada ögonblick för betygsfrågan: bossbanor räknas alltid, vanliga banor från bana 5
     if (levelKind(done) !== 'normal' || done >= 5) happyMoment(levelKind(done) !== 'normal' ? 'boss' : 'bana');
-    G.askNotis = true;
+    G.askNotis = kanFragaNotis() && (save.notisSoft !== 'later' || levelKind(done) !== 'normal');
     save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
     $('resTitle').textContent = done === 100 ? t('w2open') : done === MAX_LEVEL ? t('conquered') : t('won');
     $('resText').innerHTML = done === 100 ? t('w2text', { c: g.coins }) : done === MAX_LEVEL ? t('titanText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
     if (done === 100) stat('varld2_oppnad');
     gcScore(save.best);
-    $('next').textContent = t('next');
+    $('next').textContent = t('nextLevel') + ' ▶';
+    $('resHelp').hidden = true;
   } else {
     const consolation = g.coins;
     save.coins += consolation; store();
     $('resTitle').textContent = t('lost');
-    $('resText').innerHTML = t('lostText') + (consolation ? '<br>' + t('keep', { c: consolation }) : '');
-    $('next').textContent = t('retry');
+    $('resText').innerHTML = t('lostWay', { p: Math.round(g.progress() * 100) }) + (consolation ? ' ' + t('keep', { c: consolation }) : '');
+    // 1.3 (u3): varför truppen föll och uppgraderingen som hjälper, med köpknapp direkt i rutan
+    const hit = g.lastHit || 'army', u = UPGRADES.find(x => x.id === ({ army: 'dmg', boss: 'dmg', barrel: 'rate', crate: 'start', gate: 'start' }[hit] || 'dmg'));
+    $('resWhy').innerHTML = t('lostWhy_' + hit) + ' ' + t('helpUp', { u: `${u.icon} ${t('up_' + u.id)}`, x: upNext(u) });
+    helpButton(u);
+    $('resHelp').hidden = false;
+    $('next').textContent = '↺ ' + t('retry');
+    stat('forlust_' + Math.min(save.level, 30));
   }
   // uppdragen och medaljerna betalas här, så att spelaren ser dem samlat
   const mp = missionPay(save, lc), md = checkMedals(save, { maxArmy: G.maxArmy });
@@ -439,6 +462,12 @@ function endLevel(won) {
   if (extra) $('resText').innerHTML += `<span class="extra">${extra}</span>`;
   store();
   $('result').hidden = false; $('result').classList.toggle('won', won);
+}
+function helpButton(u) {
+  const b = $('resBuy'), cost = upCost(u);
+  b.className = 'buy'; b.disabled = save.coins < cost;
+  b.textContent = save.coins >= cost ? t('buyUp', { u: t('up_' + u.id), c: cost }) : t('needCoins', { c: cost - save.coins, u: t('up_' + u.id) });
+  b.onclick = () => { if (!buyUp(u)) return; stat('uppgradering_resultat'); b.className = 'buy done'; b.disabled = true; b.textContent = t('upBought', { u: t('up_' + u.id) }); };
 }
 
 // ------------------------------------------------------------------ styrning: dra fingret (eller musen) i sidled, eller piltangenterna
@@ -483,7 +512,7 @@ function hud(g) {
   if (G.combo && G.combo.el) { const q = gfx.project(g.x, 2.6 + Math.min(1.5, g.radius() * 0.35), g.z); G.combo.el.style.left = q.x + 'px'; G.combo.el.style.top = (q.y - 40) + 'px'; }
   const total = g.kind === 'normal' ? -g.lv.finishZ : -g.boss.z;
   $('progBar').style.width = Math.min(100, Math.max(0, -g.z / total * 100)) + '%';
-  $('coins').textContent = save.coins + (g.coins ? ` +${g.coins}` : '');
+  $('coins').textContent = save.coins + (g.coins && !G.paid ? ` +${g.coins}` : '');
   if (!$('bossBox').hidden) $('bossBar').style.width = Math.max(0, g.boss.hp / g.boss.mhp * 100) + '%';
 }
 

@@ -73,6 +73,12 @@ const T = {
     missionsShort: 'Missions', menuMore: 'Menu', upNextStart: '+{d} → {v}', upNext_dmg: '+{p} % damage', upNext_rate: '+{p} % shots',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Leave level', pauseInfo: 'Level {n} · {p} % of the way · {s} soldiers',
     crateTip: 'Shoot the crate to make it cheaper. Then run into it for the weapon.',
+    nextLevel: 'Next level', menuBack: 'Menu', lostWay: 'You made it {p} % of the way.',
+    lostWhy_army: 'The red army was stronger.', lostWhy_boss: 'The boss was too strong.', lostWhy_barrel: 'The barrels took too many soldiers.',
+    lostWhy_crate: 'The crate cost too many soldiers.', lostWhy_gate: 'The bad gates took too many soldiers.',
+    helpUp: '{u} gives {x}.', buyUp: 'Buy {u} · 🪙 {c}', needCoins: '🪙 {c} more for {u}', upBought: '✓ {u} bought – try again!',
+    notisTitle: 'Well done, commander!', notisText: 'Want to know when new daily missions arrive and when the next boss is waiting? At most two reminders a day, never at night.',
+    notisYes: 'Yes, remind me', notisLater: 'Not now',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -133,6 +139,12 @@ const T = {
     missionsShort: 'Uppdrag', menuMore: 'Meny', upNextStart: '+{d} → {v}', upNext_dmg: '+{p} % skada', upNext_rate: '+{p} % skott',
     paused: 'Paus', resume: 'Fortsätt', restart: 'Börja om', quit: 'Lämna banan', pauseInfo: 'Bana {n} · {p} % av vägen · {s} soldater',
     crateTip: 'Skjut på lådan så blir den billigare. Spring sedan in för vapnet.',
+    nextLevel: 'Nästa bana', menuBack: 'Meny', lostWay: 'Ni kom {p} % av vägen.',
+    lostWhy_army: 'Den röda armén var starkare.', lostWhy_boss: 'Bossen var för stark.', lostWhy_barrel: 'Tunnorna tog för många soldater.',
+    lostWhy_crate: 'Lådan kostade för många soldater.', lostWhy_gate: 'De dåliga portarna tog för många soldater.',
+    helpUp: '{u} ger {x}.', buyUp: 'Köp {u} · 🪙 {c}', needCoins: '🪙 {c} till för {u}', upBought: '✓ {u} köpt – försök igen!',
+    notisTitle: 'Bra jobbat, befälhavare!', notisText: 'Vill du få veta när dagens uppdrag är nya och när nästa boss väntar? Högst två påminnelser om dagen, aldrig på natten.',
+    notisYes: 'Ja, påminn mig', notisLater: 'Inte nu',
   },
 };
 Object.assign(T, EXTRA);
