@@ -27,7 +27,7 @@ const stat = n => window.stats8?.h(n);
 const nyInstallation = localStorage.getItem(LS) == null;
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
-initMeta(save);
+initMeta(save); save.tips ||= {};
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => upgradeCost(u, save.up[u.id]);
 
@@ -373,7 +373,8 @@ function start() {
   const K = KIND[g.kind];
   $('bossBox').querySelector('b').textContent = K ? `${K.icon} ${t(K.name)}` : '';
   banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
-  G.crateHint = false; G.maxArmy = 0; G.paid = false;
+  G.crateHint = false; G.barrelHint = 0; G.maxArmy = 0; G.paid = false; G.slow = 1; $('tip').hidden = true;
+  G.lg = !save.guideLvl && save.best === 1 && save.level === 1 ? { step: 0 } : null;
   G.playing = true;
   sfx.music('strid');
 }
@@ -405,7 +406,7 @@ function onEvent(ev) {
       gfx.burst(g.x, 1.5, g.z - 1, ev.d >= 0 ? '#5fb0ff' : '#ff5a4a', 10, 5);
       break;
     }
-    case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); break;
+    case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); gateTip(g, ev.id); break;
     case 'barrelHit': gfx.barrelHit(ev.id); if (Math.random() < 0.3) sfx.thud(); break;
     case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'barrels')); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
     case 'crate': {
@@ -439,6 +440,7 @@ function banner(big, small, long) {
   const b = $('banner'); b.innerHTML = `<b>${big}</b><small>${small || ''}</small>`;
   b.classList.toggle('long', !!long || (small || '').length > 40);
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  G.bannerT = performance.now();
 }
 function endLevel(won) {
   const g = G.game;
@@ -503,6 +505,55 @@ addEventListener('pointercancel', () => { G.drag = null; });
 addEventListener('keydown', e => { G.keys[e.code] = true; });
 addEventListener('keyup', e => { G.keys[e.code] = false; });
 
+// ------------------------------------------------------------------ 1.3 lapparna i banan (rapporten m7–m10)
+// Guiden lärde ut menyn men inte banan: att skott gör portarna bättre, filväggarna och tunnorna förklarades aldrig.
+const recent = () => performance.now() - (G.bannerT || 0) < 2600;
+function tips(g) {
+  // första vapenlådan på banan: förklara att den kostar soldater
+  if (!G.crateHint && save.crateHints < 4) {
+    const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 40);
+    if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateTip'), true); return; }
+  }
+  if (recent() || G.lg?.tip) return;
+  // m9: filväggarna första gången, med pilar vid filernas ingång
+  if (!save.tips.lanes) {
+    const ln = g.objs.find(o => o.kind === 'lanes' && o.z1 < g.z - 8 && g.z - o.z0 < 36);
+    if (ln) { save.tips.lanes = 1; store(); banner('⬇ ' + t('laneBig') + ' ⬇', t('laneTip'), true); gfx.laneArrows(ln); stat('lapp_filer'); return; }
+  }
+  // m10: de två första gångerna en tunna står i vägen
+  if ((save.tips.barrel | 0) < 2 && !G.barrelHint) {
+    const b = g.objs.find(o => o.kind === 'barrel' && !o.dead && o.z < g.z && g.z - o.z < 36);
+    if (b) { G.barrelHint = 1; save.tips.barrel = (save.tips.barrel | 0) + 1; store(); banner('🛢️ ' + t('barrelBig'), t('barrelTip'), true); return; }
+  }
+}
+// m8: första gången skotten gör en minusport bättre: kort lapp, och porten blinkar
+function gateTip(g, id) {
+  if (save.tips.gate || recent() || G.lg?.tip) return;
+  const o = g.objs.find(x => x.id === id);
+  if (!o || o.s0 == null || o.s0 >= 0 || (o.op === '-' ? -o.v : o.v) - o.s0 < 1) return;
+  save.tips.gate = 1; store(); gfx.gateFlash(id); banner('🎯 ' + t('gateBig'), t('gateTip'), true); stat('lapp_port');
+}
+// m7: guiden fortsätter in i första banan för nya spelare. Två steg, och spelaren gör för att komma vidare (grundregel 1c):
+// dra truppen genom den blå porten, och skjut på den röda porten tills den blivit bättre. Spelet går i halv fart under stegen.
+function levelGuide(g) {
+  const L = G.lg; if (!L) return;
+  const row = pred => { const r = g.objs.filter(o => o.kind === 'gate' && o.row && o.rev === 1 && !o.used && o.z < g.z - 4 && g.z - o.z < 30).sort((a, b) => b.z - a.z); const f = r.length && r.filter(o => o.row === r[0].row); return f && f.find(pred); };
+  const val = o => o.op === '-' ? -o.v : o.op === '/' ? -o.v : o.v;
+  if (L.step === 0) { const o = row(x => x.op === '+' || x.op === 'x'); if (o) { L.step = 1; showTip(t('lg1'), o); } }
+  else if (L.step === 1) { if (L.tip.used) { L.step = 2; hideTip(); } }
+  else if (L.step === 2) { const o = row(x => x.op === '-'); if (o) { L.step = 3; L.v0 = val(o); showTip(t('lg2'), o); } }
+  else if (L.step === 3 && (L.tip.used || val(L.tip) - L.v0 >= 2)) {
+    hideTip(); G.lg = null; save.guideLvl = 1; save.tips.gate = 1; store(); gfx.gateFlash(L.tipId); banner('👍 ' + t('lgDone'), t('gateTip'), true); stat('guide_bana_klar');
+  }
+}
+function showTip(text, o) { const L = G.lg; L.tip = o; L.tipId = o.id; $('tipText').innerHTML = text; $('tip').hidden = false; $('banner').classList.remove('show'); G.slow = 0.5; }
+function hideTip() { if (G.lg) G.lg.tip = null; $('tip').hidden = true; G.slow = 1; }
+function tipPlace(g) {
+  const o = G.lg?.tip; if (!o) return;
+  const p = gfx.project((o.x0 + o.x1) / 2, 2.6, o.z), h = $('tipHand');
+  h.style.left = p.x + 'px'; h.style.top = p.y + 'px';
+}
+
 // ------------------------------------------------------------------ slingan
 function loop() {
   const now = performance.now(), dt = Math.min(0.05, (now - G.last) / 1000);
@@ -513,13 +564,9 @@ function loop() {
       const k = (G.keys.ArrowLeft || G.keys.KeyA ? -1 : 0) + (G.keys.ArrowRight || G.keys.KeyD ? 1 : 0);
       if (k) G.target = g.x + k * 0.6;
       if (G.target !== undefined) g.steer(g.x + Math.max(-14 * dt, Math.min(14 * dt, G.target - g.x)));
-      // första vapenlådan på banan: förklara att den kostar soldater
-      if (!G.crateHint && save.crateHints < 4) {
-        const cr = g.objs.find(o => o.kind === 'crate' && !o.dead && o.z < g.z && g.z - o.z < 40);
-        if (cr) { G.crateHint = true; save.crateHints++; store(); banner(t('crateBig'), t('crateTip'), true); }
-      }
+      tips(g); levelGuide(g);
       const nb = g.bullets.length;
-      g.step(dt);
+      g.step(dt * (G.slow || 1));
       if (g.n > G.maxArmy) G.maxArmy = g.n;
       if (g.bullets.length > nb) sfx.shot();
     }
@@ -529,6 +576,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 function hud(g) {
+  tipPlace(g);
   const p = gfx.project(g.x, 1.6 + Math.min(1.5, g.radius() * 0.35), g.z);
   const pill = $('count');
   pill.textContent = g.n; pill.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;

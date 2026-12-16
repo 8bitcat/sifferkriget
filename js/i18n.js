@@ -81,6 +81,11 @@ const T = {
     notisYes: 'Yes, remind me', notisLater: 'Not now',
     bestBuy: 'Best value', coinsWorth: '🪙 {c} = about {n} upgrades',
     nextBoss: 'Next boss: {i} <b>Level {n}</b> · {k} levels to go',
+    laneBig: 'Pick a lane!', laneTip: 'The walls lock your troops in until the lane ends.',
+    barrelBig: 'Blow up the barrel!', barrelTip: 'If your troops run into it, it crushes soldiers.',
+    gateBig: 'Shots make gates better!', gateTip: 'Keep shooting the red gates: −4 can turn into a plus.',
+    lg1: 'Drag your troops to the <b>blue gate</b>. It makes your army bigger.', lg2: 'Your troops shoot by themselves. Shoot the <b>red gate</b> and it gets better!',
+    lgDone: 'Well done!',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -149,6 +154,11 @@ const T = {
     notisYes: 'Ja, påminn mig', notisLater: 'Inte nu',
     bestBuy: 'Bästa köpet', coinsWorth: '🪙 {c} = ungefär {n} uppgraderingar',
     nextBoss: 'Nästa boss: {i} <b>Bana {n}</b> · {k} banor kvar',
+    laneBig: 'Välj fil!', laneTip: 'Väggarna låser fast truppen tills filen tar slut.',
+    barrelBig: 'Skjut sönder tunnan!', barrelTip: 'Springer truppen in i den krossas soldater.',
+    gateBig: 'Skott gör porten bättre!', gateTip: 'Fortsätt skjuta på de röda portarna: −4 kan bli plus.',
+    lg1: 'Dra truppen till den <b>blå porten</b>. Den gör armén större.', lg2: 'Truppen skjuter själv. Skjut på den <b>röda porten</b> så blir den bättre!',
+    lgDone: 'Bra jobbat!',
   },
 };
 Object.assign(T, EXTRA);

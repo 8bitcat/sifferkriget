@@ -218,3 +218,8 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 #mapLegend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 12px; opacity: .85; margin-bottom: 4px; }
 @media (max-height: 500px) { #mapGrid { grid-template-columns: repeat(10, 1fr); } .lv { min-height: 44px; height: auto; } #mapLegend { display: none; } }
 .prod .pt { display: inline-block; white-space: nowrap; margin-right: 8px; }
+/* 1.3 guiden i banan (m7) */
+#tip { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 104px); transform: translateX(-50%); width: min(92vw, 400px); background: #fff8ec; color: #1d2433; border-radius: 16px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#tip p { margin: 0; font-size: 17px; line-height: 1.35; text-align: center; }
+#tip[hidden], #tip[hidden] + #tipHand { display: none; }
+#tipHand { position: absolute; font-size: 44px; line-height: 1; transform: translate(-50%, -100%); animation: ghandn .6s ease-in-out infinite alternate; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); }

@@ -79,7 +79,7 @@ export class Gfx {
       this.world.traverse(o => { const m = o.material; if (m && m.map && m.map.isCanvasTexture) { m.map.dispose(); m.dispose(); } });
     }
     if (this.fx) { this.scene.remove(this.fx); this.fx = null; }
-    this.water = null;
+    this.water = null; this.arrows = [];
     const W = this.world = new THREE.Group();
     this.scene.add(W);
     this.g = game;
@@ -259,6 +259,16 @@ export class Gfx {
       this.parts.push({ x, y, z, vx: (Math.random() - 0.5) * sp, vy: Math.random() * sp * 0.9 + 1, vz: (Math.random() - 0.5) * sp, t: 0, life: 0.5 + Math.random() * 0.4, c });
   }
   gatePulse(id) { const g = this.gates[id]; if (g) g.pulse = 1; }
+  // 1.3 (m8): porten blinkar när skotten första gången gjort den bättre
+  gateFlash(id) { const g = this.gates[id]; if (g) g.flash = 1.4; }
+  // 1.3 (m9): gula pilar vid filernas ingång första gången truppen möter filväggarna
+  laneArrows(o) {
+    const H = C.ROAD_W / 2, [a, b] = o.xs;
+    for (const x of [(-H + a) / 2, (a + b) / 2, (b + H) / 2]) {
+      const sp = this.label(); this.setLabel(sp, '⬇', 'rgba(232,179,31,.95)'); sp.scale.set(2.4, 0.9, 1);
+      sp.position.set(x, 2.2, o.z0 + 1); this.world.add(sp); (this.arrows ||= []).push({ sp, z: o.z0, x });
+    }
+  }
   barrelHit(id) { const b = this.barrels[id]; if (b) b.shake = 0.15; }
   barrelDead(id) {
     const b = this.barrels[id]; if (!b) return;
@@ -285,7 +295,8 @@ export class Gfx {
         const text = this.gateText(o), col = this.gateColor(o);
         if (text !== G.text || col !== G.col) { G.mat.map.dispose(); G.mat.map = this.panelTex(text, col).t; G.text = text; G.col = col; }
         if (G.pulse > 0) { G.pulse = Math.max(0, G.pulse - dt * 6); }
-        G.m.scale.setScalar(1 + G.pulse * 0.06);
+        G.m.scale.setScalar(1 + G.pulse * 0.06 + (G.flash > 0 ? Math.abs(Math.sin(t * 12)) * 0.16 : 0));
+        if (G.flash > 0) { G.flash = Math.max(0, G.flash - dt); G.mat.opacity = G.flash > 0 && Math.sin(t * 24) > 0 ? 0.55 : 0.93; }
         if (G.grow < 1 && !o.used) { G.grow = Math.min(1, G.grow + dt * 2.5); const k = 1 - Math.pow(1 - G.grow, 3); G.grp.scale.set(1, Math.max(0.01, k), 1); }
         if (o.used) { G.fade = Math.max(0, G.fade - dt * 4); G.grp.scale.setScalar(Math.max(0.01, G.fade)); if (G.fade <= 0) this.dropGate(G); }
       } else if (o.kind === 'barrel' || o.kind === 'crate') {
@@ -297,6 +308,11 @@ export class Gfx {
         B.shake = Math.max(0, B.shake - dt);
         B.m.position.x = o.x + (B.shake > 0 ? Math.sin(t * 80) * 0.06 : 0);
       }
+    }
+    // pilarna vid filernas ingång gungar och försvinner när truppen är förbi
+    if (this.arrows) for (let i = this.arrows.length - 1; i >= 0; i--) {
+      const A = this.arrows[i]; A.sp.position.y = 2.2 + Math.abs(Math.sin(t * 5)) * 0.35;
+      if (g.z < A.z - 4) { this.world.remove(A.sp); A.sp.material.map.dispose(); A.sp.material.dispose(); this.arrows.splice(i, 1); }
     }
     // röda arméer: fyll rektangeln bakifrån, framkanten där armén står
     let ri = 0;

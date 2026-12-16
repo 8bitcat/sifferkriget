@@ -30,6 +30,12 @@ const LAGEN = {
   vinst: { save: SPELARE, gor: async p => { await p.click('#play'); await spring(p, 0.5); await p.evaluate(() => { const g = window.__sk.G.game; g.n = 300; g.z = g.lv.finishZ + 2; for (const o of g.objs) if (o.kind === 'army') o.dead = 1; }); await spring(p, 4.5); } },
   notis: { save: { ...SPELARE, notisAsked: false, level: 1, best: 1 }, gor: async p => { await p.evaluate(() => { window.__notisTest = true; }); await p.click('#play'); await spring(p, 0.5); await p.evaluate(() => { const g = window.__sk.G.game; g.n = 20; g.z = g.lv.finishZ + 2; for (const o of g.objs) if (o.kind === 'army') o.dead = 1; }); await spring(p, 4.5); await p.click('#next'); await p.waitForTimeout(400); } },
   guidebana: { save: NY, gor: async p => { await p.click('#gSkip').catch(() => {}); await p.evaluate(() => { const s = window.__sk.save; delete s.guideLvl; }); await p.click('#play'); await spring(p, 3.0); } },
+  guidebot: { save: NY, gor: async p => { await p.click('#gSkip').catch(() => {}); await p.click('#play');
+    await p.evaluate(() => { const { G } = window.__sk; setInterval(() => { const o = G.lg?.tip; if (o) G.target = (o.x0 + o.x1) / 2; }, 50); });
+    for (let i = 0; i < 60 && !(await p.evaluate(() => window.__sk.save.guideLvl)); i++) await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ klar: window.__sk.save.guideLvl, gate: window.__sk.save.tips.gate, z: Math.round(window.__sk.G.game.z) }));
+    console.log('  guiden i banan:', JSON.stringify(r)); if (!r.klar) throw new Error('guiden blev inte klar'); } },
+  tunna: { save: { ...SPELARE, tips: { gate: 1 } }, gor: async p => { await p.click('#play'); await p.evaluate(() => { const { G } = window.__sk; const c = G.game.objs.find(o => o.kind === 'lanes'); if (c) G.game.z = c.z0 + 34; }); await spring(p, 4.2); } },
   boss: { save: { ...SPELARE, level: 30 }, gor: async p => { await p.click('#play'); await p.evaluate(() => { const g = window.__sk.G.game; g.n = 200; g.z = g.boss.z + 30; for (const o of g.objs) o.dead = o.used = 1; }); await spring(p, 3.5); } },
 };
 // spela s sekunder (i spelets takt)
