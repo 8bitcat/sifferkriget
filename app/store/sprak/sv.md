@@ -53,10 +53,13 @@ En ny värld: Titanens rike!
 – Två nya bossar: Kristalljätten och Titanen
 – Två nya vapen: Plasmakanonen och Blixtkastaren
 – Dagliga uppdrag med extra mynt
+– Nya lägen: Dagens strid (samma bana för alla), Ändlösa marschen och Bossrusning, med topplistor i Game Center
+– Dagens gåva, ett läger som arbetar medan du är borta, vapennivåer och en förmåga för befälhavaren
+– Matteläge med svårare tal för den som vill räkna mer
 – En samling med 12 medaljer, och Guldgardet för hela samlingen
 – Uniformer: nya färger på armén, som du tjänar ihop genom att spela
-– Butik: Startpaketet, Uniformpaketet, Titanpaketet och Myntsäcken
-– Game Center: topplistan Högsta bana och prestationer
+– Butik: Startpaketet, Dubbla mynt, Uniformpaketet, Titanpaketet och Myntsäcken
+– Game Center: topplistor och prestationer
 – En ny guide som visar runt i menyn genom att du trycker på de riktiga knapparna
 ```
 

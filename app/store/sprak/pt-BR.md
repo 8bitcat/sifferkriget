@@ -53,10 +53,13 @@ Um novo mundo: o Reino do Titã!
 – Dois chefes novos: o Gigante de Cristal e o Titã
 – Duas armas novas: o Canhão de Plasma e o Lançador de Raios
 – Missões diárias com moedas de bônus
+– Modos novos: Batalha do dia (a mesma fase para todos), Marcha sem fim e Desafio dos chefes, com rankings no Game Center
+– Um presente do dia, um acampamento que trabalha enquanto você está fora, níveis de armas e uma habilidade para o comandante
+– Modo matemática com números mais difíceis para quem gosta de calcular
 – Uma coleção de 12 medalhas, e a Guarda Dourada para a coleção completa
 – Uniformes: novas cores para o seu exército, conquistadas jogando
-– Loja: Pacote Inicial, Pacote de Uniformes, Pacote Titã e Saco de Moedas
-– Game Center: ranking Fase Mais Alta e conquistas
+– Loja: Pacote Inicial, Moedas em dobro, Pacote de Uniformes, Pacote Titã e Saco de Moedas
+– Game Center: rankings e conquistas
 – Um guia novo que mostra o menu deixando você tocar nos botões de verdade
 ```
 

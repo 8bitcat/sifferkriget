@@ -53,10 +53,13 @@ En ny verden: Titanens rike!
 – To nye bosser: Krystallkjempen og Titanen
 – To nye våpen: Plasmakanonen og Lynkasteren
 – Daglige oppdrag med ekstra mynter
+– Nye moduser: Dagens slag (samme bane for alle), Den endeløse marsjen og Bossrush, med topplister i Game Center
+– Dagens gave, en leir som jobber mens du er borte, våpennivåer og en evne for kommandanten
+– Mattemodus med vanskeligere tall for den som vil regne mer
 – En samling med 12 medaljer, og Gullgarden for hele samlingen
 – Uniformer: nye farger på hæren, som du tjener deg opp ved å spille
-– Butikk: Startpakken, Uniformpakken, Titanpakken og Myntsekken
-– Game Center: topplisten Høyeste bane og prestasjoner
+– Butikk: Startpakken, Doble mynter, Uniformpakken, Titanpakken og Myntsekken
+– Game Center: topplister og prestasjoner
 – En ny guide som viser deg rundt i menyen ved at du trykker på de ekte knappene
 ```
 

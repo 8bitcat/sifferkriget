@@ -53,10 +53,13 @@ Eine neue Welt: das Titanenreich!
 – Zwei neue Bosse: der Kristallriese und der Titan
 – Zwei neue Waffen: die Plasmakanone und der Blitzwerfer
 – Tagesmissionen mit Bonusmünzen
+– Neue Modi: Tageskampf (dasselbe Level für alle), Endloser Marsch und Boss-Ansturm, mit Bestenlisten im Game Center
+– Ein Tagesgeschenk, ein Lager, das arbeitet, während du weg bist, Waffenstufen und eine Fähigkeit für den Befehlshaber
+– Mathe-Modus mit schwereren Zahlen für alle, die gern rechnen
 – Eine Sammlung mit 12 Medaillen und die Goldene Garde für das komplette Set
 – Uniformen: neue Farben für deine Armee, die du beim Spielen verdienst
-– Shop: Starterpaket, Uniformpaket, Titanenpaket und Münzbeutel
-– Game Center: Bestenliste „Höchstes Level“ und Erfolge
+– Shop: Starterpaket, Doppelte Münzen, Uniformpaket, Titanenpaket und Münzbeutel
+– Game Center: Bestenlisten und Erfolge
 – Eine neue Anleitung, die dich durchs Menü führt, indem du die echten Knöpfe antippst
 ```
 

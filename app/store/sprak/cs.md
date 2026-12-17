@@ -53,10 +53,13 @@ Nový svět: Titánova říše!
 – Dva noví bossové: Křišťálový obr a Titán
 – Dvě nové zbraně: plazmové dělo a bleskomet
 – Denní mise s mincemi navíc
+– Nové režimy: Denní bitva (stejná úroveň pro všechny), Nekonečný pochod a Útok bossů, se žebříčky v Game Center
+– Denní dárek, tábor, který pracuje, i když jsi pryč, úrovně zbraní a schopnost velitele
+– Matematický režim s těžšími čísly pro ty, kdo rádi počítají
 – Sbírka 12 medailí a za celou sbírku Zlatá garda
 – Uniformy: nové barvy pro tvou armádu, které získáš hraním
-– Obchod: Startovní balíček, Balíček uniforem, Titánský balíček a Pytel mincí
-– Game Center: žebříček Nejvyšší úroveň a úspěchy
+– Obchod: Startovní balíček, Dvojité mince, Balíček uniforem, Titánský balíček a Pytel mincí
+– Game Center: žebříčky a úspěchy
 – Nový průvodce, který tě provede menu tak, že klepáš na skutečná tlačítka
 ```
 

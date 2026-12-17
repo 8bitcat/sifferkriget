@@ -53,10 +53,13 @@ Un nuovo mondo: il Regno del Titano!
 – Due nuovi boss: il Gigante di Cristallo e il Titano
 – Due nuove armi: il Cannone al plasma e il Lanciafulmini
 – Missioni del giorno con monete bonus
+– Nuove modalità: Battaglia del giorno (lo stesso livello per tutti), Marcia infinita e Assalto ai boss, con classifiche su Game Center
+– Un regalo del giorno, un campo che lavora mentre sei via, livelli delle armi e un'abilità per il comandante
+– Modalità matematica con numeri più difficili per chi ama contare
 – Una collezione di 12 medaglie, e la Guardia d'oro per la serie completa
 – Uniformi: nuovi colori per il tuo esercito, da guadagnare giocando
-– Negozio: Pacchetto iniziale, Pacchetto uniformi, Pacchetto Titano e Sacco di monete
-– Game Center: classifica Livello più alto e obiettivi
+– Negozio: Pacchetto iniziale, Monete doppie, Pacchetto uniformi, Pacchetto Titano e Sacco di monete
+– Game Center: classifiche e obiettivi
 – Una nuova guida che ti mostra il menu facendoti toccare i veri pulsanti
 ```
 

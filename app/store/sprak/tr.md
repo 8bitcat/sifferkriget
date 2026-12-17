@@ -53,10 +53,13 @@ Yeni bir dünya: Titan Diyarı!
 – İki yeni boss: Kristal Dev ve Titan
 – İki yeni silah: Plazma Topu ve Yıldırım Atıcı
 – Bonus jetonlu günlük görevler
+– Yeni modlar: Günün Savaşı (herkes için aynı seviye), Sonsuz Yürüyüş ve Boss Akını, Game Center sıralamalarıyla
+– Günlük hediye, sen yokken çalışan bir kamp, silah seviyeleri ve komutan için bir yetenek
+– Saymayı sevenler için daha zor sayılarla Matematik Modu
 – 12 madalyalık bir koleksiyon ve tam set için Altın Muhafızlar
 – Üniformalar: ordun için oynayarak kazanılan yeni renkler
-– Mağaza: Başlangıç Paketi, Üniforma Paketi, Titan Paketi ve Jeton Kesesi
-– Game Center: En Yüksek Seviye sıralaması ve başarımlar
+– Mağaza: Başlangıç Paketi, Çift Altın, Üniforma Paketi, Titan Paketi ve Jeton Kesesi
+– Game Center: sıralamalar ve başarımlar
 – Gerçek düğmelere dokunarak menüyü tanıtan yeni bir rehber
 ```
 

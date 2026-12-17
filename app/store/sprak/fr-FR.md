@@ -53,10 +53,13 @@ Un nouveau monde : le Royaume du Titan !
 – Deux nouveaux boss : le Géant de Cristal et le Titan
 – Deux nouvelles armes : le Canon à plasma et le Lance-foudre
 – Missions du jour avec des pièces en bonus
+– Nouveaux modes : Bataille du jour (le même niveau pour tout le monde), Marche sans fin et Ruée des boss, avec des classements Game Center
+– Un cadeau du jour, un camp qui travaille pendant ton absence, des niveaux d'armes et un pouvoir pour le commandant
+– Mode maths avec des nombres plus difficiles pour ceux qui aiment calculer
 – Une collection de 12 médailles, et la Garde dorée pour la série complète
 – Uniformes : de nouvelles couleurs pour ton armée, à gagner en jouant
-– Boutique : Pack de départ, Pack d'uniformes, Pack du Titan et Sac de pièces
-– Game Center : classement Niveau le plus haut et succès
+– Boutique : Pack de départ, Pièces doublées, Pack d'uniformes, Pack du Titan et Sac de pièces
+– Game Center : classements et succès
 – Un nouveau guide qui te fait découvrir le menu en touchant les vrais boutons
 ```
 

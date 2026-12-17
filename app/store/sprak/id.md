@@ -53,10 +53,13 @@ Dunia baru: Kerajaan Titan!
 – Dua bos baru: Raksasa Kristal dan Titan
 – Dua senjata baru: Meriam Plasma dan Pelontar Petir
 – Misi harian dengan koin bonus
+– Mode baru: Pertempuran Harian (level yang sama untuk semua), Mars Tanpa Akhir, dan Serbuan Bos, dengan papan peringkat Game Center
+– Hadiah harian, kamp yang bekerja saat kamu pergi, level senjata, dan kemampuan komandan
+– Mode Matematika dengan angka yang lebih sulit untuk yang suka berhitung
 – Koleksi 12 medali, dan Pengawal Emas untuk set lengkap
 – Seragam: warna baru untuk pasukanmu, didapat dengan bermain
-– Toko: Paket Pemula, Paket Seragam, Paket Titan, dan Kantong Koin
-– Game Center: papan peringkat Level Tertinggi dan pencapaian
+– Toko: Paket Pemula, Koin Ganda, Paket Seragam, Paket Titan, dan Kantong Koin
+– Game Center: papan peringkat dan pencapaian
 – Panduan baru yang mengajakmu keliling menu dengan mengetuk tombol yang sebenarnya
 ```
 

@@ -53,10 +53,13 @@ En ny verden: Titanens rige!
 – To nye bosser: Krystalkæmpen og Titanen
 – To nye våben: Plasmakanonen og Lynkasteren
 – Daglige missioner med ekstra mønter
+– Nye tilstande: Dagens kamp (samme bane for alle), Den endeløse march og Bossræs, med ranglister i Game Center
+– Dagens gave, en lejr, der arbejder, mens du er væk, våbenniveauer og en evne til kommandøren
+– Regnetilstand med sværere tal for dem, der vil regne mere
 – En samling med 12 medaljer, og Guldgarden for hele samlingen
 – Uniformer: nye farver til din hær, som du tjener ved at spille
-– Butik: Startpakken, Uniformpakken, Titanpakken og Møntsækken
-– Game Center: ranglisten Højeste bane og præstationer
+– Butik: Startpakken, Dobbelte mønter, Uniformpakken, Titanpakken og Møntsækken
+– Game Center: ranglister og præstationer
 – En ny guide, der viser dig rundt i menuen, mens du trykker på de rigtige knapper
 ```
 

@@ -53,10 +53,13 @@ Nowy świat: Królestwo Tytana!
 – Dwóch nowych bossów: Kryształowy Olbrzym i Tytan
 – Dwie nowe bronie: Działo plazmowe i Miotacz błyskawic
 – Codzienne misje z dodatkowymi monetami
+– Nowe tryby: Bitwa dnia (ten sam poziom dla wszystkich), Niekończący się marsz i Szturm bossów, z rankingami w Game Center
+– Prezent dnia, obóz, który pracuje, gdy cię nie ma, poziomy broni i zdolność dowódcy
+– Tryb matematyczny z trudniejszymi liczbami dla tych, którzy lubią liczyć
 – Kolekcja 12 medali, a za komplet Złota Gwardia
 – Mundury: nowe kolory dla twojej armii, zdobywane w grze
-– Sklep: Pakiet startowy, Pakiet mundurów, Pakiet Tytana i Worek monet
-– Game Center: ranking Najwyższy poziom i osiągnięcia
+– Sklep: Pakiet startowy, Podwójne monety, Pakiet mundurów, Pakiet Tytana i Worek monet
+– Game Center: rankingi i osiągnięcia
 – Nowy poradnik, który oprowadza po menu – dotykasz prawdziwych przycisków
 ```
 

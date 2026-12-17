@@ -53,10 +53,13 @@ Uusi maailma: Titaanin valtakunta!
 – Kaksi uutta pomoa: Kristallijätti ja Titaani
 – Kaksi uutta asetta: plasmatykki ja salamanheitin
 – Päivän tehtävät, joista saa lisäkolikoita
+– Uudet pelitilat: Päivän taistelu (sama taso kaikille), Loputon marssi ja Pomoryntäys, ja tulostaulut Game Centerissä
+– Päivän lahja, leiri, joka tekee työtä poissa ollessasi, aseiden tasot ja komentajan kyky
+– Matikkatila vaikeammilla luvuilla niille, jotka haluavat laskea enemmän
 – 12 mitalin kokoelma ja koko sarjasta Kultakaarti
 – Univormut: uusia värejä armeijallesi, ansaitaan pelaamalla
-– Kauppa: Aloituspaketti, Univormupaketti, Titaanipaketti ja Kolikkosäkki
-– Game Center: Korkein taso -tulostaulu ja saavutukset
+– Kauppa: Aloituspaketti, Tuplakolikot, Univormupaketti, Titaanipaketti ja Kolikkosäkki
+– Game Center: tulostaulut ja saavutukset
 – Uusi opas, joka esittelee valikon niin, että napautat oikeita painikkeita
 ```
 

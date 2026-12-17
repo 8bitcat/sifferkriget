@@ -55,10 +55,13 @@ A new world: the Titan Realm!
 – Two new bosses: the Crystal Giant and the Titan
 – Two new weapons: the Plasma Cannon and the Lightning Thrower
 – Daily missions with bonus coins
+– New modes: Daily Battle (the same level for everyone), Endless March and Boss Rush, with Game Center leaderboards
+– A daily gift, a camp that works while you are away, weapon levels and a commander ability
+– Math mode with harder numbers for those who like to count
 – A collection of 12 medals, and the Golden Guard for the full set
 – Uniforms: new colours for your army, earned by playing
-– Shop: Starter Pack, Uniform Pack, Titan Pack and Bag of Coins
-– Game Center: Highest Level leaderboard and achievements
+– Shop: Starter Pack, Double Coins, Uniform Pack, Titan Pack and Bag of Coins
+– Game Center: leaderboards and achievements
 – A new guide that shows you around the menu by letting you tap the real buttons
 ```
 

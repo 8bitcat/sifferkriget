@@ -53,10 +53,13 @@ Un mundo nuevo: ¡el Reino del Titán!
 – Dos jefes nuevos: el Gigante de Cristal y el Titán
 – Dos armas nuevas: el Cañón de plasma y el Lanzarrayos
 – Misiones diarias con monedas extra
+– Modos nuevos: Batalla diaria (el mismo nivel para todos), Marcha sin fin y Avalancha de jefes, con clasificaciones en Game Center
+– Un regalo diario, un campamento que trabaja mientras no estás, niveles de armas y una habilidad para el comandante
+– Modo mates con números más difíciles para quien quiera calcular más
 – Una colección de 12 medallas, y la Guardia Dorada por completarla
 – Uniformes: nuevos colores para tu ejército, que ganas jugando
-– Tienda: Pack inicial, Pack de uniformes, Pack del Titán y Bolsa de monedas
-– Game Center: clasificación Nivel más alto y logros
+– Tienda: Pack inicial, Monedas dobles, Pack de uniformes, Pack del Titán y Bolsa de monedas
+– Game Center: clasificaciones y logros
 – Una guía nueva que te enseña el menú haciendo que toques los botones de verdad
 ```
 

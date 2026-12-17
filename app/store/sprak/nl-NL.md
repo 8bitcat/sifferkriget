@@ -53,10 +53,13 @@ Een nieuwe wereld: het Titanenrijk!
 – Twee nieuwe bosses: de Kristalreus en de Titan
 – Twee nieuwe wapens: het plasmakanon en de bliksemwerper
 – Dagelijkse missies met bonusmunten
+– Nieuwe modi: Dagelijkse strijd (hetzelfde level voor iedereen), Eindeloze mars en Bossrush, met ranglijsten in Game Center
+– Een dagelijks cadeau, een kamp dat werkt terwijl je weg bent, wapenniveaus en een vaardigheid voor de bevelhebber
+– Rekenmodus met moeilijkere getallen voor wie graag rekent
 – Een verzameling van 12 medailles, en de Gouden Garde voor de complete set
 – Uniformen: nieuwe kleuren voor je leger, verdiend door te spelen
-– Winkel: Starterspakket, Uniformpakket, Titanpakket en Zak munten
-– Game Center: ranglijst Hoogste level en prestaties
+– Winkel: Starterspakket, Dubbele munten, Uniformpakket, Titanpakket en Zak munten
+– Game Center: ranglijsten en prestaties
 – Een nieuwe uitleg die je door het menu leidt doordat je op de echte knoppen tikt
 ```
 
