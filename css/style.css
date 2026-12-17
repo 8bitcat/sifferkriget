@@ -229,3 +229,12 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 @keyframes bosshit { 0% { border-color: #ffe066; box-shadow: 0 0 14px #ffe066; transform: scale(1.06); } 100% { border-color: #fff; box-shadow: none; transform: scale(1); } }
 .sk .kop { background: linear-gradient(#4cc46a, #2e9a4a); color: #fff; border-radius: 8px; padding: 3px 8px; margin-top: 2px; font-size: 11px; box-shadow: 0 2px 0 #1f6e34; }
 .sk.lock { opacity: 1; } .sk.lock .sw8, .sk.lock b, .sk.lock small { opacity: .6; }
+/* 1.3 animationer: flygande mynt (a7), siffran som pulserar (a10), röd kant vid förlust (a8) */
+.flycoin { position: absolute; font-style: normal; font-size: 22px; transform: translate(-50%, -50%); transition: transform .55s cubic-bezier(.5,-0.2,.7,1), opacity .55s; pointer-events: none; }
+.chip.bump { animation: bump .25s ease-out; }
+@keyframes bump { 50% { scale: 1.12; background: rgba(232,179,31,.75); } }
+#count.up { animation: cntup .35s ease-out; } #count.down { animation: cntdown .35s ease-out; }
+@keyframes cntup { 0% { scale: 1.4; background: #2ec45a; } 100% { scale: 1; } }
+@keyframes cntdown { 0% { scale: .8; background: #e0453a; } 40% { scale: 1.15; } 100% { scale: 1; } }
+#vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(224,40,30,0); transition: box-shadow .6s; }
+#vignette.on { box-shadow: inset 0 0 90px 30px rgba(224,40,30,.6); }

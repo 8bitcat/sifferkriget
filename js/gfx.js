@@ -64,6 +64,22 @@ export class Gfx {
     if (col) col.needsUpdate = true;
     return this.skins[skin.id] = g;
   }
+  // 1.3 (a1): springcykel. Benen (under höften, y < 0,34) vrids runt höften: ph = −1, 0 eller 1 (vänster ben fram, rakt, höger fram)
+  poseGeo(base, ph) {
+    this.poses ||= {};
+    const key = base.uuid + ':' + ph;
+    if (this.poses[key]) return this.poses[key];
+    if (!ph) return this.poses[key] = base;
+    const g = base.clone(), P = g.attributes.position, HIP = 0.34, A = 0.55;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+      if (y >= HIP || Math.abs(x) < 0.01 || Math.abs(x) > 0.21 || z > 0.2) continue;
+      const ang = -(x < 0 ? 1 : -1) * ph * A, dy = y - HIP, c = Math.cos(ang), sn = Math.sin(ang);
+      P.setY(i, HIP + dy * c - z * sn); P.setZ(i, dy * sn + z * c);
+    }
+    P.needsUpdate = true;
+    return this.poses[key] = g;
+  }
   geo(name) { let g = null; this.models[name].traverse(o => { if (o.isMesh && !g) g = o.geometry; }); return g; }
   clone(name) {
     const m = this.models[name].clone(true);
@@ -189,11 +205,17 @@ export class Gfx {
     this.boss = this.clone(game.B.model); this.boss.scale.setScalar(game.B.scale); this.boss.position.set(0, 0, game.boss.z);
     this.bossParts = {}; this.boss.traverse(o => { if (o.name.startsWith('arm')) this.bossParts[o.name.slice(0, 4)] = o; });
     this.boss.visible = !normal; this.bossDead = normal; this.smashT = undefined; this.smashed = false;
+    this.dieT = 0; this.winT = -1; this.introT = 1; this.slowmo = 1; this.prevShow = 0; this.falls = [];
     W.add(this.boss);
 
     // soldaterna
-    this.blue = new THREE.InstancedMesh(this.skinGeo(this.skin), this.mat, C.SHOW_MAX); this.blue.castShadow = true; this.blue.frustumCulled = false; W.add(this.blue);
-    this.red = new THREE.InstancedMesh(this.geo('soldier_red'), this.mat, 1600); this.red.castShadow = true; this.red.frustumCulled = false; W.add(this.red);
+    // 1.3 (a1): tre lägen för benen, ett nät per läge (vänster fram, rakt, höger fram)
+    const inst = (geo, n) => { const m = new THREE.InstancedMesh(geo, this.mat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; W.add(m); return m; };
+    const bg = this.skinGeo(this.skin), rg = this.geo('soldier_red');
+    this.blueP = [-1, 0, 1].map(ph => inst(this.poseGeo(bg, ph), C.SHOW_MAX));
+    this.redP = [-1, 0, 1].map(ph => inst(this.poseGeo(rg, ph), 1600));
+    // 1.3 (a2): soldater som faller bakåt och blir ett puff
+    this.fallB = inst(bg, 80); this.fallR = inst(rg, 80);
     this.offs = [];                // varje blå soldats plats i formationen (följer målet mjukt)
     // skott och gnistor
     this.bul = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#fff27a', fog: false }), 400); this.bul.frustumCulled = false; W.add(this.bul);
@@ -255,11 +277,26 @@ export class Gfx {
   }
 
   // ---------------------------------------------------------------- händelser
-  burst(x, y, z, color, n = 8, sp = 4) {
-    const c = new THREE.Color(color);
+  // gk = hur mycket tyngdkraften drar (konfetti och mynt svävar längre)
+  burst(x, y, z, color, n = 8, sp = 4, gk = 1) {
+    const c = new THREE.Color(color), life = gk < 1 ? 1.6 : 0.9;
     for (let i = 0; i < n && this.parts.length < 500; i++)
-      this.parts.push({ x, y, z, vx: (Math.random() - 0.5) * sp, vy: Math.random() * sp * 0.9 + 1, vz: (Math.random() - 0.5) * sp, t: 0, life: 0.5 + Math.random() * 0.4, c });
+      this.parts.push({ x, y, z, vx: (Math.random() - 0.5) * sp, vy: Math.random() * sp * 0.9 + 1, vz: (Math.random() - 0.5) * sp, t: 0, life: life * (0.55 + Math.random() * 0.45), c, gk });
   }
+  // 1.3 (a2): en soldat som faller (blå bakåt mot kameran, röd bakåt bort från den) och blir ett puff
+  fall(x, z, red) { if (this.falls.length < 80) this.falls.push({ x, z, red, t: 0, ry: (Math.random() - 0.5) * 0.6 }); }
+  frameFalls(dt) {
+    const cnt = [0, 0];
+    for (let i = this.falls.length - 1; i >= 0; i--) {
+      const f = this.falls[i]; f.t += dt;
+      if (f.t > 0.42) { this.burst(f.x, 0.4, f.z, f.red ? '#b8a8a0' : '#c8d2de', 4, 2.5); this.falls.splice(i, 1); continue; }
+      const k = Math.min(1, f.t / 0.32), a = k * k * 1.45;
+      this.d.position.set(f.x, Math.sin(k * Math.PI) * 0.15, f.z); this.d.rotation.set(f.red ? -a : a, (f.red ? 0 : Math.PI) + f.ry, 0); this.d.scale.setScalar(1); this.d.updateMatrix();
+      const M = f.red ? this.fallR : this.fallB; M.setMatrixAt(cnt[f.red ? 1 : 0]++, this.d.matrix);
+    }
+    this.fallB.count = cnt[0]; this.fallR.count = cnt[1]; this.fallB.instanceMatrix.needsUpdate = true; this.fallR.instanceMatrix.needsUpdate = true;
+  }
+  intro() { this.introT = 0; }
   gatePulse(id) { const g = this.gates[id]; if (g) g.pulse = 1; }
   // 1.3 (m8): porten blinkar när skotten första gången gjort den bättre
   gateFlash(id) { const g = this.gates[id]; if (g) g.flash = 1.4; }
@@ -286,6 +323,7 @@ export class Gfx {
 
   // ---------------------------------------------------------------- varje bild
   frame(dt, g) {
+    dt *= this.slowmo || 1;   // 1.3 (a8): förlusten i halv fart
     this.time += dt;
     const t = this.time, r = g.radius();
     // gröna/röda portar: text, puls, försvinner när de passerats
@@ -317,7 +355,7 @@ export class Gfx {
       if (g.z < A.z - 4) { this.world.remove(A.sp); A.sp.material.map.dispose(); A.sp.material.dispose(); this.arrows.splice(i, 1); }
     }
     // röda arméer: fyll rektangeln bakifrån, framkanten där armén står
-    let ri = 0;
+    let ri = 0; const rc = [0, 0, 0];
     for (const o of g.objs) {
       if (o.kind !== 'army' || o.dead || o.count <= 0 || o.z > g.z + 30 || o.z < g.z - 110) continue;
       const cols = Math.max(1, Math.floor((o.x1 - o.x0) / 0.55)), sx = (o.x1 - o.x0) / cols;
@@ -326,12 +364,13 @@ export class Gfx {
         const row = Math.floor(i / cols), col = i % cols;
         const x = o.x0 + sx * (col + 0.5) + ((row % 2) ? sx * 0.25 : -sx * 0.25);
         const z = o.z - row * 0.5 - (show < cols ? 0 : 0);
-        const bob = Math.abs(Math.sin(t * 9 + i * 1.7)) * 0.06;
+        const march = o.march && o.near, ph = march ? [-1, 0, 1, 0][(Math.floor(t * 9 + i * 1.7) % 4 + 4) % 4] : 0;
+        const bob = march ? Math.abs(Math.sin(t * 9 * Math.PI / 2 + i * 1.7)) * 0.05 : Math.abs(Math.sin(t * 3 + i * 1.7)) * 0.02;
         this.d.position.set(x, bob, z); this.d.rotation.set(0, Math.sin(i * 3.1) * 0.15, 0); this.d.scale.setScalar(1); this.d.updateMatrix();
-        this.red.setMatrixAt(ri++, this.d.matrix);
+        const M = this.redP[ph + 1]; M.setMatrixAt(rc[ph + 1]++, this.d.matrix); ri++;
       }
     }
-    this.red.count = ri; this.red.instanceMatrix.needsUpdate = true;
+    this.redP.forEach((M, k) => { M.count = rc[k]; M.instanceMatrix.needsUpdate = true; });
     // röd skylt med arméns storlek ovanför framkanten
     for (const o of g.objs) {
       if (o.kind !== 'army') continue;
@@ -339,6 +378,10 @@ export class Gfx {
       const vis = !o.dead && o.count > 0 && o.z < g.z + 2 && o.z > g.z - 110;
       if (!A) { if (!vis) continue; const lbl = this.label(); this.world.add(lbl); A = this.armyLbl[o.id] = { lbl, shown: -1 }; }
       A.lbl.visible = vis;
+      // 1.3 (a2): röda soldater som faller i framkanten när armén krymper
+      const cnt = Math.max(0, Math.ceil(o.count));
+      if (A.prevN != null && cnt < A.prevN && o.z > g.z - 60) for (let k = 0; k < Math.min(A.prevN - cnt, 6); k++) this.fall(o.x0 + Math.random() * (o.x1 - o.x0), o.z - Math.random() * 0.6, true);
+      A.prevN = cnt;
       if (!vis) continue;
       // 1.3 (a6): en sköld med «×3» när en röd soldat tar flera blå, så att förlusten går att förstå
       const n = Math.ceil(o.count), m = Math.max(0.25, Math.min(6, (o.tough || 1) / (g.dmg * (1 + g.wpn.tier * 0.15)))), mm = m >= 1.5 ? Math.round(m) : 0;
@@ -350,34 +393,41 @@ export class Gfx {
     // blå truppen: solrosmönster runt mitten
     const show = Math.min(g.n, C.SHOW_MAX), spread = 0.43;
     while (this.offs.length < show) { const i = this.offs.length; this.offs.push({ x: 0, z: 0, i, ph: Math.random() * 6 }); }
+    // 1.3 (a2): de som försvann ur formationen (de yttersta) faller bakåt
+    if (show < this.prevShow) for (let i = show; i < Math.min(this.prevShow, show + 14); i++) { const o = this.offs[i]; this.fall(g.x + o.x, g.z + o.z, false); }
+    this.prevShow = show;
+    const won = g.state === 'won', bc = [0, 0, 0], M4 = this.m4 || (this.m4 = new THREE.Matrix4()), mats = this.bmats || (this.bmats = []);
     for (let i = 0; i < show; i++) {
       const o = this.offs[i], rr = spread * Math.sqrt(i + 0.3), a = i * GOLDEN;
       o.x = lerp(o.x, Math.cos(a) * rr, Math.min(1, dt * 6)); o.z = lerp(o.z, Math.sin(a) * rr * 0.75, Math.min(1, dt * 6));
-      const run = g.state === 'run' ? 1 : 0.3;
-      const bob = Math.abs(Math.sin(t * 13 + o.ph)) * 0.09 * run;
-      this.d.position.set(g.x + o.x, bob, g.z + o.z); this.d.rotation.set(0, Math.PI + Math.sin(t * 13 + o.ph) * 0.08 * run, 0); this.d.scale.setScalar(1); this.d.updateMatrix();
-      this.blue.setMatrixAt(i, this.d.matrix);
+      const run = g.state === 'run' || g.state === 'boss' && !g.melee;
+      // springcykel: vänster fram, rakt, höger fram, rakt (a1). Vid målgången hoppar de (a5)
+      const ph = run ? [-1, 0, 1, 0][(Math.floor(t * 10 + o.ph * 2) % 4 + 4) % 4] : 0;
+      const y = won ? Math.abs(Math.sin(t * 8 + o.ph)) * 0.55 : run ? Math.abs(Math.sin((t * 10 + o.ph * 2) * Math.PI / 2)) * 0.05 : 0;
+      this.d.position.set(g.x + o.x, y, g.z + o.z); this.d.rotation.set(0, Math.PI + (won ? Math.sin(t * 5 + o.ph) * 0.4 : 0), 0); this.d.scale.setScalar(1); this.d.updateMatrix();
+      this.blueP[ph + 1].setMatrixAt(bc[ph + 1]++, this.d.matrix);
+      (mats[i] ||= new THREE.Matrix4()).copy(this.d.matrix);
     }
-    this.blue.count = show; this.blue.instanceMatrix.needsUpdate = true;
+    this.blueP.forEach((M, k) => { M.count = bc[k]; M.instanceMatrix.needsUpdate = true; });
+    this.frameFalls(dt);
     // vapnet följer varje soldat
     if (g.wpn !== this.curW) {
       for (const id in this.guns) this.guns[id].count = 0;
       this.curW = g.wpn; this.bul.material.color.set(g.wpn.bullet.col);
     }
     const gm = this.guns[g.wpn.id];
-    for (let i = 0; i < show; i++) { this.blue.getMatrixAt(i, this.m4 || (this.m4 = new THREE.Matrix4())); gm.setMatrixAt(i, this.m4); }
+    for (let i = 0; i < show; i++) gm.setMatrixAt(i, mats[i]);
     gm.count = show; gm.instanceMatrix.needsUpdate = true;
 
     // skott
     let bi = 0;
     const bs = g.wpn.bullet;
-    for (const b of g.bullets) { if (bi >= 400) break; this.d.position.set(b.x, 0.62, b.z); this.d.rotation.set(0, Math.atan2(-b.vx, b.vz), 0); this.d.scale.set(bs.w, bs.w, bs.l); this.d.updateMatrix(); this.bul.setMatrixAt(bi++, this.d.matrix); }
+    if (g.state !== 'won') for (const b of g.bullets) { if (bi >= 400) break; this.d.position.set(b.x, 0.62, b.z); this.d.rotation.set(0, Math.atan2(-b.vx, b.vz), 0); this.d.scale.set(bs.w, bs.w, bs.l); this.d.updateMatrix(); this.bul.setMatrixAt(bi++, this.d.matrix); }
     this.bul.count = bi; this.bul.instanceMatrix.needsUpdate = true;
 
     // bossen
     const B = g.boss;
     this.boss.position.z = lerp(this.boss.position.z, B.z, Math.min(1, dt * 8));
-    this.boss.visible = B.hp > 0;
     const walk = g.state === 'boss' ? Math.sin(t * 5) : 0;
     this.boss.rotation.z = walk * 0.04;
     if (this.smashT !== undefined) {
@@ -388,15 +438,24 @@ export class Gfx {
       if (this.smashT > 0.45 && !this.smashed) { this.smashed = true; this.burst(0, 0.3, B.z + 3, '#c9b48a', 24, 9); this.shake = 0.35; }
       if (this.smashT >= 1) { this.smashT = undefined; this.smashed = false; }
     } else if (this.bossParts.armR) { this.bossParts.armR.rotation.x = walk * 0.3; this.bossParts.armL.rotation.x = -walk * 0.3; }
-    if (B.hp <= 0 && !this.bossDead) { this.bossDead = true; this.burst(0, 3, B.z, '#c23b2e', 60, 12); this.burst(0, 3, B.z, '#ffd84a', 40, 14); }
+    // 1.3 (a4): bossen vacklar, faller bakåt och blir damm och mynt i stället för att försvinna på en bildruta
+    if (B.hp <= 0 && !this.bossDead) {
+      this.dieT += dt; const k = this.dieT;
+      if (k < 0.5) { this.boss.rotation.z = Math.sin(k * 28) * 0.1; this.boss.rotation.x = 0; }
+      else { const f = Math.min(1, (k - 0.5) / 0.45); this.boss.rotation.z = 0; this.boss.rotation.x = -f * f * 1.5; }
+      if (k >= 0.95) {
+        this.bossDead = true; this.boss.visible = false; this.shake = 0.45;
+        this.burst(0, 0.6, B.z - 2, '#c9b48a', 70, 10); this.burst(0, 1.5, B.z - 2, '#8a7a5a', 30, 8); this.burst(0, 2, B.z - 2, '#ffd84a', 60, 13, 0.35);
+      }
+    }
 
     // gnistor och bitar
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i]; p.t += dt;
       if (p.t > p.life) { this.parts.splice(i, 1); continue; }
-      p.vy -= 18 * dt; p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt;
+      p.vy -= 18 * (p.gk ?? 1) * dt; p.x += p.vx * dt; p.y = Math.max(0.05, p.y + p.vy * dt); p.z += p.vz * dt;
     }
-    this.parts.forEach((p, i) => { const s = 1 - p.t / p.life; this.d.position.set(p.x, p.y, p.z); this.d.rotation.set(p.t * 9, p.t * 7, 0); this.d.scale.setScalar(0.4 + s); this.d.updateMatrix(); this.partMesh.setMatrixAt(i, this.d.matrix); this.partMesh.setColorAt(i, p.c); });
+    this.parts.forEach((p, i) => { const s = 1 - p.t / p.life; this.d.position.set(p.x, p.y, p.z); this.d.rotation.set(p.t * 9, p.t * 7, 0); this.d.scale.setScalar((0.4 + s) * (p.gk < 0.3 ? 0.45 : 1)); this.d.updateMatrix(); this.partMesh.setMatrixAt(i, this.d.matrix); this.partMesh.setColorAt(i, p.c); });
     this.partMesh.count = this.parts.length; this.partMesh.instanceMatrix.needsUpdate = true; if (this.partMesh.instanceColor) this.partMesh.instanceColor.needsUpdate = true;
 
     // kameran: bakom och ovanför, drar sig bakåt när truppen växer och vid bossen
@@ -405,8 +464,19 @@ export class Gfx {
     this.shake = Math.max(0, (this.shake || 0) - dt);
     const sh = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
     const land = asp > 1.3;   // liggande: lägre kamera som ser längre fram
-    this.cam.position.set(this.camX + sh, (land ? 7.6 : 9.5) * far, this.camZ + (land ? 7.5 : 9) * far);
-    this.cam.lookAt(this.camX * 0.6, 0, this.camZ - (land ? 17 : 11));
+    let cy = (land ? 7.6 : 9.5) * far, cz = this.camZ + (land ? 7.5 : 9) * far, cx = this.camX + sh, lx = this.camX * 0.6, ly = 0, lz = this.camZ - (land ? 17 : 11);
+    // 1.3 (a9): kort åkning från menyns höjd ner bakom truppen när SPELA trycks
+    if (this.introT < 1) { this.introT = Math.min(1, this.introT + dt / 0.9); const e = 1 - Math.pow(1 - this.introT, 3); cy += (1 - e) * 9; cz += (1 - e) * 7; lz -= (1 - e) * 14; }
+    // 1.3 (a5): målgång – kameran svänger fram framför truppen, och konfetti regnar
+    if (g.state === 'won') {
+      this.winT = this.winT < 0 ? 0 : this.winT + dt;
+      const e = g.kind === 'normal' ? Math.min(1, this.winT / 1.3) : 0, s2 = e * e * (3 - 2 * e);   // på bossbanor står bossen framför: ingen sväng
+      const R = Math.min(6, r);   // längre bort ju större truppen är
+      cx = lerp(cx, g.x + 2.5 + R * 0.5, s2); cy = lerp(cy, 3.6 + R * 1.1, s2); cz = lerp(cz, g.z - 6.5 - R * 1.9, s2); lx = lerp(lx, g.x, s2); ly = lerp(ly, 0.8, s2); lz = lerp(lz, g.z, s2);
+      if (this.winT < 1.6 && Math.random() < 0.7) { const cols = ['#ff5a4a', '#ffd84a', '#4aa3ff', '#4cc46a', '#c86bff', '#ffffff']; this.burst(g.x + (Math.random() - 0.5) * 8, 2.5 + Math.random() * 2.5, g.z - 1 - Math.random() * 5, cols[Math.floor(Math.random() * cols.length)], 4, 3, 0.18); }
+    }
+    this.cam.position.set(cx, cy, cz);
+    this.cam.lookAt(lx, ly, lz);
     if (this.camOverride) { const o = this.camOverride; this.cam.position.set(g.x + o.pos[0], o.pos[1], g.z + o.pos[2]); this.cam.lookAt(g.x + o.look[0], o.look[1], g.z + o.look[2]); }
     this.sun.position.set(this.camX + 8, 24, this.camZ + 6); this.sun.target.position.set(this.camX, 0, this.camZ - 8);
     if (this.fx) {

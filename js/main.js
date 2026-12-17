@@ -364,7 +364,7 @@ $('ver').textContent = 'v' + VERSION;
 
 function start() {
   const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: save.wpn }, onEvent);
-  gfx.build(g);
+  gfx.build(g); gfx.intro(); $('vignette').classList.remove('on');
   G.target = 0;
   $('menu').hidden = true; $('result').hidden = true; $('hud').classList.remove('dim');
   $('lvl').textContent = t('level', { n: save.level });
@@ -408,7 +408,7 @@ function onEvent(ev) {
     }
     case 'gateHit': gfx.gatePulse(ev.id); sfx.tick(); gateTip(g, ev.id); break;
     case 'barrelHit': gfx.barrelHit(ev.id); if (Math.random() < 0.3) sfx.thud(); break;
-    case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'barrels')); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); break;
+    case 'barrel': gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'barrels')); floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); flyCoins(ev.x, ev.z); break;
     case 'crate': {
       gfx.barrelDead(ev.id); sfx.boom(); misDone(missionTick(save, 'crates'));
       if (ev.weapon) {
@@ -417,7 +417,7 @@ function onEvent(ev) {
         const fresh = !save.weapons.includes(w.id);
         if (fresh) { save.weapons.push(w.id); store(); }
         banner(`${w.icon} ${wname(w)}!`, fresh ? t('newWeapon') : t('swapped'));
-      } else floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin');
+      } else { floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); flyCoins(ev.x, ev.z); }
       break;
     }
     case 'boom': gfx.boom(ev.x, ev.z, ev.r); sfx.rocket(); break;
@@ -441,9 +441,28 @@ function onEvent(ev) {
     case 'horde': banner(t('hordeBig'), t('hordeSmall')); sfx.boss(); break;
     case 'summon':banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
     case 'rockets': gfx.rockets(g.x, g.z, g.radius()); sfx.rocket(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
-    case 'won': setTimeout(() => endLevel(true), 1300); sfx.won(); break;
-    case 'lost': setTimeout(() => endLevel(false), 900); sfx.lost(); break;
+    // 1.3: målgången med jubel och kamerasväng (a5), bossen hinner falla (a4); förlusten i halv fart med röd kant (a8)
+    case 'won': setTimeout(() => endLevel(true), 2000); sfx.won(); break;
+    case 'lost': gfx.slowmo = 0.5; $('vignette').classList.add('on'); setTimeout(() => endLevel(false), 1700); sfx.lost(); break;
   }
+}
+// 1.3 (a7): mynt som flyger från tunnan till räknaren uppe till höger
+function flyCoins(x, z) {
+  const p = gfx.project(x, 1.5, z), dst = $('coins').getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement('i'); c.className = 'flycoin'; c.textContent = '🪙';
+    c.style.left = p.x + (Math.random() - 0.5) * 40 + 'px'; c.style.top = p.y + (Math.random() - 0.5) * 30 + 'px';
+    $('floaters').appendChild(c);
+    setTimeout(() => { c.style.transform = `translate(${dst.left + 10 - parseFloat(c.style.left)}px, ${dst.top + 10 - parseFloat(c.style.top)}px) scale(.6)`; c.style.opacity = '0.4'; }, 30 + i * 70);
+    setTimeout(() => { c.remove(); const ch = $('coins').parentElement; ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump'); }, 650 + i * 70);
+  }
+}
+function countUp(el) {
+  const m = el.textContent.match(/([\d\s,.]+)\s*$/); if (!m) return;
+  const end = parseInt(m[1].replace(/\D/g, ''), 10), pre = el.textContent.slice(0, m.index), t0 = performance.now();
+  if (!(end > 0)) return;
+  const step = now => { const e = Math.min(1, (now - t0) / 800); el.textContent = pre + Math.round(end * (1 - Math.pow(1 - e, 3))); if (e < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 // ett uppdrag blev klart mitt i banan: kort ruta (belöningen betalas när banan är slut)
 function misDone(list) { for (const m of list) { banner('📋 ' + t('misDone'), t('m_' + m.k, { n: m.goal })); sfx.coin(); } }
@@ -497,6 +516,7 @@ function endLevel(won) {
   for (const m of md.fresh) extra += `<br>${m.icon} ${t('medalGot', { m: t('md_' + m.id) })} <b>${t('medalCoins', { c: 150 })}</b>`;
   if (md.set) extra += `<br>👑 <b>${t('setDone')}</b>`;
   if (extra) $('resText').innerHTML += `<span class="extra">${extra}</span>`;
+  for (const b of $('resText').querySelectorAll('b')) if (b.textContent.includes('🪙')) countUp(b);   // 1.3 (a7): mynten räknas upp
   store();
   $('result').hidden = false; $('result').classList.toggle('won', won);
 }
@@ -591,7 +611,14 @@ function hud(g) {
   const p = gfx.project(g.x, 1.6 + Math.min(1.5, g.radius() * 0.35), g.z);
   const pill = $('count');
   pill.textContent = g.n; pill.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+  // 1.3 (a10): siffran studsar och blinkar grönt eller rött när antalet ändras
+  if (G.lastN != null && g.n !== G.lastN && performance.now() - (G.pulseT || 0) > 160) {
+    G.pulseT = performance.now(); const up = g.n > G.lastN;
+    pill.classList.remove('up', 'down'); void pill.offsetWidth; pill.classList.add(up ? 'up' : 'down');
+  }
+  G.lastN = g.n;
   pill.classList.toggle('low', g.n < 5);
+  pill.style.opacity = g.state === 'won' ? '0' : '';
   if (G.combo && G.combo.el) { const q = gfx.project(g.x, 2.6 + Math.min(1.5, g.radius() * 0.35), g.z); G.combo.el.style.left = q.x + 'px'; G.combo.el.style.top = (q.y - 40) + 'px'; }
   const total = g.kind === 'normal' ? -g.lv.finishZ : -g.boss.z;
   $('progBar').style.width = Math.min(100, Math.max(0, -g.z / total * 100)) + '%';
