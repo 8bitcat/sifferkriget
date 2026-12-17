@@ -148,6 +148,8 @@ let gcIn = false;
 export async function gcSignIn() { const g = GC(); if (!g) return; try { gcIn = !!(await g.signIn())?.inloggad; } catch { gcIn = false; } }
 export const gcApp = () => !!GC();
 export function gcAchieve(id) { const g = GC(); if (!g || !gcIn) return; g.reportAchievement({ id: GC_PREFIX + id, percent: 100 }).catch(() => {}); }
+// 1.3 (s1, s3, s8): topplistorna för dagens strid, marschen och bossrusningen
+export function gcPost(board, score) { const g = GC(); if (!g || !gcIn) return; g.submitScore({ leaderboardId: GC_PREFIX + board, score: Math.max(1, Math.round(score)) }).catch(() => {}); }
 export function gcScore(best) { const g = GC(); if (!g || !gcIn) return; g.submitScore({ leaderboardId: GC_BOARD, score: Math.max(1, best - 1) }).catch(() => {}); }
 export async function gcShow() { const g = GC(); if (!g) return false; try { const r = await g.show(); if (r?.ok && !r.inloggning) gcIn = true; return !!r?.ok; } catch { return false; } }
 // efter inloggningen: skicka allt som redan är klart (medaljer från före 1.2, bästa banan)

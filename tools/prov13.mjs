@@ -11,7 +11,7 @@ const pi = args.indexOf('--port'), PORT = pi >= 0 ? args[pi + 1] : '8977';
 const val = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--port');
 const out = fileURLToPath(new URL('../shots/', import.meta.url)); fs.mkdirSync(out, { recursive: true });
 const SPELARE = { level: 27, best: 31, coins: 1450, up: { start: 9, dmg: 6, rate: 5 }, weapons: ['gevar', 'kulspruta', 'hagel', 'raket', 'laser'], wpn: 'raket',
-  guide: 1, crateHints: 4, seen: { mis: 1, col: 1 }, notisAsked: true, tips: { gate: 1, lanes: 1, barrel: 3 }, guideLvl: 1 };
+  guide: 1, crateHints: 4, seen: { mis: 1, col: 1 }, notisAsked: true, tips: { gate: 1, lanes: 1, barrel: 3 }, guideLvl: 1, gava: 'idag' };
 const NY = null;
 
 // varje läge: sparning (null = ny spelare) och vad som görs innan bilden tas
@@ -45,6 +45,33 @@ const LAGEN = {
     console.log('  guiden i banan:', JSON.stringify(r)); if (!r.klar) throw new Error('guiden blev inte klar'); } },
   tunna: { save: { ...SPELARE, tips: { gate: 1 } }, gor: async p => { await p.click('#play'); await p.evaluate(() => { const { G } = window.__sk; const c = G.game.objs.find(o => o.kind === 'lanes'); if (c) G.game.z = c.z0 + 34; }); await spring(p, 4.2); } },
   boss: { save: { ...SPELARE, level: 30 }, gor: async p => { await p.click('#play'); await p.evaluate(() => { const g = window.__sk.G.game; g.n = 200; g.z = g.boss.z + 30; for (const o of g.objs) o.dead = o.used = 1; }); await spring(p, 3.5); } },
+  // 1.3 utbyggnaderna (s1–s9)
+  lagen: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); } },
+  eventlista: { save: SPELARE, gor: async p => { await p.evaluate(() => { window.__eventTest = true; }); await p.click('#modesBtn'); } },
+  lager: { save: SPELARE, gor: async p => { await p.evaluate(() => { const n = Date.now(); window.__sk.save.camp = { kasern: 2, skatt: 3, t: { kasern: n - 5 * 3600e3, skatt: n - 2 * 3600e3 } }; }); await p.click('#campBtn'); } },
+  gava: { save: { ...SPELARE, gava: 'igar4' }, gor: async p => { await p.waitForTimeout(600); } },
+  gavahamtad: { save: { ...SPELARE, gava: 'igar6' }, gor: async p => { await p.waitForTimeout(600); await p.click('#giftTake'); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => ({ s: window.__sk.save.skins, g: window.__sk.save.gava })); if (!r.s.includes('veteran')) throw new Error('ingen Veteran dag 7: ' + JSON.stringify(r)); } },
+  vapen: { save: { ...SPELARE, parts: 4 }, gor: async p => { await p.click('#wpns .wp.on'); } },
+  dagens: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow'); await spring(p, 2.5); } },
+  dagensvinst: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow'); await spring(p, 0.6);
+    await p.evaluate(() => { const g = window.__sk.G.game; g.n = 412; for (const o of g.objs) o.used = o.dead = 1; g.z = g.lv.finishZ + 2; }); await spring(p, 3.6);
+    if (await p.isHidden('#resShare')) throw new Error('ingen dela-knapp'); } },
+  delbild: { save: SPELARE, gor: async p => { const b64 = await p.evaluate(async () => { const b = await window.__sk.delbild(412); const r = new FileReader(); return await new Promise(ok => { r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); }); });
+    fs.writeFileSync(out + 'p13-delbild-bild.png', Buffer.from(b64, 'base64')); } },
+  marschen: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2)'); await spring(p, 0.6);
+    await p.evaluate(() => { const g = window.__sk.G.game; g.n = 150; for (const o of g.objs) o.used = o.dead = 1; g.z = g.lv.finishZ + 2; }); await spring(p, 4.2);
+    const r = await p.evaluate(() => ({ st: window.__sk.G.mode?.stage, n: window.__sk.G.game.n, m: window.__sk.G.mode?.meter })); console.log('  marschen:', JSON.stringify(r)); if (r.st !== 2) throw new Error('ingen etapp 2'); } },
+  marschslut: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2)'); await spring(p, 0.6);
+    await p.evaluate(() => { const g = window.__sk.G.game; g.z = g.lv.finishZ * 0.6; g.n = 0; g.lastHit = 'army'; }); await spring(p, 2.4); } },
+  rusning: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(3)'); await spring(p, 2.0);
+    const r = await p.evaluate(() => ({ k: window.__sk.G.game.kind, l: window.__sk.G.game.level, list: window.__sk.G.mode.list })); console.log('  rusning:', JSON.stringify(r)); if (r.k === 'normal') throw new Error('ingen boss'); } },
+  eventbana: { save: SPELARE, gor: async p => { await p.evaluate(() => { window.__eventTest = true; }); await p.click('#modesBtn'); await p.click('#modeList .moderow.ev'); await spring(p, 3.0);
+    const x5 = await p.evaluate(() => window.__sk.G.game.objs.some(o => o.kind === 'gate' && o.op === 'x' && o.v === 5)); console.log('  ×5-port:', x5); } },
+  formaga: { save: SPELARE, gor: async p => { await p.click('#play'); await spring(p, 1.5); await p.evaluate(() => { window.__sk.G.abilT = 99; }); await spring(p, 0.3); await p.click('#abil', { force: true }); await spring(p, 0.4); } },
+  skold: { save: { ...SPELARE, abil: 'skold' }, gor: async p => { await p.click('#play'); await spring(p, 1.0); await p.evaluate(() => { window.__sk.G.abilT = 99; }); await spring(p, 0.2); await p.click('#abil', { force: true }); await spring(p, 0.5);
+    const sh = await p.evaluate(() => window.__sk.G.game.shield); if (!(sh > 0)) throw new Error('ingen sköld'); } },
+  matte: { save: { ...SPELARE, math: true, level: 12 }, gor: async p => { await p.click('#play'); await spring(p, 3.0); } },
 };
 // spela s sekunder (i spelets takt)
 const spring = (p, s) => p.waitForTimeout(s * 1000);
@@ -57,7 +84,14 @@ for (const namn of val.length ? val : Object.keys(LAGEN)) {
   const p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/stats|flerspel|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.route('https://stats.8bitcat.io/**', r => r.fulfill({ status: 204, body: '' }));
-  await p.addInitScript(s => { if (s) localStorage.setItem('sifferkriget', JSON.stringify(s)); }, L.save);
+  await p.addInitScript(s => {
+    if (!s) return;
+    // gåvan: 'idag' = redan hämtad i dag (syns inte), 'igarN' = hämtad i går med en svit på N dagar
+    const dag = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    if (s.gava === 'idag') s.gava = { dag, svit: 3, nad: false };
+    else if (typeof s.gava === 'string') s.gava = { dag: dag - 1, svit: +s.gava.slice(4), nad: false };
+    localStorage.setItem('sifferkriget', JSON.stringify(s));
+  }, L.save);
   await p.goto(`http://localhost:${PORT}/`);
   await p.waitForSelector('#menu:not([hidden])', { timeout: 90000 });
   await p.waitForTimeout(700);

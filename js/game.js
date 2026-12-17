@@ -40,6 +40,7 @@ export class Game {
   step(dt) {
     if (this.state === 'won' || this.state === 'lost') return;
     this.t += dt;
+    if (this.shield > 0) this.shield -= dt;   // 1.3 (s6): befälhavarens sköld
     const N0 = this.n;
     this.pz = this.z;                  // var truppen stod förra steget (lådorna räknas när linjen passeras)
     // framåt, tills bossen
@@ -90,7 +91,7 @@ export class Game {
       if (o.kind === 'barrel' && Math.abs(o.z - this.z) < o.r + r * 0.6 && Math.abs(o.x - this.x) < o.r + r * 0.7) {
         const k = Math.min(this.n, C.BARREL_CRUSH * dt + (this.crushAcc || 0));
         const whole = Math.floor(k); this.crushAcc = k - whole;
-        this.n -= whole; o.hp -= whole; if (whole) this.lastHit = 'barrel';
+        if (!(this.shield > 0)) this.n -= whole; o.hp -= whole; if (whole && !(this.shield > 0)) this.lastHit = 'barrel';
         this.z = Math.max(this.z, o.z + o.r + r * 0.6 - 0.05);   // tunnan stoppar truppen
         if (whole) this.emit({ e: 'crush', id: o.id, k: whole });
         if (o.hp <= 0) this.killBox(o);
@@ -112,7 +113,7 @@ export class Game {
           const m = Math.max(0.25, Math.min(6, (o.tough || 1) / (this.dmg * (1 + this.wpn.tier * 0.15))));
           const k = Math.min(o.count, C.MELEE_RATE * dt + (o.acc || 0));
           let whole = Math.floor(k); o.acc = k - whole;
-          const lost = Math.min(this.n, Math.round(whole * m));
+          const lost = this.shield > 0 ? 0 : Math.min(this.n, Math.round(whole * m));
           if (lost >= this.n) whole = Math.min(whole, Math.ceil(this.n / m));
           this.n -= lost; o.count -= whole; if (lost) this.lastHit = o.summoned ? 'boss' : 'army';
           if (whole) this.emit({ e: 'melee', id: o.id, k: whole });
@@ -132,7 +133,7 @@ export class Game {
       b.cd -= dt;
       if (this.z - b.z <= reach + r * 0.7 && b.cd <= 0) {
         b.cd = 1.4; b.atk = 0.01;
-        const k = Math.min(this.n, Math.round((3 + Math.floor(Math.min(this.level, 40) * 0.8) + Math.floor(this.n * 0.06)) * B.smash));
+        const k = this.shield > 0 ? 0 : Math.min(this.n, Math.round((3 + Math.floor(Math.min(this.level, 40) * 0.8) + Math.floor(this.n * 0.06)) * B.smash));
         this.n -= k; this.lastHit = 'boss';
         this.emit({ e: 'smash', k });
       }
@@ -146,8 +147,8 @@ export class Game {
       // megabossen skjuter raketsalvor mot truppen
       if (B.rockets && (b.rkT -= dt) <= 0) {
         b.rkT = B.rockets;
-        const k = Math.min(this.n, 3 + Math.floor(this.n * 0.05));
-        this.n -= k; this.lastHit = 'boss'; this.emit({ e: 'rockets', k });
+        const k = this.shield > 0 ? 0 : Math.min(this.n, 3 + Math.floor(this.n * 0.05));
+        this.n -= k; if (k) { this.lastHit = 'boss'; this.emit({ e: 'rockets', k }); }
       }
     }
 
@@ -188,6 +189,27 @@ export class Game {
   // alltid ger mer än en förlust (som ger högst 1,2 × banans mynt)
   winBonus() { return Math.round(this.levelCoins() * Math.min(C.WIN_K, Math.max(C.WIN_MIN, C.WIN_F * Math.log2(1 + this.n / 20)))); }
   winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3, kristall: 1, titan: 4 }[this.kind] || 0)) + Math.sqrt(this.n) * 2) + this.winBonus(); }
+
+  // 1.3 (s6): befälhavarens förmåga. granat = ett slag mot det närmaste framför truppen, skold = inga förluster i 4 s,
+  // forstarkning = +20 % soldater (minst 10)
+  ability(id) {
+    if (this.state === 'won' || this.state === 'lost') return false;
+    if (id === 'skold') { this.shield = 4; this.emit({ e: 'ability', id }); return true; }
+    if (id === 'forstarkning') { const k = Math.max(10, Math.round(this.n * 0.2)); this.n = Math.min(C.MAX_ARMY, this.n + k); this.emit({ e: 'ability', id, k }); this.emit({ e: 'count', n: this.n }); return true; }
+    // granaten: närmaste röda armé inom 35 framför tappar 30 % (minst 10), tunnor och lådor där tar skada, och bossen 6 %
+    const ahead = o => !o.dead && !o.used && o.z < this.z + 2 && this.z - o.z < 35;
+    const a = this.objs.filter(o => o.kind === 'army' && o.count > 0 && ahead(o)).sort((p, q) => q.z - p.z)[0];
+    let z = this.z - 14;
+    if (a) { const k = Math.min(a.count, Math.max(10, Math.ceil(a.count * 0.3))); a.count -= k; z = a.z; this.emit({ e: 'armyHit', x: (a.x0 + a.x1) / 2, z: a.z, k }); }
+    for (const o of this.objs) if ((o.kind === 'barrel' || o.kind === 'crate') && ahead(o) && o.hp > 0) {
+      o.hp -= (o.mhp || o.hp) * (o.kind === 'barrel' ? 0.7 : 0.35);
+      if (o.kind === 'crate') o.hp = Math.max(o.min || 1, o.hp);   // lådan kostar alltid något
+      if (o.kind === 'barrel' && o.hp <= 0) this.killBox(o); else this.emit({ e: 'barrelHit', id: o.id });
+    }
+    if (this.state === 'boss') { const d = this.boss.mhp * 0.06; this.boss.hp -= d; z = this.boss.z; this.emit({ e: 'bossHit', d }); }
+    this.emit({ e: 'ability', id: 'granat', z });
+    return true;
+  }
 
   reveal(row) {
     const gs = this.objs.filter(o => o.kind === 'gate' && o.row === row);

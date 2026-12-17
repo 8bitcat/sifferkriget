@@ -10,8 +10,9 @@ import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { startPush, pushSync } from './push.js';
 import { MORE } from './more.js';
 import { startaAppuppdatering, vidAppinfo, appinfo } from './appupdate.js';
+import * as MD from './modes.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
-  gcSignIn, gcApp, gcScore, gcShow, gcSync } from './meta.js';
+  gcSignIn, gcApp, gcScore, gcShow, gcSync, gcPost } from './meta.js';
 
 translatePage();
 const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
@@ -73,11 +74,15 @@ function renderMenu() {
   for (const w of list.slice(G.wpnPage * 4, G.wpnPage * 4 + 4)) {
     const have = save.weapons.includes(w.id), b = document.createElement('button');
     b.className = 'wp' + (save.wpn === w.id ? ' on' : '') + (have ? '' : ' locked');
-    b.innerHTML = have ? `<span>${w.icon}</span><small>${wname(w)}</small>` : `<span>🔒</span><small>${t('lockedFrom', { n: w.from })}</small>`;
+    const wl = MD.vapenNiva(save, w.id), wp = MD.vapenPris(save, w.id), kan = wp && (save.parts || 0) >= wp.delar && save.coins >= wp.mynt;
+    const st = have && MD.upplast(save, 'wlvl') && (wl > 1 || kan) ? `<em class="st">${'★'.repeat(wl)}${kan ? '<b>⬆</b>' : ''}</em>` : '';
+    b.innerHTML = have ? `<span>${w.icon}</span><small>${wname(w)}</small>${st}` : `<span>🔒</span><small>${t('lockedFrom', { n: w.from })}</small>`;
     b.title = have ? wname(w) : t('lockedTip', { n: w.from });
     b.onclick = () => {
       // 1.3 (p8): ett låst vapen som finns i ett paket visar paketet (Plasmakanonen → Titanpaketet)
       if (!have) { const k = Object.keys(IAP).find(k => IAP[k].weapons?.includes(w.id) && !owned(save, k)); if (k) showShop('vapen', k); return; }
+      // 1.3 (s7): ett tryck på det valda vapnet öppnar dess nivåer
+      if (save.wpn === w.id && MD.upplast(save, 'wlvl')) { sfx.init(); sfx.tick(); visaVapen(w); return; }
       save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu();
     };
     wb.appendChild(b);
@@ -87,6 +92,7 @@ function renderMenu() {
   pil.className = 'wp pil'; pil.textContent = G.wpnPage < pages - 1 ? '›' : '‹'; pil.setAttribute('aria-label', 'More weapons');
   pil.onclick = () => { sfx.init(); sfx.tick(); G.wpnPage = (G.wpnPage + 1) % pages; renderMenu(); };
   wb.appendChild(pil);
+  renderExtra();   // 1.3: lägen, lägret, förmågan, vapnens stjärnor
 }
 // vad nästa uppgradering ger: «+3 → 33», «+18 % skada», «+10 % skott»
 function upNext(u) {
@@ -98,9 +104,11 @@ function showMenu() {
   $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false;
   sfx.music('meny');   // börjar låta vid första trycket (webbläsaren kräver det)
   // nästa banas plats syns bakom menyn
+  G.mode = null; MD.stageOf(save, {});
   G.game = new Game(save.level, upVal('start'), { dmg: 1, rate: 1, weapon: save.wpn }, () => {});
   gfx.build(G.game);
   renderMenu();
+  setTimeout(visaGava, 400);   // 1.3 (s2): dagens gåva när menyn visas
 }
 $('play').onclick = () => { sfx.init(); if (gI >= 0) { gI = GUIDE.length; guideStep(); } start(); };
 // banorna: välj vilken nådd bana som helst (bossbanorna har egen färg)
@@ -153,8 +161,8 @@ async function visaErbjudande(go) {
   $('offerBuy').onclick = () => { $('offer').hidden = true; stat('erbjudande_tryck'); showShop('erbjudande', 'startpaket'); };
   $('offerLater').onclick = () => { sfx.tick(); klar(); };
 }
-$('next').onclick = efterResultat(() => start());
-$('resMenu').onclick = efterResultat(() => showMenu());
+$('next').onclick = efterResultat(() => { if (G.mode) G.mode = MD.nyttLage(save, G.mode.id); start(); });
+$('resMenu').onclick = efterResultat(() => { G.mode = null; showMenu(); });
 
 // ------------------------------------------------------------------ 1.3 egen notisfråga före iOS-rutan (rapporten u4)
 // I 1.2 öppnades iOS-rutan direkt efter första vinsten, och 0 av 6 sa ja. Nu frågar spelet först i sin egen stil, och bara
@@ -288,6 +296,8 @@ const howText = s => {
   if (h.medal) parts.push(h.medal === 'alla' ? t('how_all') : t('how_medal', { m: t('md_' + h.medal) }));   // 1.3: «Medalj: md_alla» rättad
   if (h.missions) parts.push(t('how_missions', { n: h.missions, d: Math.min(h.missions, save.missionDays) }));
   if (h.iap) parts.push(t('how_iap', { p: t('ip_' + h.iap) }));
+  if (h.gift) parts.push(t('how_gift'));
+  if (h.event) parts.push(t('how_event'));
   if (s.pack) parts.push(t('how_iap', { p: t('ip_uniformer') }));
   return parts.join(t('how_or'));
 };
@@ -389,28 +399,36 @@ function pause() {
   $('pauseInfo').textContent = t('pauseInfo', { n: save.level, p: Math.round(Math.min(100, Math.max(0, -g.z / total * 100))), s: g.n });
   pauseSound(); $('pause').hidden = false; sfx.tick();
 }
-function resume() { if (!G.paused) return; G.paused = false; $('pause').hidden = true; G.last = performance.now(); G.playing = true; sfx.init(); }
+function resume() { if (!G.paused) return; G.paused = false; $('pause').hidden = true; G.last = performance.now(); G.playing = true; sfx.init(); if (G.etappVantar) { G.etappVantar = false; start(); } }
 $('pauseBtn').onclick = e => { e.stopPropagation(); sfx.init(); pause(); };
 $('pResume').onclick = () => resume();
-$('pRestart').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.init(); sfx.tick(); stat('borja_om'); start(); };
-$('pQuit').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.tick(); stat('lamna_bana'); showMenu(); };
+$('pRestart').onclick = () => { G.paused = false; G.etappVantar = false; $('pause').hidden = true; sfx.init(); sfx.tick(); stat('borja_om'); if (G.mode) { G.mode = MD.nyttLage(save, G.mode.id); G.modeCoins = 0; } start(); };
+$('pQuit').onclick = () => { G.paused = false; G.etappVantar = false; $('pause').hidden = true; sfx.tick(); stat('lamna_bana'); showMenu(); };
 $('pSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); pauseSound(); };
 const visaVer = () => appinfo().then(i => { $('ver').textContent = 'v' + VERSION + (i.app ? ` · app ${i.app}` : '') + (i.vantar ? ` · ${i.vantar} ${t('updReady')}` : ''); });
 visaVer(); vidAppinfo(visaVer);
 
 function start() {
-  const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: save.wpn }, onEvent);
+  // 1.3 (s1–s9): ett läge bestämmer banan (nummer, frö, sort) och truppen följer med mellan etapperna
+  const M = G.mode, S = MD.stageOf(save, M || {}), lvl = S.level;
+  let n0 = M && M.carry != null ? M.carry : upVal('start');
+  G.usedReserve = 0;
+  if (!M && save.reserve) { n0 += save.reserve; G.usedReserve = save.reserve; save.reserve = 0; store(); }   // s4: kasernens soldater
+  const wl = MD.WLVL.skada(MD.vapenNiva(save, save.wpn));   // s7: vapnets nivå
+  const g = G.game = new Game(lvl, n0, { dmg: upVal('dmg') * wl, rate: upVal('rate'), weapon: save.wpn, seed: S.seed }, onEvent);
   gfx.build(g); gfx.intro(); $('vignette').classList.remove('on');
   G.target = 0;
   $('menu').hidden = true; $('result').hidden = true; $('hud').classList.remove('dim');
-  $('lvl').textContent = t('level', { n: save.level });
+  $('lvl').textContent = M && M.id !== 'daily' ? `${MD.MODES[M.id].icon} ${t('stage', { n: M.stage })}` : (M ? MD.MODES.daily.icon + ' ' : '') + t('level', { n: lvl });
   $('bossBox').hidden = true;
   $('wpn').textContent = g.wpn.icon;
   const K = KIND[g.kind];
   $('bossBox').querySelector('b').textContent = K ? `${K.icon} ${t(K.name)}` : '';
-  banner(t('level', { n: save.level }) + (K ? ' ' + K.icon : ''), K ? t(K.near) : place(save.level));
+  if (M) banner(`${MD.MODES[M.id].icon} ${t('mode_' + M.id)}`, M.id === 'rush' ? t('rushStage', { n: M.stage, k: M.list.length }) : M.id === 'event' ? t('eventStage', { n: M.stage, k: MD.EVENT.stages }) : M.id === 'endless' ? t('stage', { n: M.stage }) : t('dailyGo'));
+  else banner(t('level', { n: lvl }) + (K ? ' ' + K.icon : ''), G.usedReserve ? t('reserveIn', { n: G.usedReserve }) : K ? t(K.near) : place(lvl));
+  abilStart();
   G.crateHint = false; G.barrelHint = 0; G.maxArmy = 0; G.paid = false; G.slow = 1; $('tip').hidden = true;
-  G.lg = !save.guideLvl && save.best === 1 && save.level === 1 ? { step: 0 } : null;
+  G.lg = !M && !save.guideLvl && save.best === 1 && save.level === 1 ? { step: 0 } : null;
   G.playing = true;
   sfx.music('strid');
 }
@@ -454,7 +472,13 @@ function onEvent(ev) {
         if (fresh) { save.weapons.push(w.id); store(); }
         banner(`${w.icon} ${wname(w)}!`, fresh ? t('newWeapon') : t('swapped'));
       } else { floater(`+${ev.coins} 🪙`, ev.x, ev.z, 'coin'); flyCoins(ev.x, ev.z); }
+      if (MD.upplast(save, 'wlvl')) { const k = ev.weapon ? 1 : 2; MD.ladaDelar(save, k); store(); setTimeout(() => floater(`+${k} 🔩`, ev.x, ev.z, 'coin', 2.4), 350); }   // s7: delar
       break;
+    }
+    case 'ability': {   // 1.3 (s6): befälhavarens förmåga
+      if (ev.id === 'granat') { gfx.boom(g.x, ev.z, 4); sfx.rocket(); }
+      else if (ev.id === 'skold') { $('count').classList.add('shield'); setTimeout(() => $('count').classList.remove('shield'), 4000); sfx.weapon(); banner('🛡️ ' + t('ab_skold'), t('ab_skold_d')); }
+      else { floater('+' + ev.k, g.x, g.z - 1, 'good'); sfx.gateGood(true); gfx.burst(g.x, 1.5, g.z - 1, '#5fb0ff', 24, 6); }
     }
     case 'boom': gfx.boom(ev.x, ev.z, ev.r); sfx.rocket(); break;
     case 'crush': gfx.burst(g.x, 0.6, g.z - 1, '#2f7fe0', ev.k * 2, 4); break;
@@ -478,8 +502,8 @@ function onEvent(ev) {
     case 'summon':banner(KIND[g.kind].icon + ' ' + t('summon'), ''); sfx.boss(); break;
     case 'rockets': gfx.rockets(g.x, g.z, g.radius()); sfx.rocket(); floater('−' + ev.k, g.x, g.z, 'bad'); break;
     // 1.3: målgången med jubel och kamerasväng (a5), bossen hinner falla (a4); förlusten i halv fart med röd kant (a8)
-    case 'won': setTimeout(() => endLevel(true), 2000); sfx.won(); break;
-    case 'lost': gfx.slowmo = 0.5; $('vignette').classList.add('on'); setTimeout(() => endLevel(false), 1700); sfx.lost(); break;
+    case 'won': sfx.won(); if (G.mode) modeEtapp(true); else setTimeout(() => endLevel(true), 2000); break;
+    case 'lost': gfx.slowmo = 0.5; $('vignette').classList.add('on'); sfx.lost(); if (G.mode) modeEtapp(false); else setTimeout(() => endLevel(false), 1700); break;
   }
 }
 // 1.3 (a7): mynt som flyger från tunnan till räknaren uppe till höger
@@ -511,6 +535,8 @@ function banner(big, small, long) {
 function endLevel(won) {
   const g = G.game;
   G.playing = false; G.paused = false; $('pause').hidden = true; G.paid = true;
+  $('next').hidden = false; $('resShare').hidden = true; $('resBoard').hidden = true;
+  if (save.math) g.coins = Math.round(g.coins * 1.25);   // 1.3 (s9): matteläget ger 25 % mer
   const dub = owned(save, 'dubbla'), extraDub = g.coins;   // 1.3 (p4): Dubbla mynt
   if (dub) g.coins *= 2;
   save.coinsTotal += g.coins;
@@ -631,6 +657,229 @@ function tipPlace(g) {
   h.style.left = p.x + 'px'; h.style.top = p.y + 'px';
 }
 
+// ------------------------------------------------------------------ 1.3 utbyggnaderna (rapportens s1–s9)
+// Rapporten: «130 banor men bara ett sätt att spela. Det som saknas är ett skäl att öppna appen i morgon.»
+// Reglerna ligger i js/modes.js. Här är rutorna: lägena, lägret, gåvan, vapnens nivåer, förmågan och slutrutan.
+function renderExtra() {
+  const harLagen = MD.upplast(save, 'math'), harLager = MD.upplast(save, 'camp');
+  $('modebar').hidden = !harLagen && !harLager;
+  $('modesBtn').hidden = !harLagen; $('campBtn').hidden = !harLager;
+  $('modesDot').hidden = !((MD.upplast(save, 'daily') && !MD.dagensSpelad(save)) || (MD.eventAktiv() && MD.upplast(save, 'event') && !MD.eventLage(save).klar));
+  $('campDot').hidden = !(harLager && MD.lagerAttHamta(save));
+  const f = MD.vald(save), alla = MD.formagor(save), ab = $('abilBtn');
+  ab.hidden = !f || !MD.upplast(save, 'ability');
+  if (f) ab.innerHTML = `<small>${t('ability')}</small> ${f.icon} ${t('ab_' + f.id)}${alla.length > 1 ? ' ›' : ''}`;
+  ab.onclick = () => { if (alla.length < 2) return; sfx.init(); sfx.tick(); save.abil = alla[(alla.indexOf(f) + 1) % alla.length].id; store(); renderExtra(); };
+}
+
+// ---- lägena (s1 dagens strid, s3 ändlösa marschen, s5 eventet, s8 bossrusningen, s9 matte)
+function renderModes() {
+  const box = $('modeList'); box.innerHTML = '';
+  const rad = (id, desc, hoger, kan, lasTxt, prick) => {
+    const b = document.createElement('button');
+    b.className = 'moderow' + (kan ? '' : ' locked') + (id === 'event' ? ' ev' : '');
+    b.innerHTML = `<span class="mi">${MD.MODES[id].icon}</span><span class="mt"><b>${t('mode_' + id)}${prick ? ' <em class="dot"></em>' : ''}</b><small>${kan ? desc : '🔒 ' + lasTxt}</small></span><span class="mr">${kan ? hoger : ''}</span>`;
+    b.onclick = () => { if (!kan) return; startMode(id); };
+    box.appendChild(b);
+  };
+  if (MD.eventAktiv() && MD.upplast(save, 'event')) {
+    const e = MD.eventLage(save);
+    rad('event', e.klar ? t('eventDoneText') : t('mode_event_d', { n: e.stage, k: MD.EVENT.stages }), e.klar ? '✓' : `${e.stage}/${MD.EVENT.stages}`, !e.klar, '', !e.klar);
+  }
+  const d = MD.dagensBana(), spelad = MD.dagensSpelad(save);
+  rad('daily', t('mode_daily_d', { n: d.level }), spelad ? `🏆 ${tal(save.daily.bast)}` : `<em class="ny">${t('newToday')}</em>`, MD.upplast(save, 'daily'), t('lockedFrom', { n: MD.LAS.daily }), !spelad);
+  rad('endless', t('mode_endless_d'), save.rek?.marschen ? `🏆 ${tal(save.rek.marschen)} m` : '', MD.upplast(save, 'endless'), t('lockedFrom', { n: MD.LAS.endless }));
+  const bl = MD.bossar(save.best);
+  rad('rush', t('mode_rush_d', { k: bl.length }), save.rek?.rush ? `🏆 ${save.rek.rush}/${bl.length}` : '', MD.upplast(save, 'rush') && bl.length > 0, t('rushLocked'));
+  $('swMath').hidden = !MD.upplast(save, 'math');
+  $('swMath').classList.toggle('on', !!save.math);
+  $('swMath').querySelector('i').textContent = save.math ? t('on') : t('off');
+}
+$('modesBtn').onclick = () => { renderModes(); open('modes'); stat('lagen_oppnad'); };
+$('modesClose').onclick = () => closeTo('modes');
+$('swMath').onclick = () => { save.math = !save.math; store(); sfx.tick(); renderModes(); stat(save.math ? 'matte_pa' : 'matte_av'); };
+function startMode(id) {
+  sfx.init(); sfx.tick();
+  G.mode = MD.nyttLage(save, id); G.modeCoins = 0;
+  $('modes').hidden = true; stat('lage_' + id);
+  start();
+}
+// en etapp är slut: marschen och rusningen fortsätter med samma trupp, annars slutrutan
+function modeEtapp(won) {
+  const M = G.mode, g = G.game;
+  if (won && MD.etappVann(M, g)) {
+    const c = g.coins * (owned(save, 'dubbla') ? 2 : 1);
+    save.coins += c; G.modeCoins = (G.modeCoins || 0) + c; G.paid = true; store();
+    setTimeout(() => { if (G.mode === M && !G.paused) start(); else if (G.mode === M) G.etappVantar = true; }, 1700);
+    return;
+  }
+  if (!won) MD.etappFoll(M, g);
+  setTimeout(() => endMode(won), won ? 1900 : 1700);
+}
+function endMode(won) {
+  const M = G.mode, g = G.game;
+  G.playing = false; G.paused = false; $('pause').hidden = true; G.paid = true;
+  const c = g.coins * (owned(save, 'dubbla') ? 2 : 1);
+  save.coins += c; G.modeCoins = (G.modeCoins || 0) + c; save.coinsTotal += G.modeCoins;
+  let title, text, score = 0, nyRek = false, again = '↺ ' + t('playAgain');
+  const share = $('resShare'); share.hidden = true; $('next').hidden = false;
+  if (M.id === 'daily') {
+    const r = MD.dagensResultat(save, won ? g.n : 0); score = r.bast;
+    title = won ? t('dailyDone') : t('lost');
+    text = won ? t('dailyText', { n: tal(g.n), b: tal(r.bast) }) : t('dailyLost', { b: tal(r.bast) });
+    if (r.mynt) text += `<br>${t('dailyPay', { c: r.mynt })}`;
+    if (won) { share.hidden = false; share.textContent = '📤 ' + t('shareResult'); share.onclick = () => delaResultat(g.n); }
+    stat(won ? 'dagens_klar' : 'dagens_forlust');
+  } else if (M.id === 'endless') {
+    score = M.meter; nyRek = MD.rekord(save, 'marschen', score);
+    title = t('marchEnd'); text = t('marchText', { m: tal(score), s: M.stage - 1 });
+    stat('marschen_' + Math.min(10, M.stage - 1));
+  } else if (M.id === 'rush') {
+    score = won ? M.list.length : M.stage - 1; nyRek = MD.rekord(save, 'rush', score);
+    title = won ? t('rushAll') : t('rushEnd'); text = t('rushText', { n: score, k: M.list.length });
+    stat('rusning_' + score);
+  } else {
+    if (won) {
+      const r = MD.eventVann(save);
+      title = r.klar ? t('eventDone') : t('stageDone');
+      text = r.ny ? t('eventReward', { c: tal(MD.EVENT.mynt) }) : r.klar ? t('eventDoneText') : t('eventNext', { n: save.event.stage, k: MD.EVENT.stages });
+      if (r.klar) $('next').hidden = true; else again = t('nextStage') + ' ▶';
+      if (r.ny) { stat('event_klar'); checkMedals(save, {}); }
+      else stat('event_etapp_' + (save.event.stage - 1));
+    } else { title = t('lost'); text = t('eventRetry'); }
+  }
+  if (nyRek) text += ` <b>${t('newRecord')}</b>`;
+  if (M.id === 'endless' || M.id === 'rush') text += `<br>${t('bestIs', { v: M.id === 'endless' ? tal(save.rek.marschen) + ' m' : save.rek.rush })}`;
+  if (G.modeCoins) text += `<br>${t('keep', { c: G.modeCoins })}`;
+  const board = MD.MODES[M.id].board;
+  if (board && score > 0) gcPost(board, score);
+  $('resBoard').hidden = !(board && gcApp()); $('resBoard').textContent = '🏆 ' + t('gc'); $('resBoard').onclick = () => gcShow();
+  $('resTitle').textContent = title; $('resText').innerHTML = text; $('resHelp').hidden = true;
+  $('next').textContent = again;
+  for (const b of $('resText').querySelectorAll('b')) if (b.textContent.includes('🪙')) countUp(b);
+  store();
+  $('result').hidden = false; $('result').classList.toggle('won', won);
+}
+// s1: en bild att dela – «412 soldater kom fram» med en armé, dagens datum och spelets namn (ritad här, ingen server)
+async function delaResultat(n) {
+  sfx.init(); sfx.tick();
+  const text = t('dailyShare', { n: tal(n) }), url = `https://apps.apple.com/app/id${APP_ID}`;
+  try {
+    const blob = await delningsbild(n), file = new File([blob], 'add-and-conquer.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); stat('delad_bild'); return; }
+  } catch (e) { if (/abort|cancel/i.test(String(e?.name || e?.message))) return; }
+  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
+  if (r === 'delad') stat('delad');
+}
+window.__sk.delbild = n => delningsbild(n);   // för proven
+function delningsbild(n) {
+  const c = document.createElement('canvas'); c.width = c.height = 1080;
+  const x = c.getContext('2d'), F = (w, px) => `${w} ${px}px system-ui,-apple-system,"Segoe UI",sans-serif`;
+  const sky = x.createLinearGradient(0, 0, 0, 1080); sky.addColorStop(0, '#1d3c72'); sky.addColorStop(1, '#0c1830');
+  x.fillStyle = sky; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#5c5249'; x.beginPath(); x.moveTo(420, 600); x.lineTo(660, 600); x.lineTo(1080, 1080); x.lineTo(0, 1080); x.fill();
+  x.fillStyle = '#e8dcc4'; for (let i = 0; i < 5; i++) { const y = 640 + i * 90, w = 6 + i * 3; x.fillRect(540 - w / 2, y, w, 40 + i * 8); }
+  // en blå ×3-port längre fram
+  x.fillStyle = '#2a86ee'; x.fillRect(452, 610, 176, 64); x.fillStyle = '#fff'; x.font = F(900, 50); x.textAlign = 'center'; x.fillText('×3', 540, 660);
+  // armén: blå soldater i en solros-formation, fler ju fler som kom fram
+  const k = Math.min(170, Math.max(14, Math.round(Math.sqrt(n) * 7))), pts = [];
+  for (let i = 0; i < k; i++) { const a = i * 2.39996, r = 21 * Math.sqrt(i); pts.push([540 + Math.cos(a) * r * 1.7, 905 + Math.sin(a) * r * 0.55]); }
+  pts.sort((a, b) => a[1] - b[1]);
+  for (const [px, py] of pts) {
+    x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(px, py + 18, 15, 6, 0, 0, 7); x.fill();
+    x.fillStyle = '#1f4f8f'; x.fillRect(px - 10, py - 4, 20, 22);
+    x.fillStyle = '#2f7fe0'; x.beginPath(); x.arc(px, py - 10, 13, 0, 7); x.fill();
+    x.fillStyle = '#7fb8ff'; x.beginPath(); x.arc(px - 4, py - 15, 4, 0, 7); x.fill();
+  }
+  x.fillStyle = '#fff'; x.font = F(900, 66); x.fillText('ADD & CONQUER', 540, 118);
+  x.fillStyle = '#ffd54a'; x.font = F(800, 42);
+  x.fillText(`📅 ${t('mode_daily')} · ${new Date().toLocaleDateString(LANG === 'en' ? 'en-US' : LANG, { day: 'numeric', month: 'long' })}`, 540, 190);
+  x.fillStyle = '#fff'; x.font = F(900, 200); x.fillText(tal(n), 540, 420);
+  x.font = F(800, 56); x.fillText(t('dailyImg'), 540, 500);
+  x.fillStyle = '#cfe3ff'; x.font = F(700, 40); x.fillText(t('dailyImg2'), 540, 565);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+
+// ---- s2 dagliga gåvan och sviten
+function visaGava() {
+  if (!MD.upplast(save, 'gift') || $('menu').hidden || gI >= 0 || G.mode || !$('offer').hidden || !$('notisAsk').hidden) return;
+  const L = MD.gavaLage(save); if (!L.kan) return;
+  const lc = MD.banMynt(save.best || 1), dagar = $('giftDays'); dagar.innerHTML = '';
+  MD.GAVA.forEach((g, i) => {
+    const d = document.createElement('div');
+    d.className = 'gd' + (i + 1 < L.steg ? ' done' : i + 1 === L.steg ? ' now' : '');
+    const ic = g === 'lada' ? '📦' : g === 'uniform' ? '🎖️' : '🪙';
+    d.innerHTML = `<small>${t('giftDay', { n: i + 1 })}</small><span>${i + 1 < L.steg ? '✓' : ic}</span><b>${typeof g === 'number' ? tal(Math.round(lc * g)) : g === 'lada' ? '3 🔩' : t('sk_veteran')}</b>`;
+    dagar.appendChild(d);
+  });
+  $('giftSub').textContent = L.bruten ? t('giftBroken') : L.forlat ? t('giftForgiven') : t('giftStreak', { n: L.svit });
+  $('giftWhat').textContent = '';
+  const btn = $('giftTake'); btn.textContent = t('giftTake');
+  btn.onclick = () => {
+    const u = MD.hamtaGava(save); store(); sfx.init(); sfx.coin(); stat('gava_dag' + u.steg);
+    $('giftWhat').innerHTML = t('giftGot', { c: tal(u.mynt) }) + (u.delar ? ` · +${u.delar} 🔩` : '') + (u.skin ? `<br>🎖️ ${t('sk_veteran')}!` : '');
+    dagar.querySelector('.now')?.classList.replace('now', 'done');
+    btn.textContent = t('close'); btn.onclick = () => closeTo('gift');
+  };
+  $('menu').hidden = true; $('gift').hidden = false; stat('gava_visad');
+}
+
+// ---- s4 lägret
+function renderCamp() {
+  const box = $('campList'); box.innerHTML = '';
+  for (const b of MD.LAGER) {
+    const I = MD.lagerHar(save, b), pris = b.pris(I.niva), max = I.niva >= b.max, d = document.createElement('div');
+    d.className = 'bld';
+    d.innerHTML = `<span class="bi">${b.icon}</span><div class="bt"><b>${t('camp_' + b.id)} · ${t('lvlShort', { n: I.niva })}</b><small>${t('camp_' + b.id + '_d', { n: tal(I.perH) })}</small>` +
+      `<div class="bar"><i style="width:${Math.round(I.andel * 100)}%"></i></div></div><div class="bb"><button class="take"${I.har > 0 ? '' : ' disabled'}>${b.id === 'kasern' ? '🪖' : '🪙'} +${tal(I.har)}</button>` +
+      `<button class="build"${!max && save.coins >= pris ? '' : ' disabled'}>${max ? t('maxed') : `⬆ 🪙 ${tal(pris)}`}</button></div>`;
+    d.querySelector('.take').onclick = () => { const v = MD.lagerHamta(save, b.id); if (v) { store(); sfx.coin(); stat('lager_hamta_' + b.id); } renderCamp(); };
+    d.querySelector('.build').onclick = () => { if (MD.lagerBygg(save, b.id)) { store(); sfx.coin(); stat('lager_bygg_' + b.id + '_' + (I.niva + 1)); } renderCamp(); };
+    box.appendChild(d);
+  }
+  $('campReserve').innerHTML = save.reserve ? t('campReserve', { n: save.reserve }) : '';
+  $('menuCoins').textContent = save.coins;
+}
+$('campBtn').onclick = () => { renderCamp(); open('camp'); stat('lager_oppnat'); };
+$('campClose').onclick = () => closeTo('camp');
+
+// ---- s7 vapnens nivåer
+function visaVapen(w) {
+  const l = MD.vapenNiva(save, w.id), p = MD.vapenPris(save, w.id), delar = save.parts || 0;
+  $('wsTitle').textContent = `${w.icon} ${wname(w)}`;
+  $('wsStars').textContent = '★'.repeat(l) + '☆'.repeat(MD.WLVL.max - l);
+  $('wsText').innerHTML = t('wlvlNow', { p: Math.round((MD.WLVL.skada(l) - 1) * 100) }) + '<br>' +
+    (p ? t('wlvlCost', { n: p.niva, p: Math.round((MD.WLVL.skada(p.niva) - 1) * 100), d: p.delar, h: delar, c: tal(p.mynt) }) : t('wlvlMax')) + `<br><small>${t('wlvlParts')}</small>`;
+  const up = $('wsUp'), kan = p && delar >= p.delar && save.coins >= p.mynt;
+  up.hidden = !p; up.disabled = !kan;
+  if (p) up.textContent = `⬆ ${'★'.repeat(p.niva)} · 🪙 ${tal(p.mynt)} + ${p.delar} 🔩`;
+  up.onclick = () => { if (!MD.vapenUpp(save, w.id)) return; store(); sfx.weapon(); stat('vapen_niva_' + w.id + '_' + (l + 1)); visaVapen(w); };
+  $('wsUse').hidden = true;
+  $('menu').hidden = true; $('wsheet').hidden = false;
+}
+$('wsClose').onclick = () => closeTo('wsheet');
+
+// ---- s6 befälhavarens förmåga: knappen laddas under banan
+function abilStart() {
+  G.abil = MD.upplast(save, 'ability') ? MD.vald(save) : null;
+  G.abilT = MD.LADDNING * 0.4;
+  $('abil').hidden = !G.abil;
+  if (G.abil) $('abilIcon').textContent = G.abil.icon;
+  abilTick(0);
+}
+function abilTick(dt) {
+  if (!G.abil) return;
+  G.abilT = Math.min(MD.LADDNING, G.abilT + dt);
+  const p = G.abilT / MD.LADDNING, b = $('abil');
+  b.style.setProperty('--p', Math.round(p * 100));
+  b.classList.toggle('ready', p >= 1);
+}
+$('abil').onclick = e => {
+  e.stopPropagation();
+  if (!G.abil || !G.playing || G.paused || G.abilT < MD.LADDNING) return;
+  if (G.game.ability(G.abil.id)) { G.abilT = 0; stat('formaga_' + G.abil.id); if (!save.abilUsed) { save.abilUsed = 1; store(); } }
+};
+
 // ------------------------------------------------------------------ slingan
 function loop() {
   const now = performance.now(), dt = Math.min(0.05, (now - G.last) / 1000);
@@ -645,6 +894,7 @@ function loop() {
       const nb = g.bullets.length;
       g.step(dt * (G.slow || 1));
       if (g.n > G.maxArmy) G.maxArmy = g.n;
+      abilTick(dt * (G.slow || 1));
       if (g.bullets.length > nb) sfx.shot();
     }
     gfx.frame(dt, g);

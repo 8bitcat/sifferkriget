@@ -25,12 +25,18 @@ export const K = { STR: 3.3, GROW: 1.062, EARLY: 0.14, BOSS: 0.7, RATE: 1.031, A
 export const strength = level => K.STR * Math.pow(K.GROW, level - 1) * Math.min(1, K.EARLY + (1 - K.EARLY) * (level - 1) / 14);
 export const rateRef = level => Math.pow(K.RATE, level - 1);
 export const tune = o => Object.assign(K, o);
+// 1.3 lägena (rapportens s1–s9): sätts av js/modes.js före varje bana och nollas i karriären
+//   kind: tvinga bansort (normal i ändlösa marschen, en boss i bossrusningen)   math: svårare tal (÷3, ×4, tre portar)
+//   x5: eventveckans ×5-portar   len: banans längd gånger detta
+export const MODE = { kind: null, math: false, x5: false, len: 1 };
+export const setMode = (o = {}) => Object.assign(MODE, { kind: null, math: false, x5: false, len: 1 }, o);
 // Truppen ska hålla sig kring en lagom storlek, annars skenar den på de långa banorna: är den stor kommer det fler
 // dåliga val och färre gånger-portar, är den liten tvärtom.
 export const target = level => 40 + level * 12;
 const BAD_SORTS = new Set(['minus', 'blandad']);
 export function pickSort(n, level, rnd) {
   const hard = Math.min(1, (level - 1) / 12), pr = n / target(level), r = rnd();
+  if (MODE.math && n >= 6 && level >= 2 && r < 0.4) return rnd() < 0.6 ? 'tre' : 'blandad';
   const bad2 = n >= 10 && level >= 2 ? Math.max(0.08, Math.min(0.6, 0.12 + hard * 0.1 + (pr - 1) * 0.3)) : 0;
   const g2 = pr > 1.5 ? 0.05 : 0.2;
   return r < bad2 ? 'minus' : r < bad2 + g2 ? 'ganger' : r < bad2 + g2 + 0.18 && level >= 2 ? 'blandad' : r < bad2 + g2 + 0.3 && level >= 3 ? 'tre' : 'latt';
@@ -64,6 +70,12 @@ export function rowOps(sort, n, level, rnd, ideal = n) {
   if (pr > 3) ops = ops.map(o => o.op === '+' ? badGate() : o);
   // ett minus tar aldrig hela truppen
   ops = ops.map(o => o.op === '-' && sort !== 'first' ? { op: '-', v: Math.min(o.v, Math.max(2, Math.floor(n * 0.85))) } : o);
+  // matteläget: ÷3 och ×4 i stället för ÷2 och ×2 (pickSort ger dessutom oftare tre portar)
+  if (MODE.math && sort !== 'first') {
+    ops = ops.map(o => o.op === 'x' && rnd() < 0.6 ? { op: 'x', v: pr > 1.2 ? 3 : 4 } : o.op === '/' && rnd() < 0.6 ? { op: '/', v: 3 } : o);
+  }
+  // eventveckan: en ×5-port i var tredje rad (en jättestor trupp får ingen)
+  if (MODE.x5 && sort !== 'first' && pr < 2 && rnd() < 0.34) ops[0] = { op: 'x', v: 5 };
   return ops.sort(() => rnd() - 0.5);
 }
 
@@ -169,10 +181,10 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
 
   // banans ordning slumpas (Carl 2026-12-08: «banorna … funkar på samma sätt», «mycket längre, tänk 4 gånger»).
   // Tunga delar (armé, horde, filerna) kommer aldrig två i rad, och vapenlådor finns inte alltid.
-  const kind = levelKind(level);
+  const kind = MODE.kind || levelKind(level);
   // 1.3 (rapporten m14): bana 1–3 på 45–60 sekunder (bana 1 tog 109 s), sedan växer längden tillbaka till den gamla vid bana 8
   const SHORT = level === 3 ? 0.35 : level <= 2 ? 0.42 : Math.min(1, 0.42 + (level - 3) * 0.116);
-  const segs = Math.max(6, Math.round(K.LEN * (5 + Math.min(6, Math.floor(level / 3))) * SHORT));
+  const segs = Math.max(6, Math.round(K.LEN * (5 + Math.min(6, Math.floor(level / 3))) * SHORT * MODE.len));
   const heavy = new Set([army, horde, triple]);
   const pool = [[gatePair, 30], [gauntlet, level >= 2 ? 10 : 0], [army, 15], [horde, level >= 5 ? 8 : 0], [barrels, 11], [triple, 11]];
   const wsum = pool.reduce((s, p) => s + p[1], 0);
