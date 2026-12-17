@@ -141,4 +141,17 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - Alla nya texter finns på de 15 språken (i18n-koll: allt ok).
 - p3 App Store-sidan: ny första bild «Multiply your army ×3» med en jättearmé, «Six places» rättat till åtta, och sista bilden i värld 2 (en + sv). Bilderna laddas upp med `asc-app.mjs bilder --om` när 1.2 skapas. PPO-testet av ikonen görs när 1.2 är ute, eftersom ett test inte kan startas medan en version granskas.
 - p8 Reklam/belöningsvideo: görs inte. Rapporten säger «rekommenderas inte nu», och det kräver en annonstjänst (ny kostnad/SDK).
-- Bygge 12 (1.2, 17 dec 00:35) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har allt ovan utom bilderna, och skickas in med 1.2 när 1.1.1 är godkänd.
+- Bygge 12 (1.2, 17 dec 00:35) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har allt ovan utom bilderna.
+- s1–s9 utbyggnaderna (5913c31, 6544522, Game Center-listorna). Rekommenderade val:
+  - **Topplistor:** Game Center i stället för en egen server (ingen ny tjänst eller kostnad). Listorna heter dagens (nollställs varje dygn kl. 00 UTC från 18 dec), marschen (för alltid) och bossrusning (varje vecka från 21 dec). De följer med inskicket via `asc-gamecenter.mjs koppla 1.2`.
+  - **s1 Dagens strid:** samma bana (5–14) och frö för alla per UTC-dag, med egna uppgraderingar (som i genren). Poängen är antalet soldater i mål. Försöken är obegränsade, och det bästa räknas. Första vinsten för dagen ger 2 × banans mynt. Delningsbilden ritas i spelet (canvas) och delas med navigator.share med fil, annars text och länk. Öppnas från bana 5.
+  - **s2 Daglig gåva:** en sju dagar lång svit, där en missad dag förlåts en gång per vecka. Dag 5 ger 3 delar och mynt, dag 7 uniformen Veteranen. Gåvan visas när menyn öppnas, från bana 2.
+  - **s3 Ändlösa marschen:** etapper på bana 3, 5, 7 … (vanliga banor, 55 % längd), och armén följer med. Poängen är meter. Öppnas från bana 6.
+  - **s4 Lägret:** kasernen (3 soldater/h × nivå, följer med in i nästa karriärbana) och skattkammaren (12 % av banans mynt/h × nivå). Båda fylls i högst 8 h och har 10 nivåer. Öppnas från bana 4.
+  - **s5 Titanens rike:** fem etapper med ×5-portar och Titanen sist. Etapperna utgår från spelarens nivå (bästa bana − 2, högst 60), så att alla kan klara dem. Belöningen är uniformen Titanvakten och 2 000 mynt. Gäller 21 dec 08:00–20 jan 08:00 UTC, samma som händelsen i App Store.
+  - **s6 Förmågan:** granat (från bana 3), sköld i 4 s (bana 12) och förstärkning +20 % (bana 20). Spelaren väljer i menyn, och knappen laddas på 18 s.
+  - **s7 Vapennivåer:** ★★★, där varje nivå ger +25 % skada. Nivå 2 kostar 3 delar + 8 × banans mynt, nivå 3 kostar 6 delar + 20 × banans mynt. Varje vapenlåda ger 1–2 delar. Ett tryck på det valda vapnet öppnar nivåerna.
+  - **s8 Bossrusning:** de besegrade bossarna i rad (40 % längd fram till bossen) med samma armé. Öppnas från bana 11.
+  - **s9 Matteläge:** ett val under Lägen. Det ger ÷3, ×4 och fler rader med tre portar, och 25 % mer mynt på karriärbanorna. Öppnas från bana 4.
+  - Prov: `node tools/prov13.mjs` (alla 40 lägen ok), och boten ger 60 försök på bana 1–30 med förmågan oanvänd.
+- Bygge 13 (1.2) innehåller allt, s1–s9 också, och ska skickas in i stället för bygge 12 när 1.1.1 är godkänd.
