@@ -8,6 +8,11 @@ Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
   Titanens rike för sig (d109af15). 1.1.1 är tillbakadragen och omdöpt till 1.2. Avsnittet «När 1.1.1 är godkänd» nedan gäller inte längre.
   Nästa: vänta på Apple. Vid avslag: läs det, rätta och skicka om. När 1.2 är ute kan självuppdateringar gå ut, och PPO-testet av ikonen kan startas.
   Är 1.2 inte ute 20 dec: flytta händelsens tider (`asc-event.mjs`) och kör `skapa titan` igen.
+  **20 dec:** kör `node app/tools/asc-app.mjs koll`. Är 1.2 inte READY_FOR_SALE: flytta publish/start/slut för titan i `app/tools/asc-event.mjs`
+  (högst 31 dagar) och kör `skapa titan` (App Store-läget 17 dec).
+  **Får händelsen avslag för att länken inte öppnar appen:** lägg till URL-schemat `sifferkriget` (CFBundleURLTypes i
+  ios-linux/mall Info.plist) i nästa bygge, låt spelet öppna eventet vid `sifferkriget://titan` (Capacitor App appUrlOpen eller
+  window.location-kollen vid start), sätt `lank: 'sifferkriget://titan'` i asc-event.mjs och skicka in händelsen igen (App Store-läget 17 dec).
 - **Klart och committat på dev/100-banor:** UX u1–u6, spelmoment m1–m16, animationer a1–a9, självuppdatering p1, mätning p2,
   App Store-bilder p3 (en+sv, 7 bilder, ny första bild «×3», åtta platser), erbjudande p4, köp där något saknas p5, vinst > förlust p6,
   Dubbla mynt p7 (IAP 6848390094, READY_TO_SUBMIT), utbyggnaderna s1–s9 och alla texter på 15 språk. p8 (reklam) görs inte. Se BESLUT.md.
