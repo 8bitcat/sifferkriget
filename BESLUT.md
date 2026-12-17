@@ -116,3 +116,29 @@ Rekommenderade val (ingen fråga till Carl). 1.1.1 ligger hos Apple och dras int
   Inga förslag kan gå som självuppdatering, eftersom appen saknar det. Rekommenderat val: p1 lägger till självuppdatering.
 - 16 dec: App Store-läget har namnförslag (https://claude.ai/artifact/6cfehT5GiHVRMP4L1YMGQE). Bäst för Add & Conquer:
   «Crowd Runner: Math Gates War» (poäng 70 → 521). Läs Carls val i D:\GamesProjects\NAMNVAL.md inför nästa version.
+
+## 1.3 – Carls 41 rapportval (Tornet, Carls klick 17 dec; session sifferkriget-1f)
+Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har egna nummer (m7–m10 = m1/m3/m4/m5, a6/a3 = m6/m9, s15 = m16, p8 = p3).
+- u1 Menyn: kartknappen på två rader, myntchip, fyra knappar (Uppdrag, Samling, Butik, Meny). Dela/Fler spel/Game Center flyttade till ⚙️. Vapnen bläddras fyra i taget.
+- u2 Paus: ⏸ i banan, paus när appen läggs undan, och en paus-ruta med bana, % av vägen och antal soldater. Lapparna i banan ligger under bannern.
+- u3 Resultatrutan: «Nästa bana ▶» direkt efter en vinst. Efter en förlust syns hur långt man kom, varför man förlorade och en knapp som köper rätt uppgradering.
+- u4 Egen notisfråga före iOS-rutan: efter första vinsten. «Inte nu» frågar igen vid en bossvinst. Mäts med notis_fraga/egen_ja/egen_nej.
+- u5 Butiken: «Bästa köpet» på Startpaketet, ordning efter värde, mynt omräknat till uppgraderingar.
+- u6 Kartan: 5 kolumner och 52 px rutor, nästa boss och förklaring.
+- m1 Guiden fortsätter in i bana 1 (blå port, skjut röd port) och spelet går i halvfart tills det är gjort. Boten klarar guiden.
+- m3/m4/m5 Lappar: «Skott gör porten bättre!», «Välj fil!» med pilar, och tunnan (två gånger).
+- m6 De rödas styrka visas som 🛡×N på skylten. m7: lådans text på två rader. m9: skadan på bossen syns som siffror, och bossrutan blinkar.
+- m14 Kortare första banor: bana 1–3 tar 50–55 s (förut 2 min+), och från bana 8 är längden som förut.
+- m16 Samlingen: md_alla förklaras, och låsta uniformer har ett köp-märke.
+- a1–a9: springande ben, fallande soldater, bossen faller, målgång med jubel och konfetti, mynt som flyger och räknas upp, siffran pulserar, bannern högre upp, kameraåkning in i banan och förlust i slow motion.
+- p1 Självuppdatering (@capgo/capacitor-updater som Santa Surfer). Finns från bygge 12. `node tools/slapp.mjs <x.y.z>` på main, och bara efter att 1.2 är ute.
+- **Avvikelse från ordningen:** p1 gjordes före s1–s9, så att utbyggnaderna kan gå ut som självuppdatering i stället för att vänta på en ny granskning.
+- p2 Mätning: butik_oppnad + butik_<varifrån>, kop_<produkt>, kop_avbrutet_<produkt>, erbjudande_visat/kopt och forlust_<bana> (bana 1–30).
+- p4 Startpaketet som erbjudande efter boss 10: 48 timmar, +1 000 mynt, nedräkning och märke «⏳ N h» på Butik.
+- p5 Köpen där något saknas: en uppgradering man inte har råd med, ett låst vapen och förlustrutan öppnar rätt köp.
+- p6 Vinst > förlust: förlust 1,2 × banans mynt × sträckan (förut 3,0). Vinsten får en bonus efter överlevande: minst +25 %, högst +100 %. Rekommenderat val (boten, bana 1–30, två frön): Carls 1,2 med 0,15-bonus gav 73/79 försök mot 67/67 förut. Med bonusen 0,3 och golvet 0,25 blev det 56/66, och en vinst ger alltid mer än en förlust.
+- p7 Dubbla mynt: engångsköp, 3,99 USD, i alla länder utom Kina, READY_TO_SUBMIT (6848390094). Det finns i butiken och som länk på vinstskärmen från bana 4. Granskningsbilden måste vara 1206×2622, eftersom Apple underkände 780×1688.
+- Alla nya texter finns på de 15 språken (i18n-koll: allt ok).
+- p3 App Store-sidan: ny första bild «Multiply your army ×3» med en jättearmé, «Six places» rättat till åtta, och sista bilden i värld 2 (en + sv). Bilderna laddas upp med `asc-app.mjs bilder --om` när 1.2 skapas. PPO-testet av ikonen görs när 1.2 är ute, eftersom ett test inte kan startas medan en version granskas.
+- p8 Reklam/belöningsvideo: görs inte. Rapporten säger «rekommenderas inte nu», och det kräver en annonstjänst (ny kostnad/SDK).
+- Bygge 12 (1.2, 17 dec 00:35) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har allt ovan utom bilderna, och skickas in med 1.2 när 1.1.1 är godkänd.
