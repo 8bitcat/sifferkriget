@@ -8,7 +8,7 @@ Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
   App Store-bilder p3 (en+sv, 7 bilder, ny första bild «×3», åtta platser), erbjudande p4, köp där något saknas p5, vinst > förlust p6,
   Dubbla mynt p7 (IAP 6848390094, READY_TO_SUBMIT), utbyggnaderna s1–s9 och alla texter på 15 språk. p8 (reklam) görs inte. Se BESLUT.md.
 - **Bygge 12** är VALID och står IN_BETA_TESTING (Carl INSTALLED). Det saknar s1–s9.
-- **Bygge 13** (bygg:146, job-000204, startat 17 dec) har allt. **Det ska skickas in som 1.2.** Kolla att det är VALID och kör
+- **Bygge 13** (17 dec 01:24) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har allt. **Det ska skickas in som 1.2.** Vid behov:
   `asc-testflight.mjs --bundle io.eightbitcat.sifferkriget` (från D:\GamesProjects\mobilfabriken\app).
 - **Game Center:** tre nya topplistor: dagens (24 h från 18 dec 00 UTC), marschen och bossrusning (7 dygn från 21 dec). De kommer
   med inskicket via `asc-gamecenter.mjs koppla 1.2`.
