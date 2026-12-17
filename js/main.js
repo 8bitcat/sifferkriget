@@ -9,6 +9,7 @@ import { happyMoment, playDay, RATE_URL, APP_ID } from './rate.js';
 import { notifyApp, schedule, askOnce, listen } from './notify.js';
 import { startPush, pushSync } from './push.js';
 import { MORE } from './more.js';
+import { startaAppuppdatering, vidAppinfo, appinfo } from './appupdate.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
   gcSignIn, gcApp, gcScore, gcShow, gcSync } from './meta.js';
 
@@ -22,6 +23,7 @@ const PLACE_ICON = { stad: '🏙️', oken: '🏜️', djungel: '🌴', vinter: 
 const LS = 'sifferkriget';
 // 📊 anonym statistik (js/stats8.js → stats.8bitcat.io): ett slumpat id, dagarna appen används och stegen i spelet.
 // befintlig = spelaren hade en sparning innan statistiken fanns (räknas då inte som ny installation).
+startaAppuppdatering();   // 1.3 (p1): självuppdateringen, tidigt (notifyAppReady inom 15 s)
 window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
 const stat = n => window.stats8?.h(n);
 const nyInstallation = localStorage.getItem(LS) == null;
@@ -360,7 +362,8 @@ $('pResume').onclick = () => resume();
 $('pRestart').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.init(); sfx.tick(); stat('borja_om'); start(); };
 $('pQuit').onclick = () => { G.paused = false; $('pause').hidden = true; sfx.tick(); stat('lamna_bana'); showMenu(); };
 $('pSound').onclick = () => { save.sound = !save.sound; store(); sfx.setMuted(!save.sound); sfx.init(); sfx.tick(); pauseSound(); };
-$('ver').textContent = 'v' + VERSION;
+const visaVer = () => appinfo().then(i => { $('ver').textContent = 'v' + VERSION + (i.app ? ` · app ${i.app}` : '') + (i.vantar ? ` · ${i.vantar} ${t('updReady')}` : ''); });
+visaVer(); vidAppinfo(visaVer);
 
 function start() {
   const g = G.game = new Game(save.level, upVal('start'), { dmg: upVal('dmg'), rate: upVal('rate'), weapon: save.wpn }, onEvent);
