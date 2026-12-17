@@ -57,6 +57,12 @@ export const PRESTATIONER = [
 // ---------- topplistan: [namn, ändelse (många), ändelse (en)] ----------
 export const TOPPLISTOR = [
   { id: P + 'hogsta_bana', ref: 'Högsta bana', text: { sv: ['Högsta bana', ' banor', ' bana'], en: ['Highest Level', ' levels', ' level'] } },
+  // 1.3 (s1, s3, s8): dagens strid nollställs varje dygn (UTC), bossrusningen varje vecka, marschen är för alltid
+  { id: P + 'dagens', ref: 'Dagens strid', upprepa: { recurrenceStartDate: '2026-12-18T00:00:00Z', recurrenceDuration: 'PT24H', recurrenceRule: 'FREQ=DAILY;INTERVAL=1' },
+    text: { sv: ['Dagens strid', ' soldater', ' soldat'], en: ['Daily Battle', ' soldiers', ' soldier'] } },
+  { id: P + 'marschen', ref: 'Ändlösa marschen', text: { sv: ['Ändlösa marschen', ' m', ' m'], en: ['Endless March', ' m', ' m'] } },
+  { id: P + 'bossrusning', ref: 'Bossrusning', upprepa: { recurrenceStartDate: '2026-12-21T00:00:00Z', recurrenceDuration: 'PT168H', recurrenceRule: 'FREQ=DAILY;INTERVAL=7' },
+    text: { sv: ['Bossrusning', ' bossar', ' boss'], en: ['Boss Rush', ' bosses', ' boss'] } },
 ];
 
 // kontroller: alla språk, inga emojier, högst 100 poäng var och 1000 totalt
@@ -121,7 +127,7 @@ if (cmd === 'skapa') {
   const harLb = await alla(`/v1/gameCenterDetails/${d.id}/gameCenterLeaderboards?limit=200`);
   for (const t of TOPPLISTOR) {
     let lb = harLb.find((x) => x.attributes.vendorIdentifier === t.id);
-    const attrs = { referenceName: t.ref, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC' };
+    const attrs = { referenceName: t.ref, defaultFormatter: 'INTEGER', submissionType: 'BEST_SCORE', scoreSortType: 'DESC', ...(t.upprepa || {}) };
     await steg(`topplista ${t.id}`, async () => {
       if (lb) { await call('PATCH', `/v1/gameCenterLeaderboards/${lb.id}`, { data: { type: 'gameCenterLeaderboards', id: lb.id, attributes: { referenceName: t.ref } } }); return 'finns'; }
       lb = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { ...attrs, vendorIdentifier: t.id }, relationships: { gameCenterDetail: rel('gameCenterDetails', d.id) } } })).data;
