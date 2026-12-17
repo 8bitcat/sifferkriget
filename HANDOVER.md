@@ -1,89 +1,72 @@
-# Överlämning – Add & Conquer 1.2 (uppdaterad 2026-12-17 av sifferkriget-1f, efter Carls 41 rapportval)
+# Överlämning – Add & Conquer (uppdaterad 2026-12-17 av sifferkriget-1f, avslutad: väntar på Apple)
 
-Uppdraget kommer från Kontrolltornet. Svara tornet vid varje milstolpe och börja varje svar med «Nu: … · Nästa: …».
-Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
+Uppdraget kom från Kontrolltornet: Carls 41 val i apprapporten 17 dec. Svara tornet vid varje milstolpe och börja varje svar
+med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
 
-## Rapportvalen 17 dec (Carls klick, 41 delar) – läget
-- **INSKICKAT 17 dec 02:37:** 1.2 bygge 13 + fem köp (inskick 290e8a20-581e-4163-8ec5-51be4f60a21e, AFTER_APPROVAL) och händelsen
-  Titanens rike för sig (d109af15). 1.1.1 är tillbakadragen och omdöpt till 1.2. Avsnittet «När 1.1.1 är godkänd» nedan gäller inte längre.
-  Nästa: vänta på Apple. Vid avslag: läs det, rätta och skicka om. När 1.2 är ute kan självuppdateringar gå ut, och PPO-testet av ikonen kan startas.
-  Är 1.2 inte ute 20 dec: flytta händelsens tider (`asc-event.mjs`) och kör `skapa titan` igen.
-  **20 dec:** kör `node app/tools/asc-app.mjs koll`. Är 1.2 inte READY_FOR_SALE: flytta publish/start/slut för titan i `app/tools/asc-event.mjs`
-  (högst 31 dagar) och kör `skapa titan` (App Store-läget 17 dec).
-  **Får händelsen avslag för att länken inte öppnar appen:** lägg till URL-schemat `sifferkriget` (CFBundleURLTypes i
-  ios-linux/mall Info.plist) i nästa bygge, låt spelet öppna eventet vid `sifferkriget://titan` (Capacitor App appUrlOpen eller
-  window.location-kollen vid start), sätt `lank: 'sifferkriget://titan'` i asc-event.mjs och skicka in händelsen igen (App Store-läget 17 dec).
-- **Klart och committat på dev/100-banor:** UX u1–u6, spelmoment m1–m16, animationer a1–a9, självuppdatering p1, mätning p2,
-  App Store-bilder p3 (en+sv, 7 bilder, ny första bild «×3», åtta platser), erbjudande p4, köp där något saknas p5, vinst > förlust p6,
-  Dubbla mynt p7 (IAP 6848390094, READY_TO_SUBMIT), utbyggnaderna s1–s9 och alla texter på 15 språk. p8 (reklam) görs inte. Se BESLUT.md.
-- **Bygge 12** är VALID och står IN_BETA_TESTING (Carl INSTALLED). Det saknar s1–s9.
-- **Bygge 13** (17 dec 01:24) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED. Det har allt. **Det ska skickas in som 1.2.** Vid behov:
-  `asc-testflight.mjs --bundle io.eightbitcat.sifferkriget` (från D:\GamesProjects\mobilfabriken\app).
-- **Game Center:** tre nya topplistor: dagens (24 h från 18 dec 00 UTC), marschen och bossrusning (7 dygn från 21 dec). De kommer
-  med inskicket via `asc-gamecenter.mjs koppla 1.2`.
-- **Självuppdatering:** finns från bygge 12. Efter att 1.2 är ute går JS-ändringar ut med `node tools/slapp.mjs <x.y.z>`, och bara från main.
-- **Inskicket 1.2:** stegen nedan, med tre tillägg: bygge **13**, `node app/tools/asc-app.mjs bilder --om` efter `version` (de nya
-  skärmbilderna), och kontroll att `skicka` tar med alla fem köpen (även dubbla). Byt inte appnamnet (App Store-läget 16 dec).
-- **Efter 1.2:** PPO-test av ikonen (p3, rapporten). Det kan inte startas medan en version granskas.
+## Läget nu
+- **1.2 bygge 13 är INSKICKAD** 17 dec 02:37: inskick `290e8a20-581e-4163-8ec5-51be4f60a21e`, WAITING_FOR_REVIEW, AFTER_APPROVAL
+  (släpps själv efter godkännande). I samma inskick: alla fem köpen (dubbla, myntsack, startpaket, titanpaket, uniformer).
+  Game Center är kopplat till 1.2: 4 topplistor (hogsta_bana, dagens, marschen, bossrusning) och 12 prestationer. Appnamnet är oförändrat.
+- **1.1.1 drogs tillbaka** (inskick 46847787 canceled), och versionen döptes om till 1.2 (App Store-läget, samma som Last Fire).
+  Allt från rel/1.1.1 finns redan i bygge 13.
+- **Händelsen «Titanens rike öppnar»** (6847530303) är inskickad för sig: `d109af15-c83e-4b46-8f95-40ccb92f9008`, WAITING_FOR_REVIEW.
+  deepLink krävdes, och appen saknar URL-schema, så länken går till https://8bitcat.github.io/sifferkriget/. Tider: publicering
+  20 dec 08:00, start 21 dec 08:00, slut 20 jan 08:00 UTC.
+- **TestFlight:** bygge 13 (och 12) VALID och IN_BETA_TESTING, och Carl står som INSTALLED.
+- **Inget pågår:** ingen vakt, inget bakgrundsjobb, inget i bygg- eller grafikkortskön. Gren `dev/100-banor`, allt committat
+  (UPPDRAG.md är inte min och lämnas ospårad).
 
-## Läget
-- **Ljudet på iPhone (16 dec, LJUDFIX-16-DEC.md):** rättningen för status 0 från Capacitors filserver ligger i `js/audio.js`
-  (f788ce2), och provet `node tools/ljud-status0.mjs` visar det (allt ok; med `--gammal` fallerar koden före rättningen som den ska).
-  Ingen version som är ute eller hos Apple är drabbad: 1.1 och 1.1.1 (bygge 9) hämtar inga ljudfiler, bara syntljud, och
-  bygge 11 (15 dec ~20:11, före rättningen) har en tom `js/ljudfiler.js`, så inget hämtas där heller. Därför blev det inget
-  nytt bygge bara för rättningen. **Nästa bygge (12, med AI-ljudet från gpu:53) har rättningen automatiskt.** Bygg aldrig in
-  AI-ljudfilerna på en commit före f788ce2. Bygge 11 är IN_BETA_TESTING med Carl INSTALLED (16 dec); den pausade raden
-  bygg:117 (job-000163) är stängd. gpu:53 (job-000140) är PAUSAD av stoppvakten 16 dec 07:00. **Starta inte om den själv**
-  (App Store-läget 16 dec: de pausade jobben släpps i tur och ordning).
-- **Nästa steg:** 1) När tornet har släppt gpu:53 och filerna ligger i `audio/` och `js/ljudfiler.js`: committa
-  (`feat(ljud): AI-ljud`), kör `node tools/ljud-status0.mjs`, bygg bygge 12 via byggkön och lyssna i TestFlight (musik +
-  effekter). 2) När 1.1.1 är godkänd: inskicket av 1.2 enligt avsnittet nedan, med bygge 12 om det är VALID, annars 11.
-- **1.1.1 bygge 9** är inskickad 15 dec (WAITING_FOR_REVIEW, AFTER_APPROVAL), gren `rel/1.1.1` (worktree `D:\GamesProjects\sifferkriget-111`).
-- **1.2 bygge 10** (gren `dev/100-banor`, 1dd5658 + e318d7b) är VALID och ligger i TestFlight. Bygget står IN_BETA_TESTING och Carl som INSTALLED.
-  - Den innehåller värld 2 (bana 101–130, de 12 modellerna 7d6933c) och rel/1.1.1 inslaget (delning, Fler spel).
-  - Guiden följer grundregel 1c (4ba83e4): spelaren trycker på de riktiga knapparna, det finns ingen «Nästa» i steg 2–6 och resten är nedtonat.
-  - Prov: `tools/dela-test.mjs` sv+en allt ok. Botprovet `tools/career.mjs 130` klarade alla 130 banor (BESLUT.md).
-- **ASC:**
-  - De fyra köpen står READY_TO_SUBMIT (USD 1,99/2,99/2,99/0,99, 174 länder, sv+en, granskningsbild `app/store/iap/butik-en.jpg`).
-  - Händelsen «Titanens rike öppnar» (6847530303) är DRAFT med bilder och tiderna 21 dec–20 jan.
-  - Game Center ✓.
-- **«Bygg om och skicka in» (Carls klick 15 dec eftermiddag):** allt går in i 1.2, som får **bygge 11** (bygg:108, job-000152).
-  Bygge 10 ska inte skickas in.
-  - 15 språk (4b4b0fe): spelet (js/lang/) och App Store-texterna (app/store/sprak/), `node tools/i18n-koll.mjs` allt ok.
-  - Servernotiser (7bc9298, 37400ca, 662fc5c, 0cb9d0d): addconquer.8bitcat.io, PUSH_NOTIFICATIONS på App ID:t, App Privacy och privacy.html
-    klara. `LANSERING` i server/wrangler.toml är 2026-12-21. Flytta den om 1.2 inte är ute då, och kör `bash tools/server-deploy.sh`.
-    En riktig push på telefonen är inte provad än. Prova den i TestFlight med bygge 11.
-  - AI-ljud: **gpu:53 (job-000140) körs fristående** via `jobb.mjs kor gpu:53 --utan-heavy -- bash /d/GamesProjects/ai-ljud/ac_kedja.sh`
-    (logg `ai-ljud/ut-ac-kedja.log`). Det väntar i grafikkortets kö. När det är klart ligger filerna i `audio/` och `js/ljudfiler.js`.
-    Committa dem (`feat(ljud): AI-ljud`) och ta med dem i nästa bygge. Finns de före 1.2:s inskick: bygg om (bygge 12) och skicka in det.
-    Dör jobbet för att fönstret stängs: `jobb.mjs ny --ko gpu …` och `ai-ljud/ac_start.cmd <jobb>`. Färdiga filer hoppas över.
-  - Lokala notiser och betygsfrågan fanns redan. PPO görs när 1.2 är ute (inga framhävda köp utan PurchaseIntent, se APPLE-FEL.md C).
-- **Kvar:** bygge 11 → TestFlight-kollen, sedan inskicket när 1.1.1 är godkänd. Apple tillåter ingen ny version medan 1.1.1 granskas.
+## Klart (Carls 41 val, detaljer per del i BESLUT.md, avsnittet «1.3 – Carls 41 rapportval»)
+- UX u1–u6, spelmoment m1–m16, animationer a1–a9.
+- Självuppdatering p1 (@capgo/capacitor-updater, finns från bygge 12).
+- Mätning p2.
+- App Store-bilder p3: ny första bild «×3», åtta platser, en+sv, uppladdade till 1.2.
+- Startpaketserbjudande p4, köp där något saknas p5.
+- Vinst > förlust p6: LOST_K 1.2, vinstbonus WIN_F 0.3 med golvet WIN_MIN 0.25. Boten: 56/66 försök på bana 1–30 mot 67/67 förut.
+- Dubbla mynt p7: IAP 6848390094, 3,99 USD.
+- Utbyggnaderna s1–s9: Dagens strid med delningsbild, daglig gåva, Ändlösa marschen, lägret, Titanens rike i spelet, förmåga,
+  vapennivåer, bossrusning och matteläge.
+- Alla texter och What's New på 15 språk.
+- **Inte gjort:** p8 reklam/belöningsvideo (rapporten: «rekommenderas inte nu», kräver annonstjänst).
 
-## När 1.1.1 är godkänd (eller avvisad)
-Ingen vakt kör (tornet 15 dec: att vänta på Apple räknas som klart). **Kontrolltornet väcker nästa session när 1.1.1 ändrar läge.**
-Kontrollera först läget med `node app/tools/asc-app.mjs koll`.
-1. Har 1.1.1 avvisats: läs avslaget, rätta i `rel/1.1.1` och skicka om. 1.2 väntar.
-2. Är 1.1.1 godkänd: gå igenom `D:\GamesProjects\APPLE-FEL.md` (avsnitt C: Kina otillgänglig, inga framhävda köp, varje
-   Game Center-språk med bild, iPad 13"-bilder finns för en-US och sv) och grundreglerna (första versionen med köp: «Återställ köp» finns i
-   butiken och i ⚙️, och App Privacy ska stämma med köpen). Kör sedan ett anrop i taget:
-   - `node app/tools/asc-app.mjs nyversion --version 1.2`
-   - `node app/tools/asc-app.mjs version`, som skriver texterna med What's New ur app/appstore-en.md och app/store/sprak/sv.md
-   - `node app/tools/asc-app.mjs bygge`, som kopplar senaste VALID-bygget (13 med rapportvalen). Kontrollera numret.
-   - `node app/tools/asc-app.mjs autoslapp`, som sätter AFTER_APPROVAL
-   - `node app/tools/asc-gamecenter.mjs koppla 1.2`
-   - `node app/tools/asc-app.mjs skicka`. Den lägger appversionen, de fyra köpen (inAppPurchaseVersion) och händelsen (appEvent) i samma
-     reviewSubmission. Den delen lades till 15 dec och är inte prövad mot Apple än. Vägrar Apple händelsen i samma inskick: skicka
-     den direkt efter med `node app/tools/asc-event.mjs skicka titan`.
-3. Är 1.2 inte ute 20 dec: flytta händelsens tider i `app/tools/asc-event.mjs` och kör `skapa titan` igen.
-4. Säg till tornet med version, bygge och inskicks-id. Kör
-   `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Add & Conquer' --typ expandera --text '…'` och svara tornet KLAR.
+## Vad som väntar och på vad
+- **Apple granskar 1.2 och händelsen.** Tornet / App Store-läget väcker sessionen när läget ändras, och senast **20 dec 08:47**.
+
+## Nästa steg när du väcks
+1. `node app/tools/asc-app.mjs koll` och `node app/tools/asc-event.mjs lage`.
+2. **1.2 avvisad:** läs avslaget, rätta på dev/100-banor, bygg nästa bygge via byggkön (se «Bra att veta») och skicka om:
+   `asc-app.mjs bygge` → `autoslapp` → `asc-gamecenter.mjs koppla 1.2` → `asc-app.mjs skicka --utan-handelse`.
+3. **20 dec och 1.2 inte READY_FOR_SALE:** flytta publish/start/slut för `titan` i `app/tools/asc-event.mjs` (högst 31 dagar) och
+   kör `node app/tools/asc-event.mjs skapa titan`.
+4. **Händelsen avvisad för länken:**
+   - Lägg till URL-schemat `sifferkriget` (CFBundleURLTypes i ios-linux/mall Info.plist) i nästa bygge.
+   - Låt spelet öppna eventet vid `sifferkriget://titan` (Capacitor appUrlOpen eller URL-kollen vid start).
+   - Sätt `lank: 'sifferkriget://titan'` i asc-event.mjs, `skapa titan` och `skicka titan`.
+   - Förlagor: cafe-tycoon (`cafetycoon://julrusning`) och beacon-beat.
+5. **1.2 ute:**
+   - Säg till tornet (`node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Add & Conquer' --typ slappt --text '…'`).
+   - JS-ändringar går sedan ut som självuppdatering: merga till main och kör `node tools/slapp.mjs <x.y.z>` (vägrar utanför main).
+   - Starta PPO-testet av ikonen (rapportens p3), vilket inte kunde göras medan en version granskades.
+   - Kolla i stats.8bitcat.io de nya händelserna: butik_oppnad, kop_*, erbjudande_*, forlust_*, lage_*, gava_*, lager_*, formaga_*.
+
+## Öppna frågor
+- Turkiska: Dubbla mynt heter «Çift Altın» i spelet medan andra paket säger «Jeton», så butiksraden i tr.md blandar orden. Liten sak.
+- Namnen på bossrusning och titanuniformen på de 13 andra språken är maskinöversatta och inte granskade av någon som har språket som modersmål.
+- AI-ljudet (gpu:53, job-000140) är pausat av tornet och inte med i 1.2. Det kan komma som självuppdatering när filerna finns
+  (lägg dem i `audio/` + `js/ljudfiler.js` och kör `node tools/ljud-status0.mjs` först). Starta inte om jobbet själv.
+
+## Bevis
+- BESLUT.md, avsnittet «1.3 – Carls 41 rapportval» (alla val, siffror och inskicks-id).
+- Prov: `node tools/serve.mjs 8977` och `node tools/prov13.mjs` (40 lägen, alla ok). Skärmbilderna i `shots/p13-*.png`.
+- Botprov: `SEED=1 node tools/career.mjs 30`.
+- Språk: `node tools/i18n-koll.mjs` → allt ok.
+- Byggloggar: bygge 12 bygg:143 / job-000201, bygge 13 bygg:146 / job-000204 (jobb.mjs visa <jobb>).
 
 ## Bra att veta
-- Prov av delning, Fler spel och guide: `PORT=<port> node tools/dela-test.mjs [--en]`, med `node tools/serve.mjs <port>` igång.
-  Använd en egen port, eftersom 8957 och 8961 används av andra spels servrar.
 - Bygget: `jobb.mjs ny --ko bygg …` och sedan
   `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/sifferkriget/ios-linux/bygg.sh sk <version>`.
-  Med MSYS_NO_PATHCONV måste jobb.mjs anges som `D:/…`, eftersom `/d/…` inte hittas.
-- «−0» på en port är ingen bugg. Skotten förbättrar minusportar i steg.
-- Spelare som redan har en sparning ser inte guiden automatiskt (`save.guide` sätts tyst). Den öppnas från ⚙️ «Så spelar du».
+  Efter VALID: `node tools/asc-testflight.mjs --bundle io.eightbitcat.sifferkriget` från `D:\GamesProjects\mobilfabriken\app`.
+- IAP-granskningsbilder måste vara 1206×2622 (780×1688 underkändes).
+- Game Center-topplistor som upprepas: `recurrenceDuration` i timmar (PT24H), en start i framtiden och `FREQ=DAILY;INTERVAL=7` för en vecka.
+- En provserver på 8957/8961 krockar med andra spel. Använd 8977.
+- Lägena låses upp från bana 4–11 (`LAS` i js/modes.js). Eventets fönster och test: `EVENT` i js/modes.js, `window.__eventTest = true`.
