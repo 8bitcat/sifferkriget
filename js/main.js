@@ -50,16 +50,18 @@ function renderMenu() {
   $('menuCoins').textContent = save.coins;
   // NYTT på de nya knapparna tills de öppnats, och hur många av dagens uppdrag som är kvar
   for (const e of document.querySelectorAll('[data-new]')) e.textContent = save.seen[e.dataset.new] ? '' : t('new');
+  if (offerActive()) $('shopBtn').querySelector('.nb').textContent = '⏳ ' + Math.ceil((save.offer.slut - Date.now()) / 3600e3) + ' h';   // 1.3 (p7)
   const left = missions(save).list.filter(m => !m.done).length;
   $('misCnt').textContent = left ? String(left) : '';
   $('gcBtn').hidden = !gcApp();
   const box = $('ups'); box.innerHTML = '';
   for (const u of UPGRADES) {
     const cost = upCost(u), b = document.createElement('button');
-    b.className = 'up'; b.disabled = save.coins < cost;
+    b.className = 'up' + (save.coins < cost ? ' poor' : '');
     // 1.3 (u1): vad nästa köp ger, inte bara totalen
     b.innerHTML = `<span class="ic">${u.icon}</span><b>${t('up_' + u.id)}</b><span class="nx">${upNext(u)}</span><span class="cost">🪙 ${cost}</span>`;
-    b.onclick = () => { if (save.coins < cost) return; buyUp(u); renderMenu(); };
+    // 1.3 (p8): för lite mynt – från bana 6 visar ett tryck Myntsäcken i butiken
+    b.onclick = () => { if (save.coins < cost) { sfx.init(); sfx.tick(); if (save.best > 5) showShop('mynt', 'myntsack'); return; } buyUp(u); renderMenu(); };
     box.appendChild(b);
   }
   // vapnen: de man har först, fyra åt gången, och de låsta bakom pilen (1.3, u1)
@@ -73,7 +75,11 @@ function renderMenu() {
     b.className = 'wp' + (save.wpn === w.id ? ' on' : '') + (have ? '' : ' locked');
     b.innerHTML = have ? `<span>${w.icon}</span><small>${wname(w)}</small>` : `<span>🔒</span><small>${t('lockedFrom', { n: w.from })}</small>`;
     b.title = have ? wname(w) : t('lockedTip', { n: w.from });
-    b.onclick = () => { if (!have) return; save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu(); };
+    b.onclick = () => {
+      // 1.3 (p8): ett låst vapen som finns i ett paket visar paketet (Plasmakanonen → Titanpaketet)
+      if (!have) { const k = Object.keys(IAP).find(k => IAP[k].weapons?.includes(w.id) && !owned(save, k)); if (k) showShop('vapen', k); return; }
+      save.wpn = w.id; store(); sfx.init(); sfx.tick(); renderMenu();
+    };
     wb.appendChild(b);
   }
   for (let i = list.length - G.wpnPage * 4; i < 4; i++) wb.appendChild(document.createElement('i'));
@@ -124,7 +130,29 @@ $('mapBtn').onclick = () => {
 $('mapClose').onclick = () => { $('map').hidden = true; $('menu').hidden = false; };
 // 1.3 (u3): «Nästa bana» och «Försök igen» startar direkt, «Meny» går till menyn. Efter första vinsten (och efter första
 // bossen om svaret var «Inte nu») kommer först spelets egen notisfråga (u4).
-const efterResultat = go => () => { sfx.init(); $('result').hidden = true; if (G.askNotis) { G.askNotis = false; notisFraga(go); } else go(); };
+const efterResultat = go => () => {
+  sfx.init(); $('result').hidden = true;
+  const offer = () => { if (G.showOffer) { G.showOffer = false; visaErbjudande(go); } else go(); };
+  if (G.askNotis) { G.askNotis = false; notisFraga(offer); } else offer();
+};
+
+// ------------------------------------------------------------------ 1.3 Startpaketet som erbjudande (rapporten p7)
+// En gång, efter första besegrade bossen (bana 10). I 48 timmar ger Startpaketet 1 000 extra mynt, och Butik får ett märke
+// med timmarna som är kvar. Priset är detsamma (priset på ett köp som är ute ändras aldrig), så nedräkningen gäller bonusen.
+const OFFER_BONUS = 1000;
+const offerActive = () => !!save.offer && Date.now() < save.offer.slut && !owned(save, 'startpaket');
+const kvar = () => { const ms = Math.max(0, save.offer.slut - Date.now()), h = Math.floor(ms / 3600e3), m = Math.floor(ms / 60e3) % 60; return `${h} h ${String(m).padStart(2, '0')} min`; };
+async function visaErbjudande(go) {
+  stat('erbjudande_visat');
+  $('offerText').innerHTML = prodText('startpaket') + `<span class="pt">🎉 +🪙 ${tal(OFFER_BONUS)} ${t('offerExtra')}</span>`;
+  $('offerTime').textContent = t('offerLeft', { t: kvar() });
+  const pr = iapApp() ? await loadPrices() : null, price = pr?.[IAP.startpaket.sku];
+  $('offerBuy').textContent = price ? t('buy') + ' · ' + price : t('offerSee');
+  $('offer').hidden = false;
+  const klar = () => { $('offer').hidden = true; go(); };
+  $('offerBuy').onclick = () => { $('offer').hidden = true; stat('erbjudande_tryck'); showShop('erbjudande', 'startpaket'); };
+  $('offerLater').onclick = () => { sfx.tick(); klar(); };
+}
 $('next').onclick = efterResultat(() => start());
 $('resMenu').onclick = efterResultat(() => showMenu());
 
@@ -279,7 +307,7 @@ function renderCollection() {
       b.innerHTML = `<i class="sw8" style="background:linear-gradient(${sk.main} 55%, ${sk.dark} 55%)"></i><b>${t('sk_' + sk.id)}</b>` +
         (have ? `<em>${save.skin === sk.id ? t('wearing') : t('wear')}</em>` : `<small>🔒 ${howText(sk)}</small>${sk.how.iap || sk.pack ? `<em class="kop">🛒 ${t('buy')}</em>` : ''}`);
       b.onclick = () => {
-        if (!have) { if (sk.how.iap || sk.pack) { $('collection').hidden = true; showShop(); } return; }
+        if (!have) { if (sk.how.iap || sk.pack) { $('collection').hidden = true; showShop('uniform'); } return; }
         save.skin = sk.id; store(); gfx.setSkin(sk); sfx.tick(); renderCollection();
       };
       g.appendChild(b);
@@ -294,17 +322,22 @@ $('colClose').onclick = () => closeTo('collection');
 async function renderShop() {
   const pr = iapApp() ? await loadPrices() : null;
   // 1.3 (u5): Startpaketet först med ram och «Bästa köpet», innehållet som ikoner, och Myntsäcken säger vad mynten räcker till
-  $('shopList').innerHTML = ['startpaket', 'titanpaket', 'uniformer', 'myntsack'].map(k => {
-    const p = IAP[k], own = owned(save, k), price = pr?.[p.sku], best = k === 'startpaket' && !own;
-    return `<div class="prod${own ? ' own' : ''}${best ? ' best' : ''}">${best ? `<em class="bestb">${t('bestBuy')}</em>` : ''}<span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${prodText(k)}</small></div>
+  $('shopList').innerHTML = ['startpaket', 'dubbla', 'titanpaket', 'uniformer', 'myntsack'].map(k => {
+    const p = IAP[k], own = owned(save, k), price = pr?.[p.sku], best = k === 'startpaket' && !own, off = k === 'startpaket' && offerActive();
+    return `<div class="prod${own ? ' own' : ''}${best ? ' best' : ''}${G.shopMark === k ? ' mark' : ''}" data-p="${k}">${best ? `<em class="bestb">${off ? '⏳ ' + t('offer') : t('bestBuy')}</em>` : ''}<span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${prodText(k)}${off ? `<span class="pt off">🎉 +🪙 ${tal(OFFER_BONUS)} ${t('offerExtra')} · ${kvar()}</span>` : ''}</small></div>
       <button data-k="${k}" ${own || !iapApp() || !price ? 'disabled' : ''}>${own ? '✓ ' + t('owned') : price || '–'}</button></div>`;
   }).join('');
   if (!iapApp()) $('shopMsg').textContent = t('shopWeb');
+  $('shopList').querySelector('.mark')?.scrollIntoView?.({ block: 'nearest' });
   for (const b of $('shopList').querySelectorAll('button[data-k]')) b.onclick = async () => {
     b.disabled = true; sfx.tick(); $('shopMsg').textContent = '…';
-    const r = await buy(save, b.dataset.k); store();
+    const bonus = b.dataset.k === 'startpaket' && offerActive();
+    const r = await buy(save, b.dataset.k);
+    if (r === 'ok' && bonus) { save.coins += OFFER_BONUS; stat('erbjudande_kopt'); }
+    store();
     $('shopMsg').textContent = r === 'ok' ? t('thanks') : r === 'pending' ? t('pending') : r === 'cancel' ? '' : r === 'web' ? t('shopWeb') : r === 'owned' ? t('owned') : t('buyFail');
-    if (r === 'ok') { sfx.weapon(); gfx.setSkin(skinById(save.skin)); }
+    if (r === 'ok') { sfx.weapon(); gfx.setSkin(skinById(save.skin)); stat('kop_' + b.dataset.k); }
+    else if (r === 'cancel') stat('kop_avbrutet_' + b.dataset.k);
     renderShop();
   };
 }
@@ -313,7 +346,7 @@ const tal = n => n.toLocaleString(LANG === 'en' ? 'en-US' : LANG);
 function prodText(k) {
   const p = IAP[k];
   if (k === 'myntsack') return t('coinsWorth', { c: tal(p.coins), n: upgradesFor(p.coins) });
-  if (k === 'uniformer') return t('ip_uniformer_d');
+  if (k === 'uniformer' || k === 'dubbla') return t('ip_' + k + '_d');
   const parts = [];
   if (p.coins) parts.push('🪙 ' + tal(p.coins));
   if (p.skin) parts.push(`${skinById(p.skin).icon} ${t('sk_' + p.skin)}`);
@@ -325,8 +358,8 @@ function upgradesFor(coins) {
   const lv = { ...save.up }; let n = 0;
   for (;;) { const u = UPGRADES.reduce((a, b) => upgradeCost(a, lv[a.id]) <= upgradeCost(b, lv[b.id]) ? a : b), c = upgradeCost(u, lv[u.id]); if (c > coins) return n; coins -= c; lv[u.id]++; n++; }
 }
-function showShop() { seen('shop'); $('shopMsg').textContent = ''; renderShop(); open('shop'); }
-$('shopBtn').onclick = showShop;
+function showShop(fran = 'meny', mark) { stat('butik_oppnad'); stat('butik_' + fran); seen('shop'); $('shopMsg').textContent = ''; G.shopMark = mark; G.shopBack = fran === 'resultat' ? 'result' : null; renderShop(); open('shop'); }
+$('shopBtn').onclick = () => showShop('meny');
 $('shopRestore').onclick = async () => {
   sfx.tick(); $('shopMsg').textContent = '…';
   const n = await restore(save, false); store();
@@ -478,6 +511,8 @@ function banner(big, small, long) {
 function endLevel(won) {
   const g = G.game;
   G.playing = false; G.paused = false; $('pause').hidden = true; G.paid = true;
+  const dub = owned(save, 'dubbla'), extraDub = g.coins;   // 1.3 (p4): Dubbla mynt
+  if (dub) g.coins *= 2;
   save.coinsTotal += g.coins;
   if (won) misDone(missionTick(save, 'win'));
   const lc = 15 + 12 * Math.pow(C.COIN_G, save.level - 1);
@@ -496,8 +531,11 @@ function endLevel(won) {
     $('resTitle').textContent = done === 100 ? t('w2open') : done === MAX_LEVEL ? t('conquered') : t('won');
     $('resText').innerHTML = done === 100 ? t('w2text', { c: g.coins }) : done === MAX_LEVEL ? t('titanText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
     if (done === 100) stat('varld2_oppnad');
+    if (done === 10 && !save.offer && !owned(save, 'startpaket')) { save.offer = { slut: Date.now() + 48 * 3600e3 }; G.showOffer = true; }
     gcScore(save.best);
     $('next').textContent = t('nextLevel') + ' ▶';
+    // 1.3 (p4): visa vad Dubbla mynt hade gett (från bana 4, så att nya spelare inte möts av köp)
+    if (!dub && done >= 4 && extraDub > 0) $('resText').innerHTML += `<button class="dublink" id="dubLink">🪙×2 ${t('dubMore', { c: extraDub })} ›</button>`;
     $('resHelp').hidden = true;
   } else {
     const consolation = g.coins;
@@ -519,6 +557,7 @@ function endLevel(won) {
   for (const m of md.fresh) extra += `<br>${m.icon} ${t('medalGot', { m: t('md_' + m.id) })} <b>${t('medalCoins', { c: 150 })}</b>`;
   if (md.set) extra += `<br>👑 <b>${t('setDone')}</b>`;
   if (extra) $('resText').innerHTML += `<span class="extra">${extra}</span>`;
+  if ($('dubLink')) $('dubLink').onclick = () => { $('result').hidden = true; stat('dubbla_lank'); showShop('resultat', 'dubbla'); };
   for (const b of $('resText').querySelectorAll('b')) if (b.textContent.includes('🪙')) countUp(b);   // 1.3 (a7): mynten räknas upp
   store();
   $('result').hidden = false; $('result').classList.toggle('won', won);
@@ -527,6 +566,10 @@ function helpButton(u) {
   const b = $('resBuy'), cost = upCost(u);
   b.className = 'buy'; b.disabled = save.coins < cost;
   b.textContent = save.coins >= cost ? t('buyUp', { u: t('up_' + u.id), c: cost }) : t('needCoins', { c: cost - save.coins, u: t('up_' + u.id) });
+  // 1.3 (p8): för lite mynt – en väg till Myntsäcken direkt i rutan
+  $('resShop').hidden = save.coins >= cost || save.best <= 5;
+  $('resShop').textContent = `💰 ${t('ip_myntsack')}: 🪙 ${tal(IAP.myntsack.coins)}`;
+  $('resShop').onclick = () => { $('result').hidden = true; showShop('resultat', 'myntsack'); };
   b.onclick = () => { if (!buyUp(u)) return; stat('uppgradering_resultat'); b.className = 'buy done'; b.disabled = true; b.textContent = t('upBought', { u: t('up_' + u.id) }); };
 }
 

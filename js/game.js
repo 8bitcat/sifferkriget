@@ -184,7 +184,10 @@ export class Game {
   // mynt när truppen faller: efter hur långt den kom, så att man alltid kan köpa något och komma längre nästa gång
   lostCoins() { const end = this.kind === 'normal' ? this.lv.finishZ : this.boss.z; return Math.round(this.levelCoins() * C.LOST_K * Math.max(0, Math.min(1, this.z / end))); }
   levelCoins() { return 15 + 12 * Math.pow(C.COIN_G, this.level - 1); }
-  winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3, kristall: 1, titan: 4 }[this.kind] || 0)) + Math.sqrt(this.n) * 2); }
+  // 1.3 (p3): bonusen växer med hur många som kom fram (minst +25 %, 20 → +30 %, 100 → +78 %, högst +100 %), så att en vinst
+  // alltid ger mer än en förlust (som ger högst 1,2 × banans mynt)
+  winBonus() { return Math.round(this.levelCoins() * Math.min(C.WIN_K, Math.max(C.WIN_MIN, C.WIN_F * Math.log2(1 + this.n / 20)))); }
+  winCoins() { return Math.round(this.levelCoins() * (1 + ({ boss: 0.6, big: 1.5, mega: 3, kristall: 1, titan: 4 }[this.kind] || 0)) + Math.sqrt(this.n) * 2) + this.winBonus(); }
 
   reveal(row) {
     const gs = this.objs.filter(o => o.kind === 'gate' && o.row === row);

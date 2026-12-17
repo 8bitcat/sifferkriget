@@ -21,7 +21,11 @@ export const C = {
   SIZE_AT: 130,          // så långt fram arméer och vapenlådor får sin storlek (de ritas först 110 m fram)
   REVEAL: 60,            // så långt fram en rad portar får sina tal (efter truppens storlek då)
   COIN_G: 1.075,         // mynten för en bana växer så här mycket per bana (priserna växer ×1.25 per uppgradering)
-  LOST_K: 3.0,           // mynt när truppen faller: så stor del av banans mynt, gånger hur långt den kom
+  LOST_K: 1.2,           // mynt när truppen faller: så stor del av banans mynt, gånger hur långt den kom (1.3, p3: var 3.0,
+                         // så en förlust nära målet gav mer än en vinst)
+  WIN_K: 1.0,            // 1.3 (p3): vinstens bonus efter hur många som kom fram, högst så stor del av banans mynt
+  WIN_F: 0.3,            // bonusens lutning: WIN_F × log2(1 + överlevande/20) (botten: 0.3 gav 71 försök på bana 1–30, gamla reglerna 67)
+  WIN_MIN: 0.25,         // minsta bonus, så att en vinst alltid ger mer än en förlust nära målet
 };
 
 // uppgraderingar mellan banorna: nivå 0.., priset växer med step per nivå (rakt, inte gånger), verkan gånger
@@ -112,4 +116,6 @@ export const IAP = {
   uniformer: { sku: 'io.eightbitcat.sifferkriget.uniformer', icon: '👕', skins: ['oken', 'djungel', 'fjall', 'natt', 'neon'], once: true },
   titanpaket: { sku: 'io.eightbitcat.sifferkriget.titanpaket', icon: '💎', coins: 5000, skin: 'kristall', weapons: ['plasma'], once: true },
   myntsack: { sku: 'io.eightbitcat.sifferkriget.myntsack', icon: '💰', coins: 3000 },
+  // 1.3 (p4): Dubbla mynt, ×2 mynt i alla banor för alltid ($3.99)
+  dubbla: { sku: 'io.eightbitcat.sifferkriget.dubbla', icon: '🪙<b class="x2">×2</b>', once: true, double: true },
 };

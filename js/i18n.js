@@ -88,6 +88,9 @@ const T = {
     lgDone: 'Well done!',
     how_all: 'All 12 medals',
     updReady: 'ready – restart the app',
+    ip_dubbla: 'Double Coins', ip_dubbla_d: 'Twice the coins in every level, forever', dubMore: 'With Double Coins: +🪙 {c} more',
+    offer: 'Offer', offerExtra: 'extra', offerLeft: '{t} left', offerSee: 'See in the shop', offerTitle: 'An offer for you!',
+    offerSub: 'You beat your first boss. For 48 hours the Starter Pack comes with extra coins.',
   },
   sv: {
     level: 'Bana {n}', boss: 'BOSSEN', bigBoss: 'STORBOSSEN', megaBoss: 'MEGABOSSEN', bossNear: 'En boss väntar i slutet!',
@@ -163,6 +166,9 @@ const T = {
     lgDone: 'Bra jobbat!',
     how_all: 'Alla 12 medaljer',
     updReady: 'klar – starta om appen',
+    ip_dubbla: 'Dubbla mynt', ip_dubbla_d: 'Dubbelt så många mynt i alla banor, för alltid', dubMore: 'Med Dubbla mynt: +🪙 {c} till',
+    offer: 'Erbjudande', offerExtra: 'extra', offerLeft: '{t} kvar', offerSee: 'Visa i butiken', offerTitle: 'Ett erbjudande till dig!',
+    offerSub: 'Du besegrade din första boss. I 48 timmar följer extra mynt med Startpaketet.',
   },
 };
 Object.assign(T, EXTRA);

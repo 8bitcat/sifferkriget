@@ -202,7 +202,7 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 .buy.done { background: linear-gradient(#4cc46a, #2e9a4a); color: #fff; box-shadow: 0 4px 0 #1f6e34; }
 .resmenu { width: 100%; margin-top: 12px; min-height: 46px; font-size: 16px; }
 #resText .extra { display: block; margin-top: 6px; }
-#notisAsk .bell { font-size: 54px; line-height: 1; margin-bottom: 6px; animation: nb 1.2s ease-in-out infinite; }
+#notisAsk .bell, #offer .bell { font-size: 54px; line-height: 1; margin-bottom: 6px; animation: nb 1.2s ease-in-out infinite; }
 #notisAsk .sub { font-size: 16px; line-height: 1.4; }
 /* 1.3 butiken (u5): Startpaketet med guldram och märke, större prisknappar */
 .prod { position: relative; }
@@ -238,3 +238,12 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 @keyframes cntdown { 0% { scale: .8; background: #e0453a; } 40% { scale: 1.15; } 100% { scale: 1; } }
 #vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 rgba(224,40,30,0); transition: box-shadow .6s; }
 #vignette.on { box-shadow: inset 0 0 90px 30px rgba(224,40,30,.6); }
+/* 1.3 erbjudandet (p7) och vägarna till butiken (p8) */
+#offer .prod { margin: 14px 0 14px; text-align: left; }
+.prod.mark { animation: mark 1s ease-in-out 3; }
+@keyframes mark { 50% { box-shadow: 0 0 0 4px #ffd84a, 0 0 22px rgba(255,216,74,.7); } }
+.prod .pt.off { color: #ffd84a; font-weight: 800; }
+.up.poor { opacity: .5; }
+#resShop { margin-top: 8px; font-size: 15px; }
+.dublink { display: block; margin: 10px auto 0; border: 2px dashed rgba(255,216,74,.6); background: rgba(255,216,74,.1); color: #ffd84a; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 800; }
+.prod .ic { position: relative; } .ic .x2 { position: absolute; right: -8px; bottom: -4px; font-size: 13px; font-weight: 900; color: #2a2210; background: #ffd84a; border-radius: 8px; padding: 1px 4px; display: inline; }

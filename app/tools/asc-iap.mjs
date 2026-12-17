@@ -34,6 +34,7 @@ const REVIEW = 'Open the main menu and tap SHOP (the cart button under the level
   'UNIFORM PACK (non-consumable): five uniforms (new colours for your troops, cosmetic only), four of which can also be earned by playing. ' +
   'TITAN PACK (non-consumable): the Crystal Guard uniform, the Plasma Cannon as starting weapon and 5,000 coins. ' +
   'BAG OF COINS (consumable): 3,000 coins for upgrades. Coins are also earned in every level, so nothing is required to progress. ' +
+  'DOUBLE COINS (non-consumable): every level pays twice the coins from then on. The result screen shows what it would have added. ' +
   'RESTORE PURCHASES is in the shop and in Settings (gear button). Nothing is random.';
 const SKU = BUNDLE + '.';
 const LOC = { sv: 'sv', en: 'en-US' };
@@ -47,6 +48,9 @@ const PRODUKTER = [
     sv: ['Titanpaketet', 'Kristallgardet, Plasmakanon, 5000 mynt.'], en: ['Titan Pack', 'Crystal Guard, Plasma Cannon, 5000 coins.'] } },
   { namn: 'Myntsäcken', sku: SKU + 'myntsack', typ: 'CONSUMABLE', bas: 'USA', pris: 0.99, loc: {
     sv: ['Myntsäcken', '3000 mynt till uppgraderingar.'], en: ['Bag of Coins', '3000 coins for upgrades.'] } },
+  // 1.3 (rapporten p4)
+  { namn: 'Dubbla mynt', sku: SKU + 'dubbla', typ: 'NON_CONSUMABLE', bas: 'USA', pris: 3.99, bild: 'dubbla', loc: {
+    sv: ['Dubbla mynt', 'Dubbelt så många mynt i alla banor.'], en: ['Double Coins', 'Twice the coins in every level, forever.'] } },
 ];
 for (const p of PRODUKTER) for (const [l, [n, d]] of Object.entries(p.loc)) { if (n.length > 30 || d.length > 45) throw new Error(`för lång text (${p.sku} ${l}): "${n}" ${n.length}/30, "${d}" ${d.length}/45`); }
 
