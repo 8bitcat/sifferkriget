@@ -295,11 +295,12 @@ async function skicka() {
   // 3b. händelserna (In-App Events) som är utkast följer med i samma inskick (Kontrolltornet 15 dec: «de nya köpen och
   //     händelsen i samma reviewSubmission»). Skapas med app/tools/asc-event.mjs skapa + bilder.
   const iInskickEv = new Set(items.map((i) => i.relationships?.appEvent?.data?.id).filter(Boolean));
-  for (const ev of await alla(`/v1/apps/${app.id}/appEvents?limit=50`)) {
+  // --utan-handelse: skicka versionen och köpen utan händelserna (17 dec: händelsen saknade deepLink och fick tas i ett eget inskick)
+  for (const ev of args.includes('--utan-handelse') ? [] : await alla(`/v1/apps/${app.id}/appEvents?limit=50`)) {
     if (!['DRAFT', 'READY_FOR_REVIEW', 'REJECTED'].includes(ev.attributes.eventState)) continue;
     if (iInskickEv.has(ev.id)) { console.log(`✓ händelse redan i inskicket: ${ev.attributes.referenceName}`); continue; }
     try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appEvent: rel('appEvents', ev.id) } } }); console.log(`✓ händelse med i inskicket: ${ev.attributes.referenceName}`); }
-    catch (e) { throw new Error(`händelsen ${ev.attributes.referenceName} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
+    catch (e) { throw new Error(`händelsen ${ev.attributes.referenceName} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 2000)}`); }
   }
   // 4. skicka
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });

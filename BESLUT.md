@@ -155,3 +155,10 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
   - **s9 Matteläge:** ett val under Lägen. Det ger ÷3, ×4 och fler rader med tre portar, och 25 % mer mynt på karriärbanorna. Öppnas från bana 4.
   - Prov: `node tools/prov13.mjs` (alla 40 lägen ok), och boten ger 60 försök på bana 1–30 med förmågan oanvänd.
 - Bygge 13 (1.2) innehåller allt, s1–s9 också, och ska skickas in i stället för bygge 12 när 1.1.1 är godkänd.
+- **17 dec 02:37: 1.2 bygge 13 inskickad** (App Store-läget: dra tillbaka 1.1.1, som Last Fire, så att 1.2 slipper vänta två granskningar).
+  - Allt i rel/1.1.1 fanns redan i bygge 13: `git log dev/100-banor..rel/1.1.1` var tom.
+  - 1.1.1 drogs tillbaka (inskick 46847787 canceled → DEVELOPER_REJECTED), och versionen döptes om till 1.2. Apple tillåter bara en version under arbete åt gången.
+  - Sedan körde jag version (15 språk), bilder --om (en+sv, 7 iPhone + 7 iPad), bygge 13, AFTER_APPROVAL och Game Center koppla 1.2 (4 topplistor + 12 prestationer, alla bilder COMPLETE).
+  - **Inskick 290e8a20-581e-4163-8ec5-51be4f60a21e:** versionen + de fem köpen (dubbla, myntsack, startpaket, titanpaket, uniformer), alla WAITING_FOR_REVIEW. Inget namnbyte.
+  - Händelsen fick 409 (deepLink krävs). Rekommenderat val: länken går till spelets sida https://8bitcat.github.io/sifferkriget/, eftersom appen saknar eget URL-schema och ett schema kräver ett nytt bygge. Händelsen skickades i ett eget inskick (d109af15), så att den inte stoppar appen. `asc-app.mjs skicka --utan-handelse` hoppar över händelserna.
+  - APPLE-FEL avbockad: Kina otillgänglig (appen och köpen), inga framhävda köp, GC koppla före skicka, alla GC-bilder COMPLETE, iPad 13"-bilder finns (en+sv), ljudrättningen status 0 är med, och bygget är VALID med Carl INSTALLED.

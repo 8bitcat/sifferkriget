@@ -4,6 +4,10 @@ Uppdraget kommer från Kontrolltornet. Svara tornet vid varje milstolpe och bör
 Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
 
 ## Rapportvalen 17 dec (Carls klick, 41 delar) – läget
+- **INSKICKAT 17 dec 02:37:** 1.2 bygge 13 + fem köp (inskick 290e8a20-581e-4163-8ec5-51be4f60a21e, AFTER_APPROVAL) och händelsen
+  Titanens rike för sig (d109af15). 1.1.1 är tillbakadragen och omdöpt till 1.2. Avsnittet «När 1.1.1 är godkänd» nedan gäller inte längre.
+  Nästa: vänta på Apple. Vid avslag: läs det, rätta och skicka om. När 1.2 är ute kan självuppdateringar gå ut, och PPO-testet av ikonen kan startas.
+  Är 1.2 inte ute 20 dec: flytta händelsens tider (`asc-event.mjs`) och kör `skapa titan` igen.
 - **Klart och committat på dev/100-banor:** UX u1–u6, spelmoment m1–m16, animationer a1–a9, självuppdatering p1, mätning p2,
   App Store-bilder p3 (en+sv, 7 bilder, ny första bild «×3», åtta platser), erbjudande p4, köp där något saknas p5, vinst > förlust p6,
   Dubbla mynt p7 (IAP 6848390094, READY_TO_SUBMIT), utbyggnaderna s1–s9 och alla texter på 15 språk. p8 (reklam) görs inte. Se BESLUT.md.
