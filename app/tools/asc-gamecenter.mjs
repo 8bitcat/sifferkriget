@@ -23,7 +23,7 @@ function jwt() {
 const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 429 && forsok < 60) { console.log('  429: väntar 60 s'); await new Promise((s) => setTimeout(s, 60000)); return call(method, p, body, forsok + 1); }
+  if (r.status === 429 && forsok < 60) { const s429 = Math.min(+r.headers.get('retry-after') || 60, 900) + 3; console.log(`  429: Apples anropsgräns, väntar ${s429} s`); await new Promise((s) => setTimeout(s, s429 * 1000)); return call(method, p, body, forsok + 1); }
   const txt = await r.text();
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }

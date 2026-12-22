@@ -46,7 +46,7 @@ function jwt() {
 const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 429 && forsok < 60) { console.log('  429: Apples anropsgräns, väntar 60 s'); await new Promise((s) => setTimeout(s, 60000)); return call(method, p, body, forsok + 1); }
+  if (r.status === 429 && forsok < 60) { const s429 = Math.min(+r.headers.get('retry-after') || 60, 900) + 3; console.log(`  429: Apples anropsgräns, väntar ${s429} s`); await new Promise((s) => setTimeout(s, s429 * 1000)); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
@@ -196,7 +196,7 @@ async function laddaUppBild(setId, fil) {
   }
   await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
   for (let i = 0; i < 30; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
+    await new Promise((res) => setTimeout(res, 8000));
     const st = (await call('GET', `/v1/appScreenshots/${r.data.id}`)).data.attributes.assetDeliveryState;
     if (st?.state === 'COMPLETE') return 'COMPLETE';
     if (st?.state === 'FAILED') return `FAILED ${JSON.stringify(st.errors)}`;
@@ -327,7 +327,7 @@ async function film() {
   }
   await call('PATCH', `/v1/appStoreReviewAttachments/${r.data.id}`, { data: { type: 'appStoreReviewAttachments', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
   for (let i = 0; i < 40; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
+    await new Promise((res) => setTimeout(res, 8000));
     const st = (await call('GET', `/v1/appStoreReviewAttachments/${r.data.id}`)).data.attributes.assetDeliveryState;
     if (st?.state === 'COMPLETE') { console.log(`✓ film uppladdad: ${fileName} (${(buf.length / 1e6).toFixed(1)} MB)`); return; }
     if (st?.state === 'FAILED') throw new Error(`filmen avvisades: ${JSON.stringify(st.errors)}`);
