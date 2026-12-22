@@ -158,7 +158,7 @@ export class Gfx {
   // många likadana saker: ett instansnät per 80 meter väg, så att bara det som syns ritas
   stro(W, mats, namn, skugga) {
     const G = {}; for (const m of mats) (G[Math.floor(m.elements[14] / 80)] ||= []).push(m);
-    for (const k in G) { const I = new THREE.InstancedMesh(this.geo(namn), this.matD, G[k].length); G[k].forEach((m, i) => I.setMatrixAt(i, m)); I.castShadow = skugga; I.receiveShadow = true; I.computeBoundingSphere(); W.add(I); }
+    for (const k in G) { const I = new THREE.InstancedMesh(this.geo(namn), this.matD, G[k].length); G[k].forEach((m, i) => I.setMatrixAt(i, m)); I.castShadow = skugga; I.receiveShadow = true; I.computeBoundingSphere(); I.userData.stro = true; W.add(I); (this.strodda ||= []).push(I); }
   }
   tex(id, gor) { this.texar ||= {}; return this.texar[id] ||= gor(); }
 
@@ -312,6 +312,12 @@ export class Gfx {
     const bg = this.skinGeo(this.skin), rg = this.geo('soldier_red');
     this.blueP = [-1, 0, 1].map(ph => inst(this.poseGeo(bg, ph), C.SHOW_MAX));
     this.redP = [-1, 0, 1].map(ph => inst(this.poseGeo(rg, ph), 1600));
+    // skuggan kastas av en enkel figur (huvud, kropp, ben) med samma placering: samma skugga, en tiondel av trianglarna
+    const del = (g, x, y, z) => g.toNonIndexed().translate(x, y, z).getAttribute('position').array;
+    const bitar = [del(new THREE.OctahedronGeometry(0.27, 1), 0, 0.72, 0), del(new THREE.BoxGeometry(0.44, 0.3, 0.36), 0, 0.42, 0.06), del(new THREE.BoxGeometry(0.13, 0.34, 0.2), -0.11, 0.17, 0), del(new THREE.BoxGeometry(0.13, 0.34, 0.2), 0.11, 0.17, 0)];
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(bitar.flatMap(a => [...a])), 3));
+    const sm = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    for (const m of [...this.blueP, ...this.redP]) { m.castShadow = false; const k = new THREE.InstancedMesh(sg, sm, 1); k.instanceMatrix = m.instanceMatrix; Object.defineProperty(k, 'count', { get: () => m.count }); k.castShadow = true; k.frustumCulled = false; W.add(k); }
     // 1.3 (a2): soldater som faller bakåt och blir ett puff
     this.fallB = inst(bg, 80); this.fallR = inst(rg, 80);
     this.offs = [];                // varje blå soldats plats i formationen (följer målet mjukt)
@@ -320,7 +326,7 @@ export class Gfx {
     this.bul = new THREE.InstancedMesh(skott, new THREE.MeshBasicMaterial({ color: '#fff27a', fog: false }), 400); this.bul.frustumCulled = false; W.add(this.bul);
     // vapnen i soldaternas händer: ett nät per vapen, bara det som bärs syns
     this.guns = {};
-    for (const w of WEAPONS) { const m = new THREE.InstancedMesh(this.geo('gun_' + w.id), this.mat, C.SHOW_MAX); m.count = 0; m.frustumCulled = false; m.castShadow = true; W.add(m); this.guns[w.id] = m; }
+    for (const w of WEAPONS) { const m = new THREE.InstancedMesh(this.geo('gun_' + w.id), this.mat, C.SHOW_MAX); m.count = 0; m.frustumCulled = false; m.castShadow = false; W.add(m); this.guns[w.id] = m; }
     this.curW = null;
     this.parts = []; this.partMesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.15, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' }), 500);
     this.partMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(500 * 3), 3); this.partMesh.frustumCulled = false; W.add(this.partMesh);
@@ -434,6 +440,8 @@ export class Gfx {
 
   // ---------------------------------------------------------------- varje bild
   frame(dt, g) {
+    // det som ligger helt i dimman ritas inte
+    if (this.strodda) { const z = this.cam.position.z, f = this.scene.fog.far + 10; this.strodda = this.strodda.filter(I => I.parent); for (const I of this.strodda) { const b = I.boundingSphere; I.visible = z - b.center.z - b.radius < f; } }
     dt *= this.slowmo || 1;   // 1.3 (a8): förlusten i halv fart
     this.time += dt;
     const t = this.time, r = g.radius();

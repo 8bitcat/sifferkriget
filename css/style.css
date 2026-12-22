@@ -371,7 +371,7 @@ h1 { color: transparent; background: linear-gradient(#b5e0ff 50%, #58aefc 50%); 
 h1 span { color: transparent; background: linear-gradient(#ffb09f 50%, #f25645 50%); -webkit-background-clip: text; background-clip: text; }
 #pauseBtn { min-height: 44px; }
 .bell .ik, #notisAsk .bell .ik { width: 1.3em; height: 1.3em; }
-#pauseBtn { border: 2px solid transparent; }
+#pauseBtn { border: 2px solid transparent; border-image: var(--p-chip); }
 .menubar .nb { top: -15px; right: -5px; font-size: 9px; padding: 0 4px; } .menubar .cnt { top: -12px; left: -5px; }
 .menubar.four { margin-top: 16px; }
 #swMath span > span { display: block; }

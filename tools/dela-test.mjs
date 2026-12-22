@@ -15,7 +15,7 @@ const L = en ? 'en-' : 'sv-';
 const out = fileURLToPath(new URL('../shots/', import.meta.url));
 fs.mkdirSync(out, { recursive: true });
 const RATT = 'https://apps.apple.com/app/id6844266864';
-const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let fel = 0;
 const ok = (cond, text) => { console.log((cond ? '✓ ' : '✗ ') + text); if (!cond) fel++; };
 
@@ -93,7 +93,7 @@ async function oppna({ offline = false, utanShare = false } = {}) {
 {
   const { ctx, page, errs } = await oppna();
   await page.screenshot({ path: out + `dela-${L}meny.png` });
-  await page.click('#moreBtn');
+  await page.click('#setBtn'); await page.click('#setMore');
   await page.waitForFunction(() => [...document.querySelectorAll('#moreGrid img')].some((i) => /mzstatic/.test(i.src)), null, { timeout: 15000 });
   await page.waitForTimeout(1500);
   const rutor = await page.$$eval('#moreGrid a', (as) => as.map((a) => ({ href: a.href, namn: a.textContent, ikon: a.querySelector('img').src })));
@@ -103,19 +103,14 @@ async function oppna({ offline = false, utanShare = false } = {}) {
   ok(rutor.every((r) => /mzstatic\.com/.test(r.ikon)), 'ikonerna är Apples');
   console.log('  ' + rutor.map((r) => r.namn).join(' · '));
   await page.screenshot({ path: out + `dela-${L}flerspel.png` });
-  // dela från menyn
   await page.click('#moreClose');
-  await page.click('#shareBtn');
-  await page.waitForTimeout(300);
-  const d1 = await page.evaluate(() => window.__delat);
-  ok(d1.length === 1 && d1[0].url === RATT, `📤 i menyn delar ${d1[0]?.url}`);
-  ok(/Add & Conquer/.test(d1[0]?.text || ''), `texten: «${d1[0]?.text}»`);
   // dela från inställningarna
-  await page.click('#setBtn');
+  if (await page.isHidden('#settings')) await page.click('#setBtn');
   await page.click('#setShare');
   await page.waitForTimeout(300);
   const d2 = await page.evaluate(() => window.__delat);
-  ok(d2.length === 2 && d2[1].url === RATT, `«Tipsa en kompis» i ⚙️ delar ${d2[1]?.url}`);
+  ok(d2.length === 1 && d2[0].url === RATT, `«Tipsa en kompis» i ⚙️ delar ${d2[0]?.url}`);
+  ok(/Add & Conquer/.test(d2[0]?.text || ''), `texten: «${d2[0]?.text}»`);
   await page.screenshot({ path: out + `dela-${L}installningar.png` });
   ok(!errs.length, 'inga fel i sidan' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await ctx.close();
@@ -137,7 +132,7 @@ async function oppna({ offline = false, utanShare = false } = {}) {
 // 3. Utan nät: reservlistan med appens egna ikoner
 {
   const { ctx, page, errs } = await oppna({ offline: true });
-  await page.click('#moreBtn');
+  await page.click('#setBtn'); await page.click('#setMore');
   await page.waitForTimeout(6500);
   const rutor = await page.$$eval('#moreGrid a', (as) => as.map((a) => ({ href: a.href, ikon: a.querySelector('img').getAttribute('src'), w: a.querySelector('img').naturalWidth })));
   ok(rutor.length >= 10, `offline visar reservlistan: ${rutor.length} spel`);
