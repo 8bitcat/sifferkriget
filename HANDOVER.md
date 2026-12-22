@@ -1,9 +1,18 @@
-# Överlämning – Crowd Runner (hette Add & Conquer), 22 dec 2026
+# Överlämning – Crowd Runner (hette Add & Conquer), 22 dec 2026 (avslutad)
 
 ## Läget nu
 - **App Store:** 1.2 bygge 13 är ute som «Add & Conquer». **1.3 «Crowd Runner: Math Gates War»** bygge 14 väntar på granskning sedan 22 dec 18:00 (inskick 04d2614b-b95c-4394-9525-464661b96e03). Den släpps automatiskt efter godkännande. Kolla läget med `node app/tools/asc-app.mjs status`.
 - **Självuppdatering:** 1.2.2 från `main` (sanddyner täcker inte längre vägen). Den har kvar det gamla namnet.
 - **Grenar:** `main` = det som ligger ute (1.2.x). `rel/1.3` = 1.3 med nytt namn, ny ikon och nya bilder.
+- **Inget pågår:** ingen vakt, inget bakgrundsjobb och inget eget jobb i byggkön eller grafikkortskön. Provservern är stoppad.
+- **Mappen står på grenen `rel/1.3`**, allt är committat och pushat.
+
+## Klart
+- Omritningen (1.2.1), sanddynsfelet (1.2.2) och 1.3 med namnbyte, appikon, startbild, 28 App Store-bilder och 12 medaljbilder. Tornet har fått KLAR.
+
+## Vad som väntar och på vad
+- **Apple:** granskningen av 1.3. Inget väntar på byggkön eller grafikkortet för 1.3.
+- «Mapp för implementerade rapporter» väcker en session här när Apple har svarat. Gör då stegen nedan.
 
 ## När Apple har godkänt 1.3 (gör i den här ordningen)
 1. `git checkout main && git merge rel/1.3`. Ta 1.3.0 i js/config.js vid konflikt.
@@ -22,6 +31,13 @@
 - AI-ljudet (gpu:53, job-000140) pausades av tornet 17 dec. När filerna finns: lägg dem i `audio/` + `js/ljudfiler.js` och kör `node tools/ljud-status0.mjs`.
 - Turkiska: Dubbla mynt heter «Çift Altın», medan andra paket säger «Jeton».
 - Namnen på bossrusning och titanuniformen på 13 språk är maskinöversatta och inte granskade.
+
+## Öppna frågor
+- Inga som stoppar något. Turkiskan och de ogranskade namnen ovan kan tas i en självuppdatering.
+
+## Bevis
+- BESLUT.md, avsnittet «1.3 – Crowd Runner»: val, prov, bygge och inskicks-id.
+- Loggar (bara lokalt): `Saved/bygg13.log`, `Saved/koll13.txt`, `Saved/gc13.log`, `Saved/skicka13.log` och `Saved/t13/`.
 
 ## Prov
 - `node tools/serve.mjs 8978`, sedan `bash tools/ui-efter.sh` (38 lägen), `node tools/omrit.mjs efter` (27 scener), `node tools/ui-koll.mjs` (405 rutor), `PORT=8978 node tools/dela-test.mjs`, `node tools/webkit-koll.mjs` och `node tools/fps.mjs`.
