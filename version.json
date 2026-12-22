@@ -1,6 +1,6 @@
 {
-  "version": "1.2.1",
-  "title": "New look: all graphics redrawn",
-  "zip": "app-paket/addconquer-1.2.1.zip",
-  "sha256": "d7e52cc231681a197df7d94abf1c1fd787267bcc1a07c3b040d04fc2c2cb28d8"
+  "version": "1.2.2",
+  "title": "Sand dunes no longer cover the road",
+  "zip": "app-paket/addconquer-1.2.2.zip",
+  "sha256": "b93367314d0135d966cc2afbd281c3acef1eb4618a66a0650282cb90eee5f02c"
 }
