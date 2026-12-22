@@ -33,13 +33,34 @@ Vapenlådor står på vägen – men de är inte gratis. Spring in i en och beta
 BESEGRA BOSSEN
 I slutet av varje bana väntar en jätte med klubba. Kom fram med tillräckligt mycket eldkraft, annars blir ni krossade.
 
-SEX PLATSER
-Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och in i en vulkan.
+ÅTTA PLATSER, TVÅ VÄRLDAR
+Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och in i en vulkan – och sedan vidare in i Titanens rike: Kristallgrottan och Molnriket.
 
 – Lätt att lära: ett finger, dra åt sidorna
 – Mynt och uppgraderingar: fler soldater, mer skada och snabbare eld
 – Fungerar utan nät, stående eller liggande
-– Inga annonser, inga köp, inga konton, ingen data samlas in
+– 130 banor med bossar, en krigsherre, en megarobot, Kristalljätten och Titanen
+– Dagliga uppdrag, 12 medaljer att samla och uniformer till armén
+– Topplista och prestationer i Game Center
+– Påminnelser när nästa bana väntar, om du vill
+– Inga annonser, inga konton, inga personuppgifter (bara anonym statistik). Frivilliga köp: Startpaketet, Uniformpaketet, Titanpaketet och Myntsäcken – allt annat tjänar du ihop genom att spela
+```
+
+**What's New** (max 4,000)
+```
+En ny värld: Titanens rike!
+– 30 nya banor (101–130) på två nya platser, Kristallgrottan och Molnriket
+– Två nya bossar: Kristalljätten och Titanen
+– Två nya vapen: Plasmakanonen och Blixtkastaren
+– Dagliga uppdrag med extra mynt
+– Nya lägen: Dagens strid (samma bana för alla), Ändlösa marschen och Bossrusning, med topplistor i Game Center
+– Dagens gåva, ett läger som arbetar medan du är borta, vapennivåer och en förmåga för befälhavaren
+– Matteläge med svårare tal för den som vill räkna mer
+– En samling med 12 medaljer, och Guldgardet för hela samlingen
+– Uniformer: nya färger på armén, som du tjänar ihop genom att spela
+– Butik: Startpaketet, Dubbla mynt, Uniformpaketet, Titanpaketet och Myntsäcken
+– Game Center: topplistor och prestationer
+– En ny guide som visar runt i menyn genom att du trycker på de riktiga knapparna
 ```
 
 **Keywords** (max 100)

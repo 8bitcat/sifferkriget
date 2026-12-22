@@ -8,3 +8,11 @@ app/node_modules/
 app/bilder/*-raw.png
 app/store/film/*.png
 app/store/skarmbilder/oversikt-*.png
+
+.vscode/
+
+server/.wrangler/
+server/.dev.vars
+
+tools/out/
+UPPDRAG.md

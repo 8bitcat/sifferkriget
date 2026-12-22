@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#a8bdd6">
 <title>Add &amp; Conquer</title>
+<link rel="stylesheet" href="css/platar.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
 </head>
@@ -14,41 +15,215 @@
 
 <div id="hud" class="dim">
   <div class="top">
+    <button id="pauseBtn" class="chip" aria-label="Pause">⏸</button>
     <div id="lvl" class="chip">1</div>
     <div class="prog"><i id="progBar"></i></div>
     <div class="chip">🪙 <span id="coins">0</span></div>
   </div>
   <div id="wpnBox" class="chip"><span id="wpn">🔫</span></div>
+  <button id="abil" class="abilhud" hidden><span id="abilIcon">💣</span><i id="abilRing"></i></button>
   <div id="banner"></div>
   <div id="bossBox" hidden><b data-t="boss">BOSS</b><div class="bar"><i id="bossBar"></i></div></div>
   <div id="count">0</div>
+  <div id="vignette"></div>
   <div id="floaters"></div>
+  <!-- 1.3 (m7): guiden i första banan, en ruta överst och en hand som pekar på porten -->
+  <div id="tip" hidden><p id="tipText"></p></div><b id="tipHand">👇</b>
 </div>
 
 <div id="menu" class="overlay" hidden>
+  <!-- 1.3 (rapporten u1): kortet ligger överst och slutar ovanför truppen. Vapnen fyra åt gången med pil, uppgraderingarna
+       visar vad nästa köp ger, och en rad med fyra knappar med text. Dela, Fler spel och Game Center ligger i ⚙️. -->
   <div class="card">
     <h1>ADD &amp; <span>CONQUER</span></h1>
-    <p class="sub" data-t="sub"></p>
-    <div class="row"><b id="menuLevel"></b><span>🪙 <b id="menuCoins">0</b></span></div>
+    <div class="row"><button id="mapBtn" class="mapbtn"><span class="mi">🗺️</span><span class="mt"><small data-t="map"></small><b id="menuLevel"></b></span><i>›</i></button><span class="coinchip">🪙 <b id="menuCoins">0</b></span></div>
     <div id="ups"></div>
-    <div class="wtitle" data-t="startWeapon"></div>
+    <div class="wtitle"><span data-t="startWeapon"></span><button id="abilBtn" class="abil" hidden></button></div>
     <div id="wpns"></div>
     <button id="play" class="btn" data-t="play">PLAY</button>
-    <p class="hint" data-t="hint"></p>
+    <!-- 1.3 utbyggnaderna: lägena (dagens strid, marschen, bossrusningen, matte, eventet) och lägret -->
+    <div id="modebar" class="modebar" hidden><button id="modesBtn" class="mb2">⚔️ <span data-t="modes"></span><em class="dot" id="modesDot" hidden></em></button>
+      <button id="campBtn" class="mb2">🏕️ <span data-t="camp"></span><em class="dot" id="campDot" hidden></em></button></div>
+    <div class="menubar four"><button id="misBtn" class="mb">📋<span data-t="missionsShort"></span><em class="nb" data-new="mis"></em><em class="cnt" id="misCnt"></em></button>
+      <button id="colBtn" class="mb">🎖️<span data-t="collection"></span><em class="nb" data-new="col"></em></button>
+      <button id="shopBtn" class="mb">🛒<span data-t="shop"></span><em class="nb" data-new="shop"></em></button>
+      <button id="setBtn" class="mb">⚙️<span data-t="menuMore"></span></button></div>
     <small id="ver"></small>
   </div>
 </div>
 
+<!-- inställningar: ljud, påminnelser, betygsätt (länk till App Store, aldrig Apples ruta från en knapp) -->
+<div id="settings" class="overlay" hidden>
+  <div class="card">
+    <h2>⚙️ <span data-t="settings"></span></h2>
+    <button id="swSound" class="sw"><span>🔊 <b data-t="sound"></b></span><i></i></button>
+    <button id="swNotis" class="sw" hidden><span>🔔 <b data-t="reminders"></b></span><i></i></button>
+    <a id="rateLink" class="sw link" target="_blank" rel="noopener"><span>⭐ <b data-t="rate"></b></span><i>›</i></a>
+    <button id="setShare" class="sw"><span>📤 <b data-t="share"></b></span><i>›</i></button>
+    <button id="setGuide" class="sw"><span>❓ <b data-t="guide"></b></span><i>›</i></button>
+    <button id="setMore" class="sw"><span>🎮 <b data-t="moreGames"></b></span><i>›</i></button>
+    <button id="gcBtn" class="sw" hidden><span>🏆 <b data-t="gc"></b></span><i>›</i></button>
+    <button id="setRestore" class="sw go"><span>↻ <b data-t="restore"></b></span><i>›</i></button>
+    <p id="setMsg" class="msg"></p>
+    <button id="setClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- guiden (grundregel 1c): skärmen tonas ner utom knappen spelaren ska trycka på (gHole), handen pekar på den.
+     Visas första gången, kan hoppas över och öppnas igen i ⚙️ -->
+<div id="guide" hidden>
+  <i id="gHole"></i><b id="gHand" hidden>👆</b>
+  <div class="gbox"><small id="gStep"></small><p id="gText"></p>
+    <div class="gbtns"><button id="gSkip" data-t="gSkip"></button><button id="gNext" class="btn"></button></div></div>
+</div>
+
+<!-- «Fler spel från 8bitcat»: listan kommer från appar.8bitcat.io/flerspel (js/flerspel8.js); js/more.js + img/more är reserven utan nät -->
+<div id="more" class="overlay" hidden>
+  <div class="card">
+    <h2>🎮 <span data-t="moreGames"></span></h2>
+    <p class="sub" data-t="moreTip"></p>
+    <div id="moreGrid"></div>
+    <button id="moreClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 dagens uppdrag -->
+<!-- 1.3 (s1, s3, s5, s8, s9) lägena -->
+<div id="modes" class="overlay" hidden>
+  <div class="card">
+    <h2>⚔️ <span data-t="modes"></span></h2>
+    <div id="modeList"></div>
+    <button id="swMath" class="sw"><span><span>🧮 <b data-t="mathMode"></b></span><small data-t="mathTip"></small></span><i></i></button>
+    <button id="modesClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+<!-- 1.3 (s4) lägret -->
+<div id="camp" class="overlay" hidden>
+  <div class="card">
+    <h2>🏕️ <span data-t="camp"></span></h2>
+    <p class="sub" data-t="campTip"></p>
+    <div id="campList"></div>
+    <p id="campReserve" class="sub"></p>
+    <button id="campClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+<!-- 1.3 (s2) dagliga gåvan -->
+<div id="gift" class="overlay" hidden>
+  <div class="card">
+    <h2>🎁 <span data-t="giftTitle"></span></h2>
+    <p id="giftSub" class="sub"></p>
+    <div id="giftDays" class="giftdays"></div>
+    <p id="giftWhat" class="giftwhat"></p>
+    <button id="giftTake" class="btn" data-t="giftTake"></button>
+  </div>
+</div>
+<!-- 1.3 (s7) vapennivåer -->
+<div id="wsheet" class="overlay" hidden>
+  <div class="card">
+    <h2 id="wsTitle"></h2>
+    <p id="wsStars" class="stars"></p>
+    <p id="wsText" class="sub"></p>
+    <button id="wsUp" class="btn"></button>
+    <button id="wsUse" class="btn ghost"></button>
+    <button id="wsClose" class="link2" data-t="close"></button>
+  </div>
+</div>
+
+<div id="missions" class="overlay" hidden>
+  <div class="card">
+    <h2>📋 <span data-t="missions"></span></h2>
+    <p class="sub" data-t="misTip"></p>
+    <div id="misList"></div>
+    <button id="misClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 samlingen: medaljer och uniformer -->
+<div id="collection" class="overlay" hidden>
+  <div class="card">
+    <div class="tabs"><button id="tabMed" class="tab on">🎖️ <span data-t="medals"></span></button><button id="tabSkin" class="tab">👕 <span data-t="uniforms"></span></button></div>
+    <p class="sub" id="colTip"></p>
+    <div id="colGrid"></div>
+    <button id="colClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.2 butiken (köp i appen) -->
+<div id="shop" class="overlay" hidden>
+  <div class="card">
+    <h2>🛒 <span data-t="shop"></span></h2>
+    <div id="shopList"></div>
+    <p id="shopMsg" class="msg"></p>
+    <button id="shopRestore" class="sw go"><span>↻ <b data-t="restore"></b></span><i>›</i></button>
+    <button id="shopClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<div id="map" class="overlay" hidden>
+  <div class="card">
+    <h2 data-t="map"></h2>
+    <p class="sub" data-t="mapTip"></p>
+    <p id="mapNext"></p>
+    <div id="mapLegend"></div>
+    <div id="mapGrid"></div>
+    <button id="mapClose" class="btn" data-t="close"></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten u2): paus under banan. Spelet pausar också av sig självt när appen går i bakgrunden -->
+<div id="pause" class="overlay" hidden>
+  <div class="card">
+    <h2>⏸ <span data-t="paused"></span></h2>
+    <p class="sub" id="pauseInfo"></p>
+    <button id="pResume" class="btn">▶ <span data-t="resume"></span></button>
+    <div class="pbtns"><button id="pRestart" class="mb">↺ <span data-t="restart"></span></button><button id="pQuit" class="mb" data-t="quit"></button></div>
+    <button id="pSound" class="sw"><span>🔊 <b data-t="sound"></b></span><i></i></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten u3): kort väg. «Försök igen» och «Nästa bana» startar direkt, och efter en förlust en knapp för
+     uppgraderingen som hjälper. «Meny» går tillbaka till menyn. -->
 <div id="result" class="overlay" hidden>
   <div class="card">
     <h2 id="resTitle"></h2>
     <p id="resText"></p>
+    <div id="resHelp" hidden><p id="resWhy"></p><button id="resBuy" class="buy"></button><button id="resShop" class="mb resmenu" hidden></button></div>
+    <button id="resShare" class="btn share" hidden></button>
     <button id="next" class="btn"></button>
+    <button id="resBoard" class="mb resmenu" hidden></button>
+    <button id="resMenu" class="mb resmenu" data-t="menuBack"></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten u4): spelets egen notisfråga. Bara «Ja» öppnar iOS-rutan -->
+<div id="notisAsk" class="overlay" hidden>
+  <div class="card">
+    <div class="bell">🔔</div>
+    <h2 data-t="notisTitle"></h2>
+    <p class="sub" data-t="notisText"></p>
+    <button id="nYes" class="btn" data-t="notisYes"></button>
+    <button id="nLater" class="mb resmenu" data-t="notisLater"></button>
+  </div>
+</div>
+
+<!-- 1.3 (rapporten p7): Startpaketet som erbjudande en gång efter första bossen, 48 timmar med extra mynt -->
+<div id="offer" class="overlay" hidden>
+  <div class="card">
+    <div class="bell">🎁</div>
+    <h2 data-t="offerTitle"></h2>
+    <p class="sub" data-t="offerSub"></p>
+    <div class="prod best"><em class="bestb">⏳ <span id="offerTime"></span></em><span class="ic">🎁</span><div><b data-t="ip_startpaket"></b><small id="offerText"></small></div></div>
+    <button id="offerBuy" class="btn"></button>
+    <button id="offerLater" class="mb resmenu" data-t="notisLater"></button>
   </div>
 </div>
 
 <div id="loading" class="overlay"><div class="card"><h1>ADD &amp; <span>CONQUER</span></h1><div class="prog big"><i id="loadBar"></i></div></div></div>
 
+<!-- anonym statistik till stats.8bitcat.io (main.js startar den) -->
+<script src="js/stats8.js"></script>
+<!-- Fler spel + dela-länken (App Store), kopierad oförändrad från appar-8bitcat/klient -->
+<script src="js/flerspel8.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
