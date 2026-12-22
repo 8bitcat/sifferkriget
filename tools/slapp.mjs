@@ -23,5 +23,7 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+// repot tillhör 8bitcat: pusha med det kontots gh-inloggning, utan att byta aktivt konto (andra sessioner använder det)
+const KONTO = '!f(){ echo username=8bitcat; echo "password=$(gh auth token -u 8bitcat)"; }; f';
+git('-c', 'credential.helper=', '-c', `credential.helper=${KONTO}`, 'push', '-q', 'origin', 'main', `v${V}`);
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);
