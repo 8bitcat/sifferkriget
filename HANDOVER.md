@@ -3,6 +3,12 @@
 Uppdraget kom från Kontrolltornet: Carls 41 val i apprapporten 17 dec. Svara tornet vid varje milstolpe och börja varje svar
 med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och skriv dem i BESLUT.md.
 
+## Omritningen (22 dec 2026)
+- **1.2 bygge 13 är ute** (READY_FOR_SALE) och händelsen «Titanens rike öppnar» är publicerad. Texten under «Läget nu» är från 17 dec.
+- **1.2.1** är omritningen av all grafik och går ut som självuppdatering från `main`. Detaljer i BESLUT.md. Före och efter: https://kingensdator.taildec823.ts.net/rapport/sifferkriget-omritning/
+- Prov: starta `node tools/serve.mjs 8978`, sedan `bash tools/ui-efter.sh`, `node tools/omrit.mjs efter`, `node tools/ui-koll.mjs`, `node tools/fps.mjs`.
+- **Kvar till nästa appversion:** nya App Store-bilder och appikon i den nya grafiken.
+
 ## Läget nu
 - **1.2 bygge 13 är INSKICKAD** 17 dec 02:37: inskick `290e8a20-581e-4163-8ec5-51be4f60a21e`, WAITING_FOR_REVIEW, AFTER_APPROVAL
   (släpps själv efter godkännande). I samma inskick: alla fem köpen (dubbla, myntsack, startpaket, titanpaket, uniformer).

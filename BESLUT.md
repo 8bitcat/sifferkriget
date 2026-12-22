@@ -162,3 +162,14 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
   - **Inskick 290e8a20-581e-4163-8ec5-51be4f60a21e:** versionen + de fem köpen (dubbla, myntsack, startpaket, titanpaket, uniformer), alla WAITING_FOR_REVIEW. Inget namnbyte.
   - Händelsen fick 409 (deepLink krävs). Rekommenderat val: länken går till spelets sida https://8bitcat.github.io/sifferkriget/, eftersom appen saknar eget URL-schema och ett schema kräver ett nytt bygge. Händelsen skickades i ett eget inskick (d109af15), så att den inte stoppar appen. `asc-app.mjs skicka --utan-handelse` hoppar över händelserna.
   - APPLE-FEL avbockad: Kina otillgänglig (appen och köpen), inga framhävda köp, GC koppla före skicka, alla GC-bilder COMPLETE, iPad 13"-bilder finns (en+sv), ljudrättningen status 0 är med, och bygget är VALID med Carl INSTALLED.
+
+## Omritningen 22 dec 2026 (1.2.1, självuppdatering)
+- Uppdrag från Kontrolltornet: rita om all grafik enligt OMRITNING.md. Stilen är spelets egen: fasad låg-poly med ljus uppifrån vänster, utan svarta konturer.
+- **Modeller:** alla 70 är omritade i Blender-kod (`art/build_models.py`) med fasade kanter, inbakad skugga och lysande ytor. Nytt är stolpar och marksaker för varje plats.
+- **Banan:** himmel och horisont per plats, ny väg, mark, vatten och lava, portar med pilar och sken, etiketter med ikoner, skott och partiklar (`js/gfx.js`, `js/themes.js`).
+- **Ikoner:** inga emojier längre. `js/icons.js` ritar alla ikoner i samma stil, både i menyerna och i banan.
+- **Gränssnittet:** kort, knappar och rutor är slipade plattor (`tools/platar.mjs` skriver `css/platar.css`).
+- **Rättat på vägen:** sifferrutan över truppen var för hög (klassen `up` krockade med uppgraderingskorten), bosslisten låg över vapenrutan, och Stäng i Butiken hamnade utanför skärmen på små telefoner.
+- **Prestanda:** truppens skugga kastas av en enkel figur, och det som ligger i dimman ritas inte. Bildtiden på datorn är ungefär densamma som förut (3,4–4,5 ms mot 2,5–5,4 ms med 400 soldater).
+- **Prov:** prov13 38/38, omrit 27/27, ui-koll 405 rutor på 15 språk och tre skärmar utan fel, i18n-koll, ljud-status0, dela-test och boten bana 1–30. Tre lägen i prov13 föll redan före omritningen, eftersom testet klickade på eventraden. Testet är rättat.
+- **Rekommenderat val:** släpps som självuppdatering, eftersom 1.2 är ute och ingen version granskas. App Store-bilderna och appikonen byts i nästa appversion.
