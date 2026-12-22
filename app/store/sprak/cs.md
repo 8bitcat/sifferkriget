@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på tjeckiska
+# Crowd Runner – App Store-sidan på tjeckiska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Vyber správné brány, znásob svou jednotku a prostřílej se červenými arm�
 ```
 Tvoje jednotka běží po cestě. Před vámi jsou dvě brány. Na jedné stojí +8, na druhé −3. Snadné. Pak přijde ×2 proti +20 a za tebou čtyřicet vojáků … teď musíš přemýšlet.
 
-ADD & CONQUER je rychlá armádní hra, ve které každá brána přepočítá tvou jednotku.
+CROWD RUNNER je rychlá armádní hra, ve které každá brána přepočítá tvou jednotku.
 
 VYBÍREJ BRÁNY
 Modré brány přičítají a násobí, červené odčítají a dělí. Tví vojáci střílejí sami – a každý zásah do brány ji vylepší. Vypumpuj bránu +1, nebo střílej do −5, dokud se nezmění na plus.
@@ -48,19 +48,12 @@ Bojuj nad městem, pouští, džunglí a zasněženými horami, přes mořský m
 
 **What's New** (max 4,000)
 ```
-Nový svět: Titánova říše!
-– 30 nových úrovní (101–130) na dvou nových místech, v Křišťálové jeskyni a Říši oblaků
-– Dva noví bossové: Křišťálový obr a Titán
-– Dvě nové zbraně: plazmové dělo a bleskomet
-– Denní mise s mincemi navíc
-– Nové režimy: Denní bitva (stejná úroveň pro všechny), Nekonečný pochod a Útok bossů, se žebříčky v Game Center
-– Denní dárek, tábor, který pracuje, i když jsi pryč, úrovně zbraní a schopnost velitele
-– Matematický režim s těžšími čísly pro ty, kdo rádi počítají
-– Sbírka 12 medailí a za celou sbírku Zlatá garda
-– Uniformy: nové barvy pro tvou armádu, které získáš hraním
-– Obchod: Startovní balíček, Dvojité mince, Balíček uniforem, Titánský balíček a Pytel mincí
-– Game Center: žebříčky a úspěchy
-– Nový průvodce, který tě provede menu tak, že klepáš na skutečná tlačítka
+Nový vzhled a nové jméno: Add & Conquer je teď Crowd Runner!
+– Veškerá grafika je překreslená: vojáci, bossové, zbraně i všech osm míst
+– Nové ikony a přehlednější nabídky
+– Nová ikona aplikace
+– Obchod a další seznamy se vejdou i na menší telefony
+– Tvoje úrovně, mince a nákupy zůstávají
 ```
 
 **Keywords** (max 100)

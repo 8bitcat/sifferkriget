@@ -214,7 +214,7 @@ function showMore(from) {
 async function share(msgEl) {
   sfx.init(); sfx.tick();
   const klarat = (save.best || 1) - 1, text = klarat > 0 ? t('shareText', { n: klarat }) : t('shareText0');
-  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
+  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Crowd Runner' }) : 'avbruten';
   if (r === 'delad') stat('delad');
   if (r === 'kopierad' && msgEl) { msgEl.textContent = t('shareCopied'); setTimeout(() => { if (msgEl.textContent === t('shareCopied')) msgEl.textContent = msgEl.id === 'ver' ? 'v' + VERSION : ''; }, 2500); }
 }
@@ -770,7 +770,7 @@ async function delaResultat(n) {
     const blob = await delningsbild(n), file = new File([blob], 'add-and-conquer.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${url}` }); stat('delad_bild'); return; }
   } catch (e) { if (/abort|cancel/i.test(String(e?.name || e?.message))) return; }
-  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Add & Conquer' }) : 'avbruten';
+  const r = window.flerspel8?.dela ? await window.flerspel8.dela({ id: APP_ID, text, titel: 'Crowd Runner' }) : 'avbruten';
   if (r === 'delad') stat('delad');
 }
 window.__sk.delbild = n => delningsbild(n);   // för proven
@@ -805,7 +805,7 @@ function delningsbild(n) {
   }
   // texten överst, med mörk kant så att den läses mot himlen
   const T = (s, y, px, col) => { x.__kant = true; x.lineWidth = px * .16; x.strokeStyle = 'rgba(12,30,66,.85)'; x.fillStyle = col; skrivText(x, s, 540, y, px, 1000); };
-  T('ADD & CONQUER', 118, 78, '#fff');
+  T('CROWD RUNNER', 118, 78, '#fff');
   T(`📅 ${t('mode_daily')} · ${new Date().toLocaleDateString(LANG === 'en' ? 'en-US' : LANG, { day: 'numeric', month: 'long' })}`, 190, 42, '#ffd54a');
   T(tal(n), 408, 210, '#fff'); T(t('dailyImg'), 492, 56, '#fff'); T(t('dailyImg2'), 560, 40, '#e4f1ff');
   return new Promise(r => c.toBlob(r, 'image/png'));

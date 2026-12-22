@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på polska
+# Crowd Runner – App Store-sidan på polska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Wybieraj dobre bramy, mnóż oddział i przebijaj się przez czerwone armie. Wym
 ```
 Twój oddział biegnie drogą. Przed wami dwie bramy. Na jednej +8, na drugiej −3. Łatwizna. Potem ×2 kontra +20, a za tobą czterdziestu żołnierzy… teraz trzeba pomyśleć.
 
-ADD & CONQUER to szybka gra z armią, w której każda brama przelicza twoje oddziały.
+CROWD RUNNER to szybka gra z armią, w której każda brama przelicza twoje oddziały.
 
 WYBIERAJ BRAMY
 Niebieskie bramy dodają i mnożą, czerwone odejmują i dzielą. Twoi żołnierze strzelają sami – a każdy strzał w bramę ją ulepsza. Podbij +1 albo strzelaj w −5, aż zmieni się w plus.
@@ -48,19 +48,12 @@ Walcz nad miastem, na pustyni, w dżungli, w ośnieżonych górach, na moście n
 
 **What's New** (max 4,000)
 ```
-Nowy świat: Królestwo Tytana!
-– 30 nowych poziomów (101–130) w dwóch nowych miejscach: Kryształowej Jaskini i Królestwie Chmur
-– Dwóch nowych bossów: Kryształowy Olbrzym i Tytan
-– Dwie nowe bronie: Działo plazmowe i Miotacz błyskawic
-– Codzienne misje z dodatkowymi monetami
-– Nowe tryby: Bitwa dnia (ten sam poziom dla wszystkich), Niekończący się marsz i Szturm bossów, z rankingami w Game Center
-– Prezent dnia, obóz, który pracuje, gdy cię nie ma, poziomy broni i zdolność dowódcy
-– Tryb matematyczny z trudniejszymi liczbami dla tych, którzy lubią liczyć
-– Kolekcja 12 medali, a za komplet Złota Gwardia
-– Mundury: nowe kolory dla twojej armii, zdobywane w grze
-– Sklep: Pakiet startowy, Podwójne monety, Pakiet mundurów, Pakiet Tytana i Worek monet
-– Game Center: rankingi i osiągnięcia
-– Nowy poradnik, który oprowadza po menu – dotykasz prawdziwych przycisków
+Nowy wygląd i nowa nazwa: Add & Conquer to teraz Crowd Runner!
+– Cała grafika narysowana od nowa: żołnierze, bossowie, broń i wszystkie osiem miejsc
+– Nowe ikony i czytelniejsze menu
+– Nowa ikona aplikacji
+– Sklep i inne listy mieszczą się na mniejszych telefonach
+– Twoje poziomy, monety i zakupy zostają
 ```
 
 **Keywords** (max 100)

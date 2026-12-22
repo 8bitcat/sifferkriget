@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på norska (bokmål)
+# Crowd Runner – App Store-sidan på norska (bokmål)
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Velg riktige porter, gang opp troppen og skyt deg gjennom røde hærer. Ofre sol
 ```
 Troppen din løper nedover veien. Foran dere: to porter. Den ene sier +8, den andre −3. Lett. Så kommer ×2 mot +20, med førti soldater bak deg … nå må du tenke.
 
-ADD & CONQUER er et raskt hærspill der hver port regner om troppen.
+CROWD RUNNER er et raskt hærspill der hver port regner om troppen.
 
 VELG PORTENE
 Blå porter legger til og ganger, røde trekker fra og deler. Soldatene skyter selv – og hvert skudd som treffer en port, gjør den bedre. Pump opp en +1, eller skyt på en −5 til den blir pluss.
@@ -48,19 +48,12 @@ Kjemp over byen, gjennom ørkenen, jungelen, snøfjellene, over en havbro og inn
 
 **What's New** (max 4,000)
 ```
-En ny verden: Titanens rike!
-– 30 nye baner (101–130) på to nye steder, Krystallgrotten og Skyriket
-– To nye bosser: Krystallkjempen og Titanen
-– To nye våpen: Plasmakanonen og Lynkasteren
-– Daglige oppdrag med ekstra mynter
-– Nye moduser: Dagens slag (samme bane for alle), Den endeløse marsjen og Bossrush, med topplister i Game Center
-– Dagens gave, en leir som jobber mens du er borte, våpennivåer og en evne for kommandanten
-– Mattemodus med vanskeligere tall for den som vil regne mer
-– En samling med 12 medaljer, og Gullgarden for hele samlingen
-– Uniformer: nye farger på hæren, som du tjener deg opp ved å spille
-– Butikk: Startpakken, Doble mynter, Uniformpakken, Titanpakken og Myntsekken
-– Game Center: topplister og prestasjoner
-– En ny guide som viser deg rundt i menyen ved at du trykker på de ekte knappene
+Nytt utseende og nytt navn: Add & Conquer heter nå Crowd Runner!
+– All grafikk er tegnet på nytt: soldatene, bossene, våpnene og alle åtte steder
+– Nye ikoner og tydeligere menyer
+– Nytt appikon
+– Butikken og andre lister får plass på mindre telefoner
+– Banene, myntene og kjøpene dine er der fortsatt
 ```
 
 **Keywords** (max 100)

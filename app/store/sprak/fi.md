@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på finska
+# Crowd Runner – App Store-sidan på finska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Valitse oikeat portit, moninkertaista joukkosi ja ammu tiesi punaisten armeijoid
 ```
 Joukkosi juoksee tietä pitkin. Edessä on kaksi porttia. Toisessa lukee +8, toisessa −3. Helppoa. Sitten tulee ×2 vastaan +20, ja takanasi on neljäkymmentä sotilasta … nyt pitää miettiä.
 
-ADD & CONQUER on vauhdikas armeijapeli, jossa jokainen portti laskee joukkosi uudelleen.
+CROWD RUNNER on vauhdikas armeijapeli, jossa jokainen portti laskee joukkosi uudelleen.
 
 VALITSE PORTIT
 Siniset portit lisäävät ja kertovat, punaiset vähentävät ja jakavat. Sotilaasi ampuvat itse – ja jokainen porttiin osuva laukaus parantaa sitä. Kasvata +1-porttia tai ammu −5-porttia, kunnes siitä tulee plus.
@@ -48,19 +48,12 @@ Taistele kaupungin yllä, aavikon, viidakon ja lumisten vuorten halki, merisilla
 
 **What's New** (max 4,000)
 ```
-Uusi maailma: Titaanin valtakunta!
-– 30 uutta tasoa (101–130) kahdessa uudessa paikassa, Kristalliluolassa ja Pilvivaltakunnassa
-– Kaksi uutta pomoa: Kristallijätti ja Titaani
-– Kaksi uutta asetta: plasmatykki ja salamanheitin
-– Päivän tehtävät, joista saa lisäkolikoita
-– Uudet pelitilat: Päivän taistelu (sama taso kaikille), Loputon marssi ja Pomoryntäys, ja tulostaulut Game Centerissä
-– Päivän lahja, leiri, joka tekee työtä poissa ollessasi, aseiden tasot ja komentajan kyky
-– Matikkatila vaikeammilla luvuilla niille, jotka haluavat laskea enemmän
-– 12 mitalin kokoelma ja koko sarjasta Kultakaarti
-– Univormut: uusia värejä armeijallesi, ansaitaan pelaamalla
-– Kauppa: Aloituspaketti, Tuplakolikot, Univormupaketti, Titaanipaketti ja Kolikkosäkki
-– Game Center: tulostaulut ja saavutukset
-– Uusi opas, joka esittelee valikon niin, että napautat oikeita painikkeita
+Uusi ulkoasu ja uusi nimi: Add & Conquer on nyt Crowd Runner!
+– Kaikki grafiikka on piirretty uudelleen: sotilaat, pomot, aseet ja kaikki kahdeksan paikkaa
+– Uudet kuvakkeet ja selkeämmät valikot
+– Uusi sovelluskuvake
+– Kauppa ja muut listat mahtuvat nyt pienempiin puhelimiin
+– Tasosi, kolikkosi ja ostoksesi ovat tallessa
 ```
 
 **Keywords** (max 100)

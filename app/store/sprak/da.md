@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på danska
+# Crowd Runner – App Store-sidan på danska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Vælg de rigtige porte, gang din trop op og skyd dig gennem røde hære. Byt sol
 ```
 Din trop løber ned ad vejen. Foran jer: to porte. På den ene står +8, på den anden −3. Nemt. Så kommer ×2 mod +20, med fyrre soldater bag dig … nu skal du tænke.
 
-ADD & CONQUER er et hurtigt hærløb, hvor hver port regner din trop om.
+CROWD RUNNER er et hurtigt hærløb, hvor hver port regner din trop om.
 
 VÆLG DINE PORTE
 Blå porte lægger til og ganger, røde porte trækker fra og dividerer. Dine soldater skyder selv – og hvert skud, der rammer en port, gør den bedre. Pump en +1 op, eller skyd på en −5, til den bliver plus.
@@ -48,22 +48,15 @@ Kæmp over byen, gennem ørkenen, junglen, snedækkede bjerge, over en havbro og
 
 **What's New** (max 4,000)
 ```
-En ny verden: Titanens rige!
-– 30 nye baner (101–130) på to nye steder, Krystalgrotten og Skyriget
-– To nye bosser: Krystalkæmpen og Titanen
-– To nye våben: Plasmakanonen og Lynkasteren
-– Daglige missioner med ekstra mønter
-– Nye tilstande: Dagens kamp (samme bane for alle), Den endeløse march og Bossræs, med ranglister i Game Center
-– Dagens gave, en lejr, der arbejder, mens du er væk, våbenniveauer og en evne til kommandøren
-– Regnetilstand med sværere tal for dem, der vil regne mere
-– En samling med 12 medaljer, og Guldgarden for hele samlingen
-– Uniformer: nye farver til din hær, som du tjener ved at spille
-– Butik: Startpakken, Dobbelte mønter, Uniformpakken, Titanpakken og Møntsækken
-– Game Center: ranglister og præstationer
-– En ny guide, der viser dig rundt i menuen, mens du trykker på de rigtige knapper
+Nyt udseende og nyt navn: Add & Conquer hedder nu Crowd Runner!
+– Al grafik er tegnet på ny: soldaterne, bosserne, våbnene og alle otte steder
+– Nye ikoner og tydeligere menuer
+– Nyt appikon
+– Butikken og andre lister passer nu til mindre telefoner
+– Dine baner, mønter og køb er bevaret
 ```
 
 **Keywords** (max 100)
 ```
-matematik,regne,soldater,porte,krig,skyde,tropper,tal,gange,runner,løber,våben,strategi,spil,plus
+matematik,regne,soldater,porte,krig,skyde,tropper,tal,gange,løber,våben,strategi,spil,plus,conquer
 ```

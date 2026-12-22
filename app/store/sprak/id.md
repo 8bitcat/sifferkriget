@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på indonesiska
+# Crowd Runner – App Store-sidan på indonesiska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Pilih gerbang yang tepat, gandakan pasukanmu, dan tembus pasukan merah. Tukar pr
 ```
 Pasukanmu berlari di jalan. Di depan: dua gerbang. Satu bertuliskan +8, satunya −3. Gampang. Lalu muncul ×2 lawan +20, dengan empat puluh prajurit di belakangmu… sekarang kamu harus berpikir.
 
-ADD & CONQUER adalah game lari pasukan yang cepat, di mana setiap gerbang menghitung ulang pasukanmu.
+CROWD RUNNER adalah game lari pasukan yang cepat, di mana setiap gerbang menghitung ulang pasukanmu.
 
 PILIH GERBANGMU
 Gerbang biru menambah dan mengalikan, gerbang merah mengurangi dan membagi. Prajuritmu menembak sendiri – dan setiap tembakan yang mengenai gerbang membuatnya lebih baik. Naikkan +1, atau tembak −5 sampai berubah jadi plus.
@@ -48,22 +48,15 @@ Bertempur di atas kota, melintasi gurun, hutan rimba, pegunungan bersalju, jemba
 
 **What's New** (max 4,000)
 ```
-Dunia baru: Kerajaan Titan!
-– 30 level baru (101–130) di dua tempat baru, Gua Kristal dan Kerajaan Awan
-– Dua bos baru: Raksasa Kristal dan Titan
-– Dua senjata baru: Meriam Plasma dan Pelontar Petir
-– Misi harian dengan koin bonus
-– Mode baru: Pertempuran Harian (level yang sama untuk semua), Mars Tanpa Akhir, dan Serbuan Bos, dengan papan peringkat Game Center
-– Hadiah harian, kamp yang bekerja saat kamu pergi, level senjata, dan kemampuan komandan
-– Mode Matematika dengan angka yang lebih sulit untuk yang suka berhitung
-– Koleksi 12 medali, dan Pengawal Emas untuk set lengkap
-– Seragam: warna baru untuk pasukanmu, didapat dengan bermain
-– Toko: Paket Pemula, Koin Ganda, Paket Seragam, Paket Titan, dan Kantong Koin
-– Game Center: papan peringkat dan pencapaian
-– Panduan baru yang mengajakmu keliling menu dengan mengetuk tombol yang sebenarnya
+Tampilan baru dan nama baru: Add & Conquer kini bernama Crowd Runner!
+– Semua grafis digambar ulang: prajurit, bos, senjata, dan kedelapan tempat
+– Ikon baru dan menu yang lebih jelas
+– Ikon aplikasi baru
+– Toko dan daftar lain kini muat di ponsel kecil
+– Level, koin, dan pembelianmu tetap ada
 ```
 
 **Keywords** (max 100)
 ```
-matematika,hitung,angka,tentara,gerbang,perang,tembak,perkalian,senjata,strategi,runner,asah otak
+matematika,hitung,angka,tentara,gerbang,perang,tembak,perkalian,senjata,strategi,asah otak,conquer
 ```

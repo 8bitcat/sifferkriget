@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på brasiliansk portugisiska
+# Crowd Runner – App Store-sidan på brasiliansk portugisiska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Escolha os portões certos, multiplique sua tropa e atravesse exércitos vermelh
 ```
 Sua tropa corre pela estrada. À frente: dois portões. Um diz +8, o outro −3. Fácil. Depois vem ×2 contra +20, com quarenta soldados atrás de você… agora você precisa pensar.
 
-ADD & CONQUER é um jogo de corrida com exército, rápido, em que cada portão faz contas com as suas tropas.
+CROWD RUNNER é um jogo de corrida com exército, rápido, em que cada portão faz contas com as suas tropas.
 
 ESCOLHA OS PORTÕES
 Portões azuis somam e multiplicam, portões vermelhos subtraem e dividem. Seus soldados atiram sozinhos – e cada tiro que acerta um portão o deixa melhor. Turbine um +1, ou atire num −5 até ele virar positivo.
@@ -48,22 +48,15 @@ Lute sobre a cidade, pelo deserto, pela selva, pelas montanhas nevadas, por uma 
 
 **What's New** (max 4,000)
 ```
-Um novo mundo: o Reino do Titã!
-– 30 fases novas (101–130) em dois lugares novos, a Caverna de Cristal e o Reino das Nuvens
-– Dois chefes novos: o Gigante de Cristal e o Titã
-– Duas armas novas: o Canhão de Plasma e o Lançador de Raios
-– Missões diárias com moedas de bônus
-– Modos novos: Batalha do dia (a mesma fase para todos), Marcha sem fim e Desafio dos chefes, com rankings no Game Center
-– Um presente do dia, um acampamento que trabalha enquanto você está fora, níveis de armas e uma habilidade para o comandante
-– Modo matemática com números mais difíceis para quem gosta de calcular
-– Uma coleção de 12 medalhas, e a Guarda Dourada para a coleção completa
-– Uniformes: novas cores para o seu exército, conquistadas jogando
-– Loja: Pacote Inicial, Moedas em dobro, Pacote de Uniformes, Pacote Titã e Saco de Moedas
-– Game Center: rankings e conquistas
-– Um guia novo que mostra o menu deixando você tocar nos botões de verdade
+Novo visual e novo nome: Add & Conquer agora se chama Crowd Runner!
+– Todos os gráficos redesenhados: soldados, chefes, armas e os oito lugares
+– Novos ícones e menus mais claros
+– Novo ícone do app
+– A loja e outras listas agora cabem em celulares menores
+– Suas fases, moedas e compras continuam lá
 ```
 
 **Keywords** (max 100)
 ```
-matemática,exército,portões,guerra,tiro,tropa,números,multiplicar,boss,armas,estratégia,corrida
+matemática,exército,portões,guerra,tiro,tropa,números,multiplicar,boss,armas,estratégia,corrida,add
 ```

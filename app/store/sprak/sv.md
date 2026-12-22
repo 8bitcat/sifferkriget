@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på svenska
+# Crowd Runner – App Store-sidan på svenska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Välj rätt portar, multiplicera truppen och skjut dig igenom röda arméer. Off
 ```
 Din trupp springer längs vägen. Framför er: två portar. Den ena säger +8, den andra −3. Lätt. Sedan kommer ×2 mot +20, med fyrtio soldater bakom dig … nu måste du tänka.
 
-ADD & CONQUER är ett snabbt arméspel där varje port räknar om truppen.
+CROWD RUNNER är ett snabbt arméspel där varje port räknar om truppen.
 
 VÄLJ PORTARNA
 Blå portar lägger till och multiplicerar, röda drar ifrån och delar. Soldaterna skjuter själva – och varje skott som träffar en port gör den bättre. Pumpa upp en +1, eller skjut på en −5 tills den blir plus.
@@ -48,22 +48,15 @@ Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och i
 
 **What's New** (max 4,000)
 ```
-En ny värld: Titanens rike!
-– 30 nya banor (101–130) på två nya platser, Kristallgrottan och Molnriket
-– Två nya bossar: Kristalljätten och Titanen
-– Två nya vapen: Plasmakanonen och Blixtkastaren
-– Dagliga uppdrag med extra mynt
-– Nya lägen: Dagens strid (samma bana för alla), Ändlösa marschen och Bossrusning, med topplistor i Game Center
-– Dagens gåva, ett läger som arbetar medan du är borta, vapennivåer och en förmåga för befälhavaren
-– Matteläge med svårare tal för den som vill räkna mer
-– En samling med 12 medaljer, och Guldgardet för hela samlingen
-– Uniformer: nya färger på armén, som du tjänar ihop genom att spela
-– Butik: Startpaketet, Dubbla mynt, Uniformpaketet, Titanpaketet och Myntsäcken
-– Game Center: topplistor och prestationer
-– En ny guide som visar runt i menyn genom att du trycker på de riktiga knapparna
+Nytt utseende och nytt namn: Add & Conquer heter nu Crowd Runner!
+– All grafik är omritad: soldaterna, bossarna, vapnen och alla åtta platser
+– Nya ikoner och tydligare menyer
+– Ny appikon
+– Butiken och andra listor får plats på mindre telefoner
+– Dina banor, mynt och köp finns kvar
 ```
 
 **Keywords** (max 100)
 ```
-matte,räkna,armé,soldater,portar,krig,skjuta,trupp,siffror,multiplicera,boss,vapen,strategi,spel
+matte,räkna,armé,soldater,portar,krig,skjuta,trupp,siffror,multiplicera,boss,vapen,strategi,spel,add
 ```

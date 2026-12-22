@@ -99,7 +99,7 @@ async function oppna({ offline = false, utanShare = false } = {}) {
   const rutor = await page.$$eval('#moreGrid a', (as) => as.map((a) => ({ href: a.href, namn: a.textContent, ikon: a.querySelector('img').src })));
   ok(rutor.length >= 5, `Fler spel visar ${rutor.length} spel från servern`);
   ok(rutor.every((r) => r.href.startsWith('https://apps.apple.com/')), 'alla rutor länkar till apps.apple.com');
-  ok(!rutor.some((r) => /id6844266864/.test(r.href) || /Add & Conquer/.test(r.namn)), 'Add & Conquer själv är inte med');
+  ok(!rutor.some((r) => /id6844266864/.test(r.href) || /Add & Conquer|Crowd Runner: Math/.test(r.namn)), 'Add & Conquer själv är inte med');
   ok(rutor.every((r) => /mzstatic\.com/.test(r.ikon)), 'ikonerna är Apples');
   console.log('  ' + rutor.map((r) => r.namn).join(' · '));
   await page.screenshot({ path: out + `dela-${L}flerspel.png` });
@@ -110,7 +110,7 @@ async function oppna({ offline = false, utanShare = false } = {}) {
   await page.waitForTimeout(300);
   const d2 = await page.evaluate(() => window.__delat);
   ok(d2.length === 1 && d2[0].url === RATT, `«Tipsa en kompis» i ⚙️ delar ${d2[0]?.url}`);
-  ok(/Add & Conquer/.test(d2[0]?.text || ''), `texten: «${d2[0]?.text}»`);
+  ok(/Crowd Runner/.test(d2[0]?.text || ''), `texten: «${d2[0]?.text}»`);
   await page.screenshot({ path: out + `dela-${L}installningar.png` });
   ok(!errs.length, 'inga fel i sidan' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await ctx.close();

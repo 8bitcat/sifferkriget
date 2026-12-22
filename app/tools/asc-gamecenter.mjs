@@ -4,7 +4,7 @@
 //   node app/tools/asc-gamecenter.mjs lage              Game Center, topplistan och prestationerna
 //   node app/tools/asc-gamecenter.mjs skapa             slå på Game Center och skapa/uppdatera topplistan, prestationerna, texterna
 //   node app/tools/asc-gamecenter.mjs bilder [mapp]     prestationsbilderna (<id>.png 1024×1024, standard app/store/gamecenter,
-//                                                       ritade av gamecenter-bilder.py); klara hoppas över, --om byter alla
+//                                                       ritade av gamecenter-bilder.mjs); klara hoppas över, --om byter alla
 //   node app/tools/asc-gamecenter.mjs koppla <version>  Game Center på appversionen + topplistan/prestationerna med i inskicket
 // Id:na här och i js/config.js (MEDALS gc, GC_BOARD) måste vara samma. Ett vendorIdentifier kan aldrig återanvändas.
 import fs from 'fs';

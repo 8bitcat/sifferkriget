@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på tyska
+# Crowd Runner – App Store-sidan på tyska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Wähle die richtigen Tore, vervielfache deine Truppe und schieß dich durch rote
 ```
 Deine Truppe rennt die Straße entlang. Vor euch: zwei Tore. Auf dem einen steht +8, auf dem anderen −3. Einfach. Dann kommt ×2 gegen +20, mit vierzig Soldaten hinter dir … jetzt musst du nachdenken.
 
-ADD & CONQUER ist ein schnelles Armee-Laufspiel, in dem jedes Tor deine Truppe neu berechnet.
+CROWD RUNNER ist ein schnelles Armee-Laufspiel, in dem jedes Tor deine Truppe neu berechnet.
 
 WÄHLE DEINE TORE
 Blaue Tore addieren und multiplizieren, rote Tore subtrahieren und teilen. Deine Soldaten schießen von selbst – und jeder Treffer auf ein Tor macht es besser. Pump ein +1 auf oder schieß auf ein −5, bis es zum Plus wird.
@@ -48,22 +48,15 @@ Kämpf über der Stadt, durch die Wüste, den Dschungel, verschneite Berge, übe
 
 **What's New** (max 4,000)
 ```
-Eine neue Welt: das Titanenreich!
-– 30 neue Level (101–130) an zwei neuen Orten, der Kristallhöhle und dem Wolkenreich
-– Zwei neue Bosse: der Kristallriese und der Titan
-– Zwei neue Waffen: die Plasmakanone und der Blitzwerfer
-– Tagesmissionen mit Bonusmünzen
-– Neue Modi: Tageskampf (dasselbe Level für alle), Endloser Marsch und Boss-Ansturm, mit Bestenlisten im Game Center
-– Ein Tagesgeschenk, ein Lager, das arbeitet, während du weg bist, Waffenstufen und eine Fähigkeit für den Befehlshaber
-– Mathe-Modus mit schwereren Zahlen für alle, die gern rechnen
-– Eine Sammlung mit 12 Medaillen und die Goldene Garde für das komplette Set
-– Uniformen: neue Farben für deine Armee, die du beim Spielen verdienst
-– Shop: Starterpaket, Doppelte Münzen, Uniformpaket, Titanenpaket und Münzbeutel
-– Game Center: Bestenlisten und Erfolge
-– Eine neue Anleitung, die dich durchs Menü führt, indem du die echten Knöpfe antippst
+Neuer Look und neuer Name: Add & Conquer heißt jetzt Crowd Runner!
+– Die gesamte Grafik ist neu gezeichnet: Soldaten, Bosse, Waffen und alle acht Orte
+– Neue Symbole und übersichtlichere Menüs
+– Neues App-Symbol
+– Der Shop und andere Listen passen jetzt auf kleinere Handys
+– Deine Level, Münzen und Käufe bleiben erhalten
 ```
 
 **Keywords** (max 100)
 ```
-mathe,rechnen,soldaten,tore,krieg,schießen,truppe,zahlen,multiplizieren,läufer,runner,waffen,spiel
+mathe,rechnen,soldaten,tore,krieg,schießen,truppe,zahlen,multiplizieren,läufer,waffen,spiel,conquer
 ```

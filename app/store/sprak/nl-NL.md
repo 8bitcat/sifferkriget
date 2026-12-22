@@ -1,8 +1,8 @@
-# Add & Conquer – App Store-sidan på nederländska
+# Crowd Runner – App Store-sidan på nederländska
 
 **Name** (max 30)
 ```
-Add & Conquer
+Crowd Runner: Math Gates War
 ```
 
 **Subtitle** (max 30)
@@ -19,7 +19,7 @@ Kies de juiste poorten, vermenigvuldig je troepen en schiet je door rode legers.
 ```
 Je troep rent over de weg. Voor je: twee poorten. Op de ene staat +8, op de andere −3. Makkelijk. Dan komt ×2 tegen +20, met veertig soldaten achter je … nu moet je nadenken.
 
-ADD & CONQUER is een snelle legerrunner waarin elke poort je troepen opnieuw berekent.
+CROWD RUNNER is een snelle legerrunner waarin elke poort je troepen opnieuw berekent.
 
 KIES JE POORTEN
 Blauwe poorten tellen op en vermenigvuldigen, rode poorten trekken af en delen. Je soldaten schieten zelf – en elk schot dat een poort raakt, maakt hem beter. Pomp een +1 op, of schiet op een −5 tot hij een plus wordt.
@@ -48,22 +48,15 @@ Vecht boven de stad, door de woestijn, de jungle, besneeuwde bergen, over een oc
 
 **What's New** (max 4,000)
 ```
-Een nieuwe wereld: het Titanenrijk!
-– 30 nieuwe levels (101–130) op twee nieuwe plekken, de Kristalgrot en het Wolkenrijk
-– Twee nieuwe bosses: de Kristalreus en de Titan
-– Twee nieuwe wapens: het plasmakanon en de bliksemwerper
-– Dagelijkse missies met bonusmunten
-– Nieuwe modi: Dagelijkse strijd (hetzelfde level voor iedereen), Eindeloze mars en Bossrush, met ranglijsten in Game Center
-– Een dagelijks cadeau, een kamp dat werkt terwijl je weg bent, wapenniveaus en een vaardigheid voor de bevelhebber
-– Rekenmodus met moeilijkere getallen voor wie graag rekent
-– Een verzameling van 12 medailles, en de Gouden Garde voor de complete set
-– Uniformen: nieuwe kleuren voor je leger, verdiend door te spelen
-– Winkel: Starterspakket, Dubbele munten, Uniformpakket, Titanpakket en Zak munten
-– Game Center: ranglijsten en prestaties
-– Een nieuwe uitleg die je door het menu leidt doordat je op de echte knoppen tikt
+Nieuw uiterlijk en nieuwe naam: Add & Conquer heet nu Crowd Runner!
+– Alle graphics zijn opnieuw getekend: soldaten, bazen, wapens en alle acht plekken
+– Nieuwe pictogrammen en duidelijkere menu's
+– Nieuw app-icoon
+– De winkel en andere lijsten passen nu op kleinere telefoons
+– Je levels, munten en aankopen zijn er nog
 ```
 
 **Keywords** (max 100)
 ```
-rekenen,wiskunde,soldaten,poorten,oorlog,schieten,troepen,getallen,sommen,runner,wapens,strategie
+rekenen,wiskunde,soldaten,poorten,oorlog,schieten,troepen,getallen,sommen,wapens,strategie,conquer
 ```

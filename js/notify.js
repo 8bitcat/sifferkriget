@@ -30,7 +30,7 @@ export function plan(s, now = Date.now()) {
   // 1.2 (E6): den som slutar spela får höra om nya världen och det nya i spelet, en gång per version (s.news)
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: s.news ? t('nWorld') : t('nBack3', { n: s.level }) });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17), body: s.news ? t('nBack3', { n: s.level }) : t('nBack7') });
-  for (const n of out) { n.t = allowed(n.t); n.title = 'Add & Conquer'; }
+  for (const n of out) { n.t = allowed(n.t); n.title = 'Crowd Runner'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(n); } }
   return keep.filter(n => n.t > now + H && n.t < now + 10 * DAY).sort((a, b) => a.t - b.t);

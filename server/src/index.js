@@ -81,7 +81,7 @@ async function skickaPush(env, token, body, typ = 'tillbaka') {
       authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': 'tillbaka', 'content-type': 'application/json',
     },
-    body: JSON.stringify({ aps: { alert: { title: 'Add & Conquer', body }, sound: 'default' }, typ }),
+    body: JSON.stringify({ aps: { alert: { title: 'Crowd Runner', body }, sound: 'default' }, typ }),
   });
   if (r.status === 200) return { status: 200 };
   const f = await r.json().catch(() => ({}));
