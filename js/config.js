@@ -1,5 +1,5 @@
 // SIFFERKRIGET — spelets siffror samlade på ett ställe.
-export const VERSION = '1.2.1';
+export const VERSION = '1.2.2';
 // spelet på webben (GitHub Pages från main): självuppdateringens version.json och paket ligger här (js/appupdate.js)
 export const WEB = 'https://8bitcat.github.io/sifferkriget/';
 
