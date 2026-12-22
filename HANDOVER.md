@@ -7,7 +7,12 @@ med «Nu: … · Nästa: …». Fråga inte Carl. Ta de rekommenderade valen och
 - **1.2 bygge 13 är ute** (READY_FOR_SALE) och händelsen «Titanens rike öppnar» är publicerad. Texten under «Läget nu» är från 17 dec.
 - **1.2.1** är omritningen av all grafik och går ut som självuppdatering från `main`. Detaljer i BESLUT.md. Före och efter: https://kingensdator.taildec823.ts.net/rapport/sifferkriget-omritning/
 - Prov: starta `node tools/serve.mjs 8978`, sedan `bash tools/ui-efter.sh`, `node tools/omrit.mjs efter`, `node tools/ui-koll.mjs`, `node tools/fps.mjs`.
-- **Kvar till nästa appversion:** nya App Store-bilder och appikon i den nya grafiken.
+- **Läge 22 dec:** 1.2.1 är publicerad från `main` (paketets sha256 kontrollerad) och rapporterad till «Mapp för implementerade rapporter», som tar emot för App Store-läget. Inget pågår.
+- **Nästa steg, i nästa appversion** (App Store visar fortfarande den gamla grafiken):
+  1. Ta nya App Store-bilder i den nya grafiken (en + sv, 7 iPhone + 7 iPad) och ladda upp med `node app/tools/asc-app.mjs bilder --om`.
+  2. Rita om appikonen i samma stil. Den kräver ett nytt bygge hemma (`ios-linux/bygg.sh`).
+  3. Kolla den nya grafiken på en riktig iPhone, helst en äldre. Den är bara provad i Chromium och WebKit på datorn.
+- **Nya självuppdateringar:** `node tools/slapp.mjs <version> "…"` på `main`. Skriptet pushar som 8bitcat utan att byta aktivt gh-konto.
 
 ## Läget nu
 - **1.2 bygge 13 är INSKICKAD** 17 dec 02:37: inskick `290e8a20-581e-4163-8ec5-51be4f60a21e`, WAITING_FOR_REVIEW, AFTER_APPROVAL
