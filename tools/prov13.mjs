@@ -53,18 +53,18 @@ const LAGEN = {
   gavahamtad: { save: { ...SPELARE, gava: 'igar6' }, gor: async p => { await p.waitForTimeout(600); await p.click('#giftTake'); await p.waitForTimeout(300);
     const r = await p.evaluate(() => ({ s: window.__sk.save.skins, g: window.__sk.save.gava })); if (!r.s.includes('veteran')) throw new Error('ingen Veteran dag 7: ' + JSON.stringify(r)); } },
   vapen: { save: { ...SPELARE, parts: 4 }, gor: async p => { await p.click('#wpns .wp.on'); } },
-  dagens: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow'); await spring(p, 2.5); } },
-  dagensvinst: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow'); await spring(p, 0.6);
+  dagens: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:not(.ev)'); await spring(p, 2.5); } },
+  dagensvinst: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:not(.ev)'); await spring(p, 0.6);
     await p.evaluate(() => { const g = window.__sk.G.game; g.n = 412; for (const o of g.objs) o.used = o.dead = 1; g.z = g.lv.finishZ + 2; }); await spring(p, 3.6);
     if (await p.isHidden('#resShare')) throw new Error('ingen dela-knapp'); } },
   delbild: { save: SPELARE, gor: async p => { const b64 = await p.evaluate(async () => { const b = await window.__sk.delbild(412); const r = new FileReader(); return await new Promise(ok => { r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); }); });
     fs.writeFileSync(out + 'p13-delbild-bild.png', Buffer.from(b64, 'base64')); } },
-  marschen: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2)'); await spring(p, 0.6);
+  marschen: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2 of :not(.ev))'); await spring(p, 0.6);
     await p.evaluate(() => { const g = window.__sk.G.game; g.n = 150; for (const o of g.objs) o.used = o.dead = 1; g.z = g.lv.finishZ + 2; }); await spring(p, 4.2);
     const r = await p.evaluate(() => ({ st: window.__sk.G.mode?.stage, n: window.__sk.G.game.n, m: window.__sk.G.mode?.meter })); console.log('  marschen:', JSON.stringify(r)); if (r.st !== 2) throw new Error('ingen etapp 2'); } },
-  marschslut: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2)'); await spring(p, 0.6);
+  marschslut: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(2 of :not(.ev))'); await spring(p, 0.6);
     await p.evaluate(() => { const g = window.__sk.G.game; g.z = g.lv.finishZ * 0.6; g.n = 0; g.lastHit = 'army'; }); await spring(p, 2.4); } },
-  rusning: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(3)'); await spring(p, 2.0);
+  rusning: { save: SPELARE, gor: async p => { await p.click('#modesBtn'); await p.click('#modeList .moderow:nth-child(3 of :not(.ev))'); await spring(p, 2.0);
     const r = await p.evaluate(() => ({ k: window.__sk.G.game.kind, l: window.__sk.G.game.level, list: window.__sk.G.mode.list })); console.log('  rusning:', JSON.stringify(r)); if (r.k === 'normal') throw new Error('ingen boss'); } },
   eventbana: { save: SPELARE, gor: async p => { await p.evaluate(() => { window.__eventTest = true; }); await p.click('#modesBtn'); await p.click('#modeList .moderow.ev'); await spring(p, 3.0);
     const x5 = await p.evaluate(() => window.__sk.G.game.objs.some(o => o.kind === 'gate' && o.op === 'x' && o.v === 5)); console.log('  ×5-port:', x5); } },

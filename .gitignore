@@ -13,3 +13,6 @@ app/store/skarmbilder/oversikt-*.png
 
 server/.wrangler/
 server/.dev.vars
+
+tools/out/
+UPPDRAG.md

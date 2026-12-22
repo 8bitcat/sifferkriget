@@ -921,7 +921,7 @@ function hud(g) {
   // 1.3 (a10): siffran studsar och blinkar grönt eller rött när antalet ändras
   if (G.lastN != null && g.n !== G.lastN && performance.now() - (G.pulseT || 0) > 160) {
     G.pulseT = performance.now(); const up = g.n > G.lastN;
-    pill.classList.remove('up', 'down'); void pill.offsetWidth; pill.classList.add(up ? 'up' : 'down');
+    pill.classList.remove('opp', 'ner'); void pill.offsetWidth; pill.classList.add(up ? 'opp' : 'ner');
   }
   G.lastN = g.n;
   pill.classList.toggle('low', g.n < 5);
