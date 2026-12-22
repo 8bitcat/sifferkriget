@@ -380,6 +380,31 @@ async function lagesrad() {
   rad.namn = l.attributes.name; fs.writeFileSync(fil, JSON.stringify(d, null, 1));
 }
 
-const K = { rensabilder, lagesrad, koll, info, version, bilder, granskning, film, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
+// sista kollen före inskick: Kina av, bygge kopplat, släpp efter godkännande och alla egna bilder COMPLETE. Fel = exit 1.
+async function fore() {
+  const app = await appen(), v = await versionAv(app), fel = [];
+  const av = await call('GET', `/v1/apps/${app.id}/appAvailabilityV2`);
+  const t = await alla(`/v2/appAvailabilities/${av.data.id}/territoryAvailabilities?limit=200&include=territory`);
+  const kina = t.find((x) => x.relationships?.territory?.data?.id === 'CHN');
+  const pa = t.filter((x) => x.attributes.available).length;
+  console.log(`länder: ${pa} av ${t.length}, Kina: ${kina ? kina.attributes.available : 'saknas i listan'}`);
+  if (!pa) fel.push('inga länder'); if (kina?.attributes.available) fel.push('Kina är på');
+  const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
+  console.log(`version ${v.attributes.versionString}, bygge ${b?.data?.attributes.version}, ${v.attributes.releaseType}`);
+  if (!b?.data) fel.push('inget bygge'); if (v.attributes.releaseType !== 'AFTER_APPROVAL') fel.push('släpps inte automatiskt');
+  for (const l of await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)) for (const s of await alla(`/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets`)) {
+    const b = await alla(`/v1/appScreenshotSets/${s.id}/appScreenshots`), ok = b.filter((x) => x.attributes.assetDeliveryState?.state === 'COMPLETE').length;
+    console.log(`${l.attributes.locale} ${s.attributes.screenshotDisplayType}: ${ok}/${b.length} COMPLETE`); if (ok !== b.length || !ok) fel.push(`${l.attributes.locale} bilder`);
+  }
+  if (fel.length) { console.log('✗ ' + fel.join(', ')); process.exit(1); }
+  console.log('✓ klart för inskick');
+}
+async function status() {
+  const app = await appen(), v = await versionAv(app);
+  console.log(`version ${v.attributes.versionString}: ${v.attributes.appStoreState}`);
+  for (const r of await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`)) if (r.attributes.state !== 'COMPLETE') console.log(`inskick ${r.id}: ${r.attributes.state} ${r.attributes.submittedDate}`);
+}
+
+const K = { fore, status, rensabilder, lagesrad, koll, info, version, bilder, granskning, film, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

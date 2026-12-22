@@ -184,3 +184,5 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - **Namnbytet går inte ut som självuppdatering före godkännandet.** Då skulle telefonen säga Crowd Runner medan butiken säger Add & Conquer.
 - **Prov:** ui-efter 38/38, omrit 27/27, ui-koll 405 rutor utan fel, i18n-koll, ljud-status0, dela-test och webkit-koll. Likhetskoll: högst 1 % mot åtta av mina andra spel. Inte provat på en riktig iPhone.
 - **Grundreglerna:** avbockade som i 1.2. Avvikelse som finns kvar: ljudet är syntetiserat i koden, eftersom AI-ljudet (gpu:53) är pausat.
+- **Inskickad:** 1.3 bygge 14, inskick 04d2614b-b95c-4394-9525-464661b96e03, WAITING_FOR_REVIEW 22 dec 18:00. AFTER_APPROVAL, 174 länder, Kina av. Bygget är IN_BETA_TESTING i TestFlight. Köpen är oförändrade och redan godkända.
+- **APPLE-FEL.md:** inskickskoll 0 fel. Varningen om iPad är kollad: 7 iPad-bilder finns på en-US och sv.

@@ -1,7 +1,7 @@
 # Överlämning – Crowd Runner (hette Add & Conquer), 22 dec 2026
 
 ## Läget nu
-- **App Store:** 1.2 bygge 13 är ute som «Add & Conquer». **1.3 «Crowd Runner: Math Gates War»** är nästa version. Bygge och inskicks-id står i BESLUT.md under «1.3 – Crowd Runner».
+- **App Store:** 1.2 bygge 13 är ute som «Add & Conquer». **1.3 «Crowd Runner: Math Gates War»** bygge 14 väntar på granskning sedan 22 dec 18:00 (inskick 04d2614b-b95c-4394-9525-464661b96e03). Den släpps automatiskt efter godkännande. Kolla läget med `node app/tools/asc-app.mjs status`.
 - **Självuppdatering:** 1.2.2 från `main` (sanddyner täcker inte längre vägen). Den har kvar det gamla namnet.
 - **Grenar:** `main` = det som ligger ute (1.2.x). `rel/1.3` = 1.3 med nytt namn, ny ikon och nya bilder.
 
@@ -32,6 +32,7 @@
 - Bygget: `jobb.mjs ny --ko bygg …` och sedan
   `MSYS_NO_PATHCONV=1 node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/sifferkriget/ios-linux/bygg.sh sk <version>`.
   Efter VALID: `node tools/asc-testflight.mjs --bundle io.eightbitcat.sifferkriget` från `D:\GamesProjects\mobilfabriken\app`.
+- Före inskick: `node app/tools/asc-app.mjs fore` (Kina, bygge, bilder, automatiskt släpp).
 - Efter ett namnbyte: kör `node app/tools/asc-app.mjs lagesrad` före bygget, annars jämför inskickskoll med det gamla butiksnamnet.
 - `asc-app.mjs` och `asc-gamecenter.mjs` väntar själva när Apple svarar 429.
 - `slapp.mjs` pushar som 8bitcat utan att byta aktivt gh-konto.
