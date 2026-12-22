@@ -11,10 +11,12 @@ import { startPush, pushSync } from './push.js';
 import { MORE } from './more.js';
 import { startaAppuppdatering, vidAppinfo, appinfo } from './appupdate.js';
 import * as MD from './modes.js';
+import { lyssna, rita, skrivText } from './icons.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
   gcSignIn, gcApp, gcScore, gcShow, gcSync, gcPost } from './meta.js';
 
 translatePage();
+lyssna();   // tecknen i texterna (🪙, 🔒 …) visas som spelets egna ritade ikoner
 const place = l => t('p_' + themeFor(l).id), wname = w => t('w_' + w.id);
 const KIND = { boss: { icon: '💀', name: 'boss', near: 'bossNear' }, big: { icon: '👹', name: 'bigBoss', near: 'bigNear' }, mega: { icon: '🤖', name: 'megaBoss', near: 'megaNear' },
   kristall: { icon: '💎', name: 'crystalBoss', near: 'crystalNear' }, titan: { icon: '👑', name: 'titanBoss', near: 'titanNear' } };
@@ -314,7 +316,7 @@ function renderCollection() {
     for (const sk of SKINS) {
       const have = skinOwned(save, sk), b = document.createElement('button');
       b.className = 'sk' + (save.skin === sk.id ? ' on' : '') + (have ? '' : ' lock');
-      b.innerHTML = `<i class="sw8" style="background:linear-gradient(${sk.main} 55%, ${sk.dark} 55%)"></i><b>${t('sk_' + sk.id)}</b>` +
+      b.innerHTML = `<span>${sk.icon}</span><b>${t('sk_' + sk.id)}</b>` +
         (have ? `<em>${save.skin === sk.id ? t('wearing') : t('wear')}</em>` : `<small>🔒 ${howText(sk)}</small>${sk.how.iap || sk.pack ? `<em class="kop">🛒 ${t('buy')}</em>` : ''}`);
       b.onclick = () => {
         if (!have) { if (sk.how.iap || sk.pack) { $('collection').hidden = true; showShop('uniform'); } return; }
@@ -774,29 +776,38 @@ async function delaResultat(n) {
 window.__sk.delbild = n => delningsbild(n);   // för proven
 function delningsbild(n) {
   const c = document.createElement('canvas'); c.width = c.height = 1080;
-  const x = c.getContext('2d'), F = (w, px) => `${w} ${px}px system-ui,-apple-system,"Segoe UI",sans-serif`;
-  const sky = x.createLinearGradient(0, 0, 0, 1080); sky.addColorStop(0, '#1d3c72'); sky.addColorStop(1, '#0c1830');
+  const x = c.getContext('2d'); x.textAlign = 'center'; x.lineJoin = 'round';
+  const poly = (col, ...q) => { x.fillStyle = col; x.beginPath(); q.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.fill(); };
+  // himmel med solstrålar i samma kantiga stil som spelet
+  const sky = x.createLinearGradient(0, 0, 0, 700); sky.addColorStop(0, '#1c4f9c'); sky.addColorStop(1, '#8fd0ff');
   x.fillStyle = sky; x.fillRect(0, 0, 1080, 1080);
-  x.fillStyle = '#5c5249'; x.beginPath(); x.moveTo(420, 600); x.lineTo(660, 600); x.lineTo(1080, 1080); x.lineTo(0, 1080); x.fill();
-  x.fillStyle = '#e8dcc4'; for (let i = 0; i < 5; i++) { const y = 640 + i * 90, w = 6 + i * 3; x.fillRect(540 - w / 2, y, w, 40 + i * 8); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + .1; poly('rgba(255,255,255,.08)', [540, 420], [540 + Math.cos(a) * 1100, 420 + Math.sin(a) * 1100], [540 + Math.cos(a + .26) * 1100, 420 + Math.sin(a + .26) * 1100]); }
+  // berg och mark
+  poly('#5f86b8', [0, 640], [150, 520], [290, 610], [420, 540], [540, 640]); poly('#7ba2cf', [150, 520], [200, 560], [120, 570]); poly('#5f86b8', [540, 640], [700, 530], [820, 600], [960, 500], [1080, 610], [1080, 660]); poly('#7ba2cf', [960, 500], [1010, 560], [930, 556]);
+  x.fillStyle = '#5da84c'; x.fillRect(0, 634, 1080, 446); poly('#4b9340', [0, 634], [300, 634], [0, 860]); poly('#6cba58', [1080, 634], [800, 634], [1080, 900]);
+  // vägen
+  poly('#dfe6ee', [404, 634], [676, 634], [1110, 1080], [-30, 1080]); poly('#5a6070', [424, 634], [656, 634], [1050, 1080], [30, 1080]); poly('#656c7d', [424, 634], [540, 634], [540, 1080], [30, 1080]);
+  for (let i = 0; i < 5; i++) { const y = 660 + i * 84, w = 5 + i * 3; poly('#fff3c8', [540 - w, y], [540 + w, y], [540 + w * 1.25, y + 42 + i * 6], [540 - w * 1.25, y + 42 + i * 6]); }
   // en blå ×3-port längre fram
-  x.fillStyle = '#2a86ee'; x.fillRect(452, 610, 176, 64); x.fillStyle = '#fff'; x.font = F(900, 50); x.textAlign = 'center'; x.fillText('×3', 540, 660);
+  poly('#1f58ad', [440, 606], [640, 606], [640, 684], [440, 684]); poly('#3f93f5', [446, 612], [634, 612], [634, 678], [446, 678]); poly('#6fb4ff', [446, 612], [634, 612], [446, 640]);
+  for (const q of [430, 634]) { poly('#e6eaf0', [q, 596], [q + 16, 596], [q + 16, 700], [q, 700]); poly('#ffe27a', [q + 8, 582], [q + 18, 594], [q + 8, 604], [q - 2, 594]); }
+  x.fillStyle = '#fff'; x.font = '900 54px system-ui,-apple-system,sans-serif'; x.fillText('×3', 540, 664);
   // armén: blå soldater i en solros-formation, fler ju fler som kom fram
   const k = Math.min(170, Math.max(14, Math.round(Math.sqrt(n) * 7))), pts = [];
   for (let i = 0; i < k; i++) { const a = i * 2.39996, r = 21 * Math.sqrt(i); pts.push([540 + Math.cos(a) * r * 1.7, 905 + Math.sin(a) * r * 0.55]); }
   pts.sort((a, b) => a[1] - b[1]);
+  const skin = skinById(save.skin);
   for (const [px, py] of pts) {
-    x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(px, py + 18, 15, 6, 0, 0, 7); x.fill();
-    x.fillStyle = '#1f4f8f'; x.fillRect(px - 10, py - 4, 20, 22);
-    x.fillStyle = '#2f7fe0'; x.beginPath(); x.arc(px, py - 10, 13, 0, 7); x.fill();
-    x.fillStyle = '#7fb8ff'; x.beginPath(); x.arc(px - 4, py - 15, 4, 0, 7); x.fill();
+    x.fillStyle = 'rgba(20,16,40,.28)'; x.beginPath(); x.ellipse(px + 3, py + 20, 17, 7, 0, 0, 7); x.fill();
+    x.fillStyle = skin.dark; x.fillRect(px - 9, py + 6, 7, 14); x.fillRect(px + 2, py + 6, 7, 14);
+    x.fillStyle = '#8a7a55'; x.fillRect(px - 11, py - 4, 22, 14); x.fillStyle = '#e8dcc0'; x.fillRect(px - 11, py - 6, 22, 5);
+    rita(x, skin.icon, px, py - 13, 34);
   }
-  x.fillStyle = '#fff'; x.font = F(900, 66); x.fillText('ADD & CONQUER', 540, 118);
-  x.fillStyle = '#ffd54a'; x.font = F(800, 42);
-  x.fillText(`📅 ${t('mode_daily')} · ${new Date().toLocaleDateString(LANG === 'en' ? 'en-US' : LANG, { day: 'numeric', month: 'long' })}`, 540, 190);
-  x.fillStyle = '#fff'; x.font = F(900, 200); x.fillText(tal(n), 540, 420);
-  x.font = F(800, 56); x.fillText(t('dailyImg'), 540, 500);
-  x.fillStyle = '#cfe3ff'; x.font = F(700, 40); x.fillText(t('dailyImg2'), 540, 565);
+  // texten överst, med mörk kant så att den läses mot himlen
+  const T = (s, y, px, col) => { x.__kant = true; x.lineWidth = px * .16; x.strokeStyle = 'rgba(12,30,66,.85)'; x.fillStyle = col; skrivText(x, s, 540, y, px, 1000); };
+  T('ADD & CONQUER', 118, 78, '#fff');
+  T(`📅 ${t('mode_daily')} · ${new Date().toLocaleDateString(LANG === 'en' ? 'en-US' : LANG, { day: 'numeric', month: 'long' })}`, 190, 42, '#ffd54a');
+  T(tal(n), 408, 210, '#fff'); T(t('dailyImg'), 492, 56, '#fff'); T(t('dailyImg2'), 560, 40, '#e4f1ff');
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 

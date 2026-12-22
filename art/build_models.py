@@ -17,7 +17,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_helpers.py"
 def soldier(name, main, dark, seed, gun_on=True):
     red = gun_on
     skin, boot, sula = "#f2c49c", "#3a3029", "#1d1a1c"
-    pack, packd = ("#4a3a34", "#332824") if red else ("#8a7a55", "#6a5c3e")
+    pack, packd = ("#4a3a34", "#332824") if red else ("#80603e", "#5e4530")
     ljus = mix(main, "#ffffff", 0.35)
     b = B(seed)
     if not red:     # kanternas färg (cbox) räknas också till uniformen
@@ -33,9 +33,9 @@ def soldier(name, main, dark, seed, gun_on=True):
     for x in (-0.075, 0.075):
         b.add("box", pack, scale=(0.09, 0.05, 0.075), loc=(x, -0.145, 0.45), vary=0.03)
     # ryggsäck med liggunderlag överst (det man ser mest)
-    b.cbox(pack, (0.25, 0.13, 0.22), loc=(0, 0.17, 0.49), bev=0.035, vary=0.03)
+    b.cbox(pack, (0.22, 0.12, 0.22), loc=(0, 0.165, 0.49), bev=0.035, vary=0.03)
     b.add("box", packd, scale=(0.2, 0.03, 0.09), loc=(0, 0.24, 0.45), vary=0.03)
-    b.add("cyl", "#b5483a" if red else "#e8dcc0", seg=6, r1=0.048, depth=0.3, loc=(0, 0.18, 0.635), rot=(0, math.pi / 2, 0), center=True, vary=0.03)
+    b.add("cyl", "#8a3a30" if red else "#cdb985", seg=6, r1=0.042, depth=0.26, loc=(0, 0.18, 0.635), rot=(0, math.pi / 2, 0), center=True, vary=0.03)
     # huvud och hjälm
     b.dome(skin, (0.165, 0.16, 0.17), loc=(0, -0.012, 0.765), sub=2, lo=-1, hi=0.3, vary=0.02)
     b.dome(main, (0.222, 0.232, 0.19), loc=(0, 0.012, 0.8), sub=2, lo=-0.12, vary=0.03, top=mix(main, "#ffffff", 0.16))

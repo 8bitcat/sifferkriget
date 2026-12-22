@@ -300,3 +300,6 @@ h2 { margin: 0 0 8px; font-size: 30px; }
 #count.shield { box-shadow: 0 0 0 4px #4fd1ff, 0 0 18px #4fd1ff; }
 .btn.share { background: #3a9a4a; box-shadow: 0 4px 0 #22612c; margin-bottom: 8px; }
 .btn.share[hidden], #resBoard[hidden], #next[hidden] { display: none; }
+
+/* ---------- omritningen 2026-12-22: egna ikoner (js/icons.js) ---------- */
+.ik { width: 1.18em; height: 1.18em; vertical-align: -.24em; display: inline-block; flex: none; overflow: visible; pointer-events: none; }

@@ -1,5 +1,5 @@
 // Före/efter-bilder av omritningen i 390×844:  node tools/omrit.mjs <fore|efter> [scen …] [--port 8977]
-// → tools/out/omritning/<scen>-<fore|efter>.png. Delas upp på tre flikar samtidigt.
+// → tools/out/omritning/<scen>-<fore|efter>.png. Delas upp på fyra flikar samtidigt.
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import fs from 'node:fs';
 const { chromium } = createRequire(new URL('./_npm/', import.meta.url))('playwright');
 const a = process.argv.slice(2), tag = a[0], pi = a.indexOf('--port'), PORT = pi > 0 ? a[pi + 1] : '8978';
@@ -36,4 +36,4 @@ async function arb() {
   }
   await c.close();
 }
-await Promise.all([arb(), arb(), arb()]); await br.close(); process.exit(fel ? 1 : 0);
+await Promise.all([arb(), arb(), arb(), arb()]); await br.close(); process.exit(fel ? 1 : 0);

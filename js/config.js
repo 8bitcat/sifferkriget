@@ -39,21 +39,22 @@ export const UPGRADES = [
 // vapnen: hittas i vapenlådor på vägen (skjut sönder lådan), och sparas så att man kan börja med dem.
 //   rate = skott per sekund gånger, dmg = skada per kula, pellets = kulor per skott, spread = spridning (radianer),
 //   speed/range = kulans fart och räckvidd, pierce = hur många saker en kula går igenom, splash = sprängradie
+// icon = spelets egna ritade ikoner (js/icons.js), inte emojier
 export const WEAPONS = [
-  { id: 'gevar', name: 'Gevär', icon: '🔫', tier: 0, from: 1, rate: 1, dmg: 1, pellets: 1, spread: 0, speed: 48, range: 34, pierce: 1, splash: 0,
+  { id: 'gevar', name: 'Gevär', icon: '\ue001', tier: 0, from: 1, rate: 1, dmg: 1, pellets: 1, spread: 0, speed: 48, range: 34, pierce: 1, splash: 0,
     bullet: { col: '#fff27a', w: 0.13, l: 1.2 } },
-  { id: 'kulspruta', name: 'Kulspruta', icon: '🎯', tier: 1, from: 1, rate: 2.3, dmg: 0.62, pellets: 1, spread: 0.04, speed: 56, range: 34, pierce: 1, splash: 0,
+  { id: 'kulspruta', name: 'Kulspruta', icon: '\ue002', tier: 1, from: 1, rate: 2.3, dmg: 0.62, pellets: 1, spread: 0.04, speed: 56, range: 34, pierce: 1, splash: 0,
     bullet: { col: '#ffc23a', w: 0.1, l: 1.0 } },
-  { id: 'hagel', name: 'Hagelgevär', icon: '💥', tier: 2, from: 3, rate: 0.55, dmg: 0.62, pellets: 5, spread: 0.2, speed: 44, range: 22, pierce: 1, splash: 0,
+  { id: 'hagel', name: 'Hagelgevär', icon: '\ue003', tier: 2, from: 3, rate: 0.55, dmg: 0.62, pellets: 5, spread: 0.2, speed: 44, range: 22, pierce: 1, splash: 0,
     bullet: { col: '#ffe9b0', w: 0.11, l: 0.5 } },
-  { id: 'raket', name: 'Raketgevär', icon: '🚀', tier: 3, from: 5, rate: 0.24, dmg: 6.5, pellets: 1, spread: 0, speed: 30, range: 40, pierce: 1, splash: 2.6,
+  { id: 'raket', name: 'Raketgevär', icon: '\ue004', tier: 3, from: 5, rate: 0.24, dmg: 6.5, pellets: 1, spread: 0, speed: 30, range: 40, pierce: 1, splash: 2.6,
     bullet: { col: '#ff6a2a', w: 0.28, l: 0.9 } },
-  { id: 'laser', name: 'Laser', icon: '⚡', tier: 4, from: 8, rate: 1.15, dmg: 1.45, pellets: 1, spread: 0, speed: 90, range: 40, pierce: 3, splash: 0,
+  { id: 'laser', name: 'Laser', icon: '\ue005', tier: 4, from: 8, rate: 1.15, dmg: 1.45, pellets: 1, spread: 0, speed: 90, range: 40, pierce: 3, splash: 0,
     bullet: { col: '#3ff0ff', w: 0.08, l: 3.0 } },
   // 1.2: Plasmakanonen (violetta klot som spricker) och Blixtkastaren (värld 2, går igenom fem saker)
-  { id: 'plasma', name: 'Plasmakanon', icon: '🔮', tier: 5, from: 30, rate: 0.85, dmg: 2.3, pellets: 1, spread: 0.02, speed: 60, range: 38, pierce: 2, splash: 1.4,
+  { id: 'plasma', name: 'Plasmakanon', icon: '\ue006', tier: 5, from: 30, rate: 0.85, dmg: 2.3, pellets: 1, spread: 0.02, speed: 60, range: 38, pierce: 2, splash: 1.4,
     bullet: { col: '#c86bff', w: 0.3, l: 0.6 } },
-  { id: 'blixt', name: 'Blixtkastare', icon: '🌩️', tier: 6, from: 101, rate: 1.3, dmg: 2.1, pellets: 1, spread: 0.03, speed: 120, range: 44, pierce: 5, splash: 0,
+  { id: 'blixt', name: 'Blixtkastare', icon: '\ue007', tier: 6, from: 101, rate: 1.3, dmg: 2.1, pellets: 1, spread: 0.03, speed: 120, range: 44, pierce: 5, splash: 0,
     bullet: { col: '#fff7a0', w: 0.1, l: 3.6 } },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id) || WEAPONS[0];
