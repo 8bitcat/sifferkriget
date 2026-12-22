@@ -173,3 +173,14 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - **Prestanda:** truppens skugga kastas av en enkel figur, och det som ligger i dimman ritas inte. Bildtiden på datorn är ungefär densamma som förut (3,4–4,5 ms mot 2,5–5,4 ms med 400 soldater).
 - **Prov:** prov13 38/38, omrit 27/27, ui-koll 405 rutor på 15 språk och tre skärmar utan fel, i18n-koll, ljud-status0, dela-test och boten bana 1–30. Tre lägen i prov13 föll redan före omritningen, eftersom testet klickade på eventraden. Testet är rättat.
 - **Rekommenderat val:** släpps som självuppdatering, eftersom 1.2 är ute och ingen version granskas. App Store-bilderna och appikonen byts i nästa appversion.
+
+## 1.3 – Crowd Runner (22 dec 2026)
+- **Uppdraget:** ingen version granskades, så nästa appversion skickas in med appikon och App Store-bilder i den nya grafiken.
+- **Namnet:** NAMNVAL.md säger «ja (byt)». Appen heter «Crowd Runner: Math Gates War» i App Store på alla 15 språken och «Crowd Runner» på telefonen, i spelet och i texterna som delas (Apple 2.3.8). Bundle-id och SKU är oförändrade.
+- **Rekommenderat val, undertiteln:** engelskan är «Merge your squad, beat bosses». De andra språken har sin egen översatta undertitel.
+- **Ikonen och startbilden:** truppen springer ut ur en ×3-port. Inga vapen syns, eftersom ikonen ska passa alla åldrar (`app/tools/ikon.mjs`).
+- **Bilder:** 28 App Store-bilder (en + sv, iPhone och iPad) och 12 medaljbilder är nya. Övriga språk ärver de engelska bilderna, som i 1.2.
+- **Fel som hittades i bildarbetet:** sanddyner täckte vägen i öknen, även i 1.2.1. Rättat och släppt som självuppdatering 1.2.2 från `main`.
+- **Namnbytet går inte ut som självuppdatering före godkännandet.** Då skulle telefonen säga Crowd Runner medan butiken säger Add & Conquer.
+- **Prov:** ui-efter 38/38, omrit 27/27, ui-koll 405 rutor utan fel, i18n-koll, ljud-status0, dela-test och webkit-koll. Likhetskoll: högst 1 % mot åtta av mina andra spel. Inte provat på en riktig iPhone.
+- **Grundreglerna:** avbockade som i 1.2. Avvikelse som finns kvar: ljudet är syntetiserat i koden, eftersom AI-ljudet (gpu:53) är pausat.

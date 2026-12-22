@@ -44,8 +44,9 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 60) { console.log('  429: Apples anropsgräns, väntar 60 s'); await new Promise((s) => setTimeout(s, 60000)); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
@@ -359,6 +360,26 @@ async function autoslapp() {
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
 }
 
-const K = { koll, info, version, bilder, granskning, film, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
+// tar bort egna skärmbilder för språken i --sprak, så att de ärver de engelska
+async function rensabilder() {
+  const app = await appen(), v = await versionAv(app), bara = opt('sprak', '').split(',').filter(Boolean);
+  if (!bara.length || bara.includes('en-US')) throw new Error('ange --sprak cs (aldrig en-US)');
+  const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
+  for (const loc of bara) for (const s of await alla(`/v1/appStoreVersionLocalizations/${lokal(lok, loc).id}/appScreenshotSets`)) {
+    await call('DELETE', `/v1/appScreenshotSets/${s.id}`); console.log(`✓ ${loc}: ${s.attributes.screenshotDisplayType} borttagen, ärver engelskan`);
+  }
+}
+// efter ett namnbyte: hämtar versionens engelska namn från Apple och uppdaterar appens rad i lägeskollen,
+// som inskickskoll.py jämför telefonens namn med (2.3.8). Lättare än lage.mjs över alla appar.
+async function lagesrad() {
+  const app = await appen(), i = await infoAv(app);
+  const l = lokal(await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`), 'en-US');
+  const fil = 'D:/GamesProjects/appstore-oversikt/data/lage-nu.json', d = JSON.parse(fs.readFileSync(fil, 'utf8'));
+  const rad = d.appar.find((x) => x.bundle === BUNDLE); if (!rad) throw new Error('appen saknas i lage-nu.json');
+  console.log(`✓ lägeskollen: "${rad.namn}" → "${l.attributes.name}" (Apple apps.name: "${app.attributes.name}")`);
+  rad.namn = l.attributes.name; fs.writeFileSync(fil, JSON.stringify(d, null, 1));
+}
+
+const K = { rensabilder, lagesrad, koll, info, version, bilder, granskning, film, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar före inskick: film från iPhone (node app/tools/asc-app.mjs film <fil>) och Carls ja (skicka).'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
