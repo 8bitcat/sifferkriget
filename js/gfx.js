@@ -253,9 +253,11 @@ export class Gfx {
     const rnd = (a => () => { a = (a * 16807) % 2147483647; return a / 2147483647; })(game.level * 31 + 7);
     for (const P of T.props) {
       const L = P.m.map(() => []);
+      // breda saker (sanddyner, berg) hålls utanför vägen, hur mycket de än förstoras och vrids
+      const rad = P.m.map(n => { const g = this.geo(n); g.boundingBox || g.computeBoundingBox(); const q = g.boundingBox; return Math.hypot(Math.max(-q.min.x, q.max.x), Math.max(-q.min.z, q.max.z)); });
       for (let z = z0 + 60; z > z0 - len - 100; z -= P.step) for (const s of [-1, 1]) {
         const i = Math.floor(rnd() * P.m.length), y = P.y ? P.y[0] + rnd() * (P.y[1] - P.y[0]) : 0;
-        this.d.position.set(s * (P.x[0] + rnd() * (P.x[1] - P.x[0])), y, z + rnd() * P.step * 0.8); this.d.rotation.set(0, P.rakt ? Math.floor(rnd() * 4) * Math.PI / 2 : rnd() * 6.28, 0); this.d.scale.setScalar(P.s[0] + rnd() * (P.s[1] - P.s[0])); this.d.updateMatrix(); L[i].push(this.d.matrix.clone());
+        this.d.position.set(s * (P.x[0] + rnd() * (P.x[1] - P.x[0])), y, z + rnd() * P.step * 0.8); this.d.rotation.set(0, P.rakt ? Math.floor(rnd() * 4) * Math.PI / 2 : rnd() * 6.28, 0); this.d.scale.setScalar(P.s[0] + rnd() * (P.s[1] - P.s[0])); if (!T.high) this.d.position.x = s * Math.max(Math.abs(this.d.position.x), C.ROAD_W / 2 + 1 + rad[i] * this.d.scale.x); this.d.updateMatrix(); L[i].push(this.d.matrix.clone());
       }
       P.m.forEach((n, i) => { if (L[i].length) this.stro(W, L[i], n, !T.high && !P.platt); });
     }
