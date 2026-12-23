@@ -13,7 +13,7 @@ import { startaAppuppdatering, vidAppinfo, appinfo } from './appupdate.js';
 import * as MD from './modes.js';
 import { lyssna, rita, skrivText } from './icons.js';
 import { initMeta, checkMedals, skinOwned, skinById, missions, missionTick, missionPay, missionReward, missionBonus, iapApp, loadPrices, owned, buy, restore,
-  gcSignIn, gcApp, gcScore, gcShow, gcSync, gcPost } from './meta.js';
+  gcSignIn, gcApp, gcScore, gcShow, gcSync, gcPost, listenPurchases } from './meta.js';
 
 translatePage();
 lyssna();   // tecknen i texterna (🪙, 🔒 …) visas som spelets egna ritade ikoner
@@ -943,6 +943,7 @@ gfx.load(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; }).then(()
   checkMedals(save); store();
   showMenu();
   loop();
+  listenPurchases(save, () => { store(); gfx.setSkin(skinById(save.skin)); if (!$('menu').hidden) renderMenu(); if (!$('shop').hidden) { renderShop(); $('shopMsg').textContent = t('thanks'); } });
   restore(save, true).then(n => { if (n > 0) { store(); gfx.setSkin(skinById(save.skin)); renderMenu(); } });
   gcSignIn().then(() => { gcSync(save); renderMenu(); });
   if (!save.guide) { if (nyInstallation) showGuide(); else { save.guide = 1; store(); } }
