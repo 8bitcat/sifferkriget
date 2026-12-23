@@ -1,5 +1,10 @@
 # Överlämning – Crowd Runner (hette Add & Conquer), 22 dec 2026 (avslutad)
 
+## Balansrundan (grenen `balans`, 23 dec 2026) – klar men inte släppt
+- Innehåller rel/1.3, självuppdateringstillägget (ff4bf55) och balansen (BESLUT.md sist). Släpp den inte före Apples svar på 1.3.
+- 1.2 och 1.3 saknar självuppdateringstillägget, så balansen når telefonerna först med nästa App Store-version (1.4).
+- Efter godkännandet: slå ihop `rel/1.3` och `balans` med `main`, kör `node tools/slapp.mjs 1.4.0 "Shorter levels, more upgrades"` på `main` och bygg `ios-linux/bygg.sh sk 1.4`.
+
 ## Läget nu
 - **App Store:** 1.2 bygge 13 är ute som «Add & Conquer». **1.3 «Crowd Runner: Math Gates War»** bygge 14 väntar på granskning sedan 22 dec 18:00 (inskick 04d2614b-b95c-4394-9525-464661b96e03). Den släpps automatiskt efter godkännande. Kolla läget med `node app/tools/asc-app.mjs status`.
 - **Självuppdatering:** 1.2.2 från `main` (sanddyner täcker inte längre vägen). Den har kvar det gamla namnet.

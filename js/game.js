@@ -1,6 +1,6 @@
 // SIFFERKRIGET — reglerna för en bana. Ingen grafik, så den går att prova i node.
 import { C, WEAPONS, weaponById, BOSSES } from './config.js';
-import { makeLevel, applyOp, rowOps, mulberry32, K } from './level.js';
+import { makeLevel, applyOp, rowOps, mulberry32, K, MODE } from './level.js';
 
 export class Game {
   // up = { dmg, rate } multiplikatorer från uppgraderingarna
@@ -13,6 +13,9 @@ export class Game {
     // den tänkta truppen: samma bana, men med bästa porten i varje rad. Fienderna räknas mot den, så den som räknat fel
     // möter samma armé med färre soldater (Carl 2026-12-08: «låt matten bestämma så att det blir svårt att komma vidare»)
     this.ideal = start;
+    // balansrundan: varje rad portar tar bort en del av avståndet till den tänkta truppen, så att ett räknefel kostar soldater
+    // och gör nästa strid svårare men inte längre fäller hela försöket (0 = som förut)
+    this.forlat = MODE.gammal ? 0 : K.FORLAT;
     this.x = 0; this.z = 0;          // truppens mitt
     this.dmg = up.dmg || 1; this.rate = up.rate || 1;
     this.bullets = []; this.bid = 1; this.fireAcc = 0;
@@ -76,6 +79,7 @@ export class Game {
           const before = this.n;
           if (o.row) this.ideal = Math.max(...this.objs.filter(p => p.row === o.row).map(p => applyOp(this.ideal, p.op, Math.floor(p.v))));
           this.n = applyOp(this.n, o.op, Math.floor(o.v)); if (this.n < before) this.lastHit = 'gate';
+          if (o.row && this.ideal > this.n) this.ideal -= (this.ideal - this.n) * this.forlat;
           if (o.row) rowD += this.n - before;
           o.used = 1;
           this.emit({ e: 'gate', id: o.id, d: this.n - before });
@@ -93,6 +97,7 @@ export class Game {
         const whole = Math.floor(k); this.crushAcc = k - whole;
         if (!(this.shield > 0)) this.n -= whole; o.hp -= whole; if (whole && !(this.shield > 0)) this.lastHit = 'barrel';
         this.z = Math.max(this.z, o.z + o.r + r * 0.6 - 0.05);   // tunnan stoppar truppen
+        if (this.forlat) o.hp -= (o.mhp || o.hp) * dt / 6;        // balansrundan: högst 6 s, en stor trupp kunde fastna i flera minuter på de sena banorna
         if (whole) this.emit({ e: 'crush', id: o.id, k: whole });
         if (o.hp <= 0) this.killBox(o);
       }
@@ -111,7 +116,10 @@ export class Game {
           this.melee = true;
           // starkare röda soldater (senare banor) tar fler blå per man; skadeuppgraderingen och vapnet väger upp
           const m = Math.max(0.25, Math.min(6, (o.tough || 1) / (this.dmg * (1 + this.wpn.tier * 0.15))));
-          const k = Math.min(o.count, C.MELEE_RATE * dt + (o.acc || 0));
+          // balansrundan: en jättearmé (över 600) möter truppen fortare, så att en strid tar högst 15 s i stället för över en minut.
+          // Båda sidor förlorar lika många soldater som förut.
+          o.m0 ??= o.count;
+          const k = Math.min(o.count, Math.max(C.MELEE_RATE, this.forlat ? o.m0 / 15 : 0) * dt + (o.acc || 0));
           let whole = Math.floor(k); o.acc = k - whole;
           const lost = this.shield > 0 ? 0 : Math.min(this.n, Math.round(whole * m));
           if (lost >= this.n) whole = Math.min(whole, Math.ceil(this.n / m));

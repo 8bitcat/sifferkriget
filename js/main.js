@@ -1,5 +1,5 @@
 // ADD & CONQUER (Sifferkriget) — meny, styrning, mätare, sparning.
-import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL, upgradeCost, WORLD2, SKINS, MEDALS, IAP } from './config.js';
+import { C, UPGRADES, VERSION, WEAPONS, weaponById, levelKind, MAX_LEVEL, upgradeCost, upgradeStep, WORLD2, SKINS, MEDALS, IAP } from './config.js';
 import { themeFor } from './themes.js';
 import { Game } from './game.js';
 import { Gfx } from './gfx.js';
@@ -29,6 +29,7 @@ const LS = 'sifferkriget';
 startaAppuppdatering();   // 1.3 (p1): självuppdateringen, tidigt (notifyAppReady inom 15 s)
 window.stats8?.start('add-and-conquer', { version: VERSION, befintlig: localStorage.getItem(LS) != null });
 const stat = n => window.stats8?.h(n);
+const balans = window.balans8;   // js/balans8.js
 const nyInstallation = localStorage.getItem(LS) == null;
 const save = Object.assign({ level: 1, coins: 0, up: { start: 0, dmg: 0, rate: 0 }, best: 1, weapons: ['gevar'], wpn: 'gevar', crateHints: 0, sound: true, notis: true }, JSON.parse(localStorage.getItem(LS) || '{}'));
 const store = () => localStorage.setItem(LS, JSON.stringify(save));
@@ -64,7 +65,7 @@ function renderMenu() {
     // 1.3 (u1): vad nästa köp ger, inte bara totalen
     b.innerHTML = `<span class="ic">${u.icon}</span><b>${t('up_' + u.id)}</b><span class="nx">${upNext(u)}</span><span class="cost">🪙 ${cost}</span>`;
     // 1.3 (p8): för lite mynt – från bana 6 visar ett tryck Myntsäcken i butiken
-    b.onclick = () => { if (save.coins < cost) { sfx.init(); sfx.tick(); if (save.best > 5) showShop('mynt', 'myntsack'); return; } buyUp(u); renderMenu(); };
+    b.onclick = () => { if (save.coins < cost) { balans?.valutaSlut(); sfx.init(); sfx.tick(); if (save.best > 5) showShop('mynt', 'myntsack'); return; } buyUp(u); renderMenu(); };
     box.appendChild(b);
   }
   // vapnen: de man har först, fyra åt gången, och de låsta bakom pilen (1.3, u1)
@@ -94,14 +95,15 @@ function renderMenu() {
   pil.className = 'wp pil'; pil.textContent = G.wpnPage < pages - 1 ? '›' : '‹'; pil.setAttribute('aria-label', 'More weapons');
   pil.onclick = () => { sfx.init(); sfx.tick(); G.wpnPage = (G.wpnPage + 1) % pages; renderMenu(); };
   wb.appendChild(pil);
+  if (!UPGRADES.some(u => save.coins >= upCost(u))) balans?.ingetAttKopa();
   renderExtra();   // 1.3: lägen, lägret, förmågan, vapnens stjärnor
 }
 // vad nästa uppgradering ger: «+3 → 33», «+18 % skada», «+10 % skott»
 function upNext(u) {
-  const l = save.up[u.id], a = u.val(l), b = u.val(l + 1);
+  const l = save.up[u.id], a = u.val(l), b = u.val(l + upgradeStep(l));
   return u.id === 'start' ? t('upNextStart', { d: b - a, v: b }) : t('upNext_' + u.id, { p: Math.round((b / a - 1) * 100) });
 }
-function buyUp(u) { const cost = upCost(u); if (save.coins < cost) return false; save.coins -= cost; save.up[u.id]++; store(); sfx.init(); sfx.coin(); return true; }
+function buyUp(u) { const cost = upCost(u); if (save.coins < cost) return false; save.coins -= cost; save.up[u.id] += upgradeStep(save.up[u.id]); store(); sfx.init(); sfx.coin(); return true; }
 function showMenu() {
   $('menu').hidden = false; $('result').hidden = true; $('hud').classList.add('dim'); G.playing = false;
   sfx.music('meny');   // börjar låta vid första trycket (webbläsaren kräver det)
@@ -333,10 +335,10 @@ $('colClose').onclick = () => closeTo('collection');
 
 async function renderShop() {
   const pr = iapApp() ? await loadPrices() : null;
-  // 1.3 (u5): Startpaketet först med ram och «Bästa köpet», innehållet som ikoner, och Myntsäcken säger vad mynten räcker till
+  // 1.3 (u5): Startpaketet först med ram, innehållet som ikoner, och Myntsäcken säger vad mynten räcker till
   $('shopList').innerHTML = ['startpaket', 'dubbla', 'titanpaket', 'uniformer', 'myntsack'].map(k => {
     const p = IAP[k], own = owned(save, k), price = pr?.[p.sku], best = k === 'startpaket' && !own, off = k === 'startpaket' && offerActive();
-    return `<div class="prod${own ? ' own' : ''}${best ? ' best' : ''}${G.shopMark === k ? ' mark' : ''}" data-p="${k}">${best ? `<em class="bestb">${off ? '⏳ ' + t('offer') : t('bestBuy')}</em>` : ''}<span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${prodText(k)}${off ? `<span class="pt off">🎉 +🪙 ${tal(OFFER_BONUS)} ${t('offerExtra')} · ${kvar()}</span>` : ''}</small></div>
+    return `<div class="prod${own ? ' own' : ''}${best ? ' best' : ''}${G.shopMark === k ? ' mark' : ''}" data-p="${k}">${off ? `<em class="bestb">⏳ ${t('offer')}</em>` : ''}<span class="ic">${p.icon}</span><div><b>${t('ip_' + k)}</b><small>${prodText(k)}${off ? `<span class="pt off">🎉 +🪙 ${tal(OFFER_BONUS)} ${t('offerExtra')} · ${kvar()}</span>` : ''}</small></div>
       <button data-k="${k}" ${own || !iapApp() || !price ? 'disabled' : ''}>${own ? '✓ ' + t('owned') : price || '–'}</button></div>`;
   }).join('');
   if (!iapApp()) $('shopMsg').textContent = t('shopWeb');
@@ -368,7 +370,7 @@ function prodText(k) {
 // hur många uppgraderingar mynten räcker till om man köper den billigaste varje gång
 function upgradesFor(coins) {
   const lv = { ...save.up }; let n = 0;
-  for (;;) { const u = UPGRADES.reduce((a, b) => upgradeCost(a, lv[a.id]) <= upgradeCost(b, lv[b.id]) ? a : b), c = upgradeCost(u, lv[u.id]); if (c > coins) return n; coins -= c; lv[u.id]++; n++; }
+  for (;;) { const u = UPGRADES.reduce((a, b) => upgradeCost(a, lv[a.id]) <= upgradeCost(b, lv[b.id]) ? a : b), c = upgradeCost(u, lv[u.id]); if (c > coins) return n; coins -= c; lv[u.id] += upgradeStep(lv[u.id]); n++; }
 }
 function showShop(fran = 'meny', mark) { stat('butik_oppnad'); stat('butik_' + fran); seen('shop'); $('shopMsg').textContent = ''; G.shopMark = mark; G.shopBack = fran === 'resultat' ? 'result' : null; renderShop(); open('shop'); }
 $('shopBtn').onclick = () => showShop('meny');
@@ -555,7 +557,7 @@ function endLevel(won) {
     // glada ögonblick för betygsfrågan: bossbanor räknas alltid, vanliga banor från bana 5
     if (levelKind(done) !== 'normal' || done >= 5) happyMoment(levelKind(done) !== 'normal' ? 'boss' : 'bana');
     G.askNotis = kanFragaNotis() && (save.notisSoft !== 'later' || levelKind(done) !== 'normal');
-    save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store();
+    save.coins += g.coins; save.level++; save.best = Math.max(save.best, save.level); store(); if (save.best > done && save.level === save.best) balans?.niva(save.best);
     $('resTitle').textContent = done === 100 ? t('w2open') : done === MAX_LEVEL ? t('conquered') : t('won');
     $('resText').innerHTML = done === 100 ? t('w2text', { c: g.coins }) : done === MAX_LEVEL ? t('titanText', { c: g.coins }) : t('wonText', { n: g.n, c: g.coins, place: place(save.level) });
     if (done === 100) stat('varld2_oppnad');
@@ -823,7 +825,7 @@ function visaGava() {
     d.innerHTML = `<small>${t('giftDay', { n: i + 1 })}</small><span>${i + 1 < L.steg ? '✓' : ic}</span><b>${typeof g === 'number' ? tal(Math.round(lc * g)) : g === 'lada' ? '3 🔩' : t('sk_veteran')}</b>`;
     dagar.appendChild(d);
   });
-  $('giftSub').textContent = L.bruten ? t('giftBroken') : L.forlat ? t('giftForgiven') : t('giftStreak', { n: L.svit });
+  $('giftSub').textContent = L.borta ? t('giftForgiven') : t('giftStreak', { n: L.svit });
   $('giftWhat').textContent = '';
   const btn = $('giftTake'); btn.textContent = t('giftTake');
   btn.onclick = () => {
@@ -894,7 +896,7 @@ $('abil').onclick = e => {
 // ------------------------------------------------------------------ slingan
 function loop() {
   const now = performance.now(), dt = Math.min(0.05, (now - G.last) / 1000);
-  G.last = now;
+  G.last = now; if (!document.hidden) balans?.tick(dt);
   const g = G.game;
   if (g) {
     if (G.playing) {

@@ -31,11 +31,11 @@ export function bossar(best) { const l = []; for (let i = 10; i < best && i <= 1
 // mode → bana: nummer, frö och flaggor för level.js
 export function stageOf(save, M) {
   if (M.id === 'daily') { const d = dagensBana(); setMode({ kind: 'normal' }); return { level: d.level, seed: d.seed }; }
-  if (M.id === 'endless') { setMode({ kind: 'normal', len: 0.55 }); return { level: 3 + 2 * (M.stage - 1) }; }
-  if (M.id === 'rush') { const l = M.list[M.stage - 1]; setMode({ kind: levelKind(l), len: 0.3 }); return { level: l }; }
+  if (M.id === 'endless') { setMode({ kind: 'normal', len: 0.55, gammal: true }); return { level: 3 + 2 * (M.stage - 1) }; }
+  if (M.id === 'rush') { const l = M.list[M.stage - 1]; setMode({ kind: levelKind(l), len: 0.3, gammal: true }); return { level: l }; }
   if (M.id === 'event') {
     const L = eventNiva(save) + M.stage - 1, last = M.stage === EVENT.stages;
-    setMode({ kind: last ? 'titan' : 'normal', x5: !last, len: last ? 0.4 : 0.6 });
+    setMode({ kind: last ? 'titan' : 'normal', x5: !last, len: last ? 0.6 : 1 });
     return { level: L, titan: last };
   }
   setMode({ math: !!save.math });
@@ -81,20 +81,18 @@ export function eventVann(save) {
 }
 
 // ------------------------------------------------------------------ s2 daglig gåva och svit
-// Dag 1–7 i en svit. En missad dag förlåts en gång per vecka. Dag 5 = vapenlåda (delar + mynt), dag 7 = uniformen Veteranen.
+// Gåva 1–7 och sedan om igen. En missad dag kostar ingenting: spelaren fortsätter på nästa gåva (balansrundan). Dag 5 = vapenlåda (delar + mynt), dag 7 = uniformen Veteranen.
 export const GAVA = [1, 1.5, 2, 2.5, 'lada', 3, 'uniform'];
 export function gavaLage(save, idag = lokalDag()) {
   const G = save.gava || { dag: 0, svit: 0, nad: false };
   if (G.dag === idag) return { kan: false, svit: G.svit, steg: ((G.svit - 1) % 7) + 1 };
   const glapp = idag - G.dag;
-  const svit = G.dag && glapp === 1 ? G.svit + 1 : G.dag && glapp === 2 && !G.nad ? G.svit + 1 : 1;
-  return { kan: true, svit, steg: ((svit - 1) % 7) + 1, forlat: !!G.dag && glapp === 2 && !G.nad, bruten: !!G.dag && svit === 1 && G.svit > 1 };
+  const svit = G.dag ? (G.svit || 0) + 1 : 1;
+  return { kan: true, svit, steg: ((svit - 1) % 7) + 1, borta: !!G.dag && glapp > 1 };
 }
 export function hamtaGava(save, idag = lokalDag()) {
   const L = gavaLage(save, idag); if (!L.kan) return null;
-  const G = save.gava || {};
-  const nad = L.forlat ? true : (L.steg === 1 ? false : !!G.nad);   // nåden räknas per vecka i sviten
-  save.gava = { dag: idag, svit: L.svit, nad };
+  save.gava = { dag: idag, svit: L.svit, nad: false };
   const sak = GAVA[L.steg - 1], lc = banMynt(save.best || 1), ut = { steg: L.steg, svit: L.svit, mynt: 0, delar: 0, skin: null };
   if (typeof sak === 'number') ut.mynt = Math.round(lc * sak);
   else if (sak === 'lada') { ut.delar = 3; ut.mynt = Math.round(lc * 2); }
