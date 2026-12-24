@@ -196,3 +196,11 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - **Butiken:** märket «Bästa köpet» är borta, eftersom det saknade siffror. Tidserbjudandet på 48 timmar är äkta och finns kvar.
 - **Mätning:** js/balans8.js skickar speltid till nivåer och första gången mynten inte räcker.
 - **Oförändrat:** marschen och bossrusningen har samma banor och regler, så att rekorden går att jämföra. Priserna i App Store är oförändrade.
+
+## 1.4 (24 dec 2026)
+- **1.3 godkändes och gick ut 24 dec.** `main` innehåller nu rel/1.3, sjalvupp, balans och kopkollen.
+- **Rättelse:** självuppdateringarna 1.2.1 och 1.2.2 nådde bara webben. Tillägget saknades i apparna 1.2 och 1.3. 1.4 är den första appversionen som kan uppdatera sig själv.
+- **Innehåll:** självuppdateringstillägget, balansen (krav.mjs: I BALANS, 14 mål klarade och 4 inte aktuella), köpskyddet och stats8 version 2.
+- **Rekommenderat val:** sena köp sparas tills spelet lyssnar (`retainUntilConsumed`, läggs in av ios-linux/forbered.sh). Inte provat med ett riktigt köp.
+- **Servern** är driftsatt med notisrubriken Crowd Runner.
+- **Prov:** ui-efter 38/38, ui-koll 405 rutor utan fel, i18n-koll, ljud-status0, dela-test, webkit-koll, boten bana 1–30 och köpkollen 5/5.

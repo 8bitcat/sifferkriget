@@ -48,12 +48,12 @@ Strid över staden, genom öknen, djungeln, snöfjällen, över en havsbro och i
 
 **What's New** (max 4,000)
 ```
-Nytt utseende och nytt namn: Add & Conquer heter nu Crowd Runner!
-– All grafik är omritad: soldaterna, bossarna, vapnen och alla åtta platser
-– Nya ikoner och tydligare menyer
-– Ny appikon
-– Butiken och andra listor får plats på mindre telefoner
-– Dina banor, mynt och köp finns kvar
+Smidigare och snabbare att spela:
+– Kortare banor: en runda tar ungefär två minuter som mest
+– En felvald port förstör inte längre hela rundan
+– Uppgraderingarna kommer i mindre steg, så du blir starkare oftare
+– Missat en dag? Sviten med dagens gåva fortsätter
+– Köpen är säkrare, och du kan försöka igen om något går fel
 ```
 
 **Keywords** (max 100)

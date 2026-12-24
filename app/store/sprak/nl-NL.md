@@ -48,12 +48,12 @@ Vecht boven de stad, door de woestijn, de jungle, besneeuwde bergen, over een oc
 
 **What's New** (max 4,000)
 ```
-Nieuw uiterlijk en nieuwe naam: Add & Conquer heet nu Crowd Runner!
-– Alle graphics zijn opnieuw getekend: soldaten, bazen, wapens en alle acht plekken
-– Nieuwe pictogrammen en duidelijkere menu's
-– Nieuw app-icoon
-– De winkel en andere lijsten passen nu op kleinere telefoons
-– Je levels, munten en aankopen zijn er nog
+Soepeler en sneller om te spelen:
+– Kortere levels: een ronde duurt hooguit zo'n twee minuten
+– Eén verkeerde poort verpest niet meer de hele ronde
+– Upgrades komen in kleinere stappen, dus je wordt vaker sterker
+– Een dag gemist? Je reeks dagelijkse cadeaus gaat door
+– Aankopen zijn betrouwbaarder en je kunt het opnieuw proberen als er iets misgaat
 ```
 
 **Keywords** (max 100)

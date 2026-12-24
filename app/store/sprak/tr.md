@@ -48,12 +48,12 @@ SEKİZ YER, İKİ DÜNYA
 
 **What's New** (max 4,000)
 ```
-Yeni görünüm ve yeni ad: Add & Conquer artık Crowd Runner!
-– Tüm grafikler yeniden çizildi: askerler, bosslar, silahlar ve sekiz mekânın hepsi
-– Yeni simgeler ve daha net menüler
-– Yeni uygulama simgesi
-– Mağaza ve diğer listeler artık küçük telefonlara sığıyor
-– Seviyelerin, paraların ve satın alımların duruyor
+Daha akıcı ve daha hızlı oyun:
+– Daha kısa seviyeler: bir koşu en fazla yaklaşık iki dakika sürüyor
+– Tek bir yanlış kapı artık tüm koşuyu mahvetmiyor
+– Yükseltmeler daha küçük adımlarla geliyor, böylece daha sık güçleniyorsun
+– Bir günü mü kaçırdın? Günlük hediye serin devam ediyor
+– Satın alımlar daha güvenilir ve bir sorun olursa yeniden deneyebilirsin
 ```
 
 **Keywords** (max 100)

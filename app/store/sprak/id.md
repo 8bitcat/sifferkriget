@@ -48,12 +48,12 @@ Bertempur di atas kota, melintasi gurun, hutan rimba, pegunungan bersalju, jemba
 
 **What's New** (max 4,000)
 ```
-Tampilan baru dan nama baru: Add & Conquer kini bernama Crowd Runner!
-– Semua grafis digambar ulang: prajurit, bos, senjata, dan kedelapan tempat
-– Ikon baru dan menu yang lebih jelas
-– Ikon aplikasi baru
-– Toko dan daftar lain kini muat di ponsel kecil
-– Level, koin, dan pembelianmu tetap ada
+Lebih lancar dan lebih cepat dimainkan:
+– Level lebih pendek: satu putaran paling lama sekitar dua menit
+– Satu gerbang yang salah tidak lagi merusak seluruh putaran
+– Peningkatan hadir dalam langkah lebih kecil, jadi kamu lebih sering bertambah kuat
+– Terlewat satu hari? Rangkaian hadiah harianmu tetap berlanjut
+– Pembelian lebih andal, dan kamu bisa mencoba lagi jika ada masalah
 ```
 
 **Keywords** (max 100)

@@ -48,12 +48,12 @@ Taistele kaupungin yllä, aavikon, viidakon ja lumisten vuorten halki, merisilla
 
 **What's New** (max 4,000)
 ```
-Uusi ulkoasu ja uusi nimi: Add & Conquer on nyt Crowd Runner!
-– Kaikki grafiikka on piirretty uudelleen: sotilaat, pomot, aseet ja kaikki kahdeksan paikkaa
-– Uudet kuvakkeet ja selkeämmät valikot
-– Uusi sovelluskuvake
-– Kauppa ja muut listat mahtuvat nyt pienempiin puhelimiin
-– Tasosi, kolikkosi ja ostoksesi ovat tallessa
+Sujuvampaa ja nopeampaa pelattavaa:
+– Lyhyemmät kentät: yksi yritys kestää enintään noin kaksi minuuttia
+– Yksi väärä portti ei enää pilaa koko yritystä
+– Päivitykset tulevat pienemmissä erissä, joten vahvistut useammin
+– Jäikö päivä väliin? Päivän lahjojen putki jatkuu
+– Ostot toimivat varmemmin, ja voit yrittää uudelleen, jos jokin menee pieleen
 ```
 
 **Keywords** (max 100)

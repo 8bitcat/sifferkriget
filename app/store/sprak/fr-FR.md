@@ -48,12 +48,12 @@ Combats au-dessus de la ville, à travers le désert, la jungle, les montagnes e
 
 **What's New** (max 4,000)
 ```
-Nouveau look et nouveau nom : Add & Conquer s'appelle désormais Crowd Runner !
-– Tous les graphismes sont redessinés : soldats, boss, armes et les huit lieux
-– Nouvelles icônes et menus plus clairs
-– Nouvelle icône de l'app
-– La boutique et les autres listes tiennent sur les petits téléphones
-– Tes niveaux, tes pièces et tes achats sont conservés
+Plus fluide et plus rapide à jouer :
+– Niveaux plus courts : une partie dure environ deux minutes au maximum
+– Une mauvaise porte ne gâche plus toute la partie
+– Les améliorations arrivent par petites étapes : tu deviens plus fort plus souvent
+– Un jour manqué ? Ta série de cadeaux quotidiens continue
+– Les achats sont plus fiables, et tu peux réessayer en cas de problème
 ```
 
 **Keywords** (max 100)

@@ -50,12 +50,12 @@ Fight above the city, through the desert, the jungle, snowy mountains, across an
 
 **What's New** (max 4,000)
 ```
-A new look and a new name: Add & Conquer is now Crowd Runner!
-– All graphics redrawn: your soldiers, the bosses, the weapons and all eight places
-– New icons and clearer menus
-– New app icon
-– The shop and other lists now fit smaller phones
-– Your levels, coins and purchases are still there
+Smoother and quicker to play:
+– Shorter levels: a run takes about two minutes at most
+– One wrong gate no longer ruins the whole run
+– Upgrades now come in smaller steps, so you get stronger more often
+– Missed a day? Your daily gift streak carries on
+– Purchases are more reliable, and you can try again if something goes wrong
 ```
 
 **Keywords** (max 100, commas without spaces – words in the name and subtitle are indexed anyway)
@@ -80,7 +80,7 @@ https://8bitcat.github.io/sifferkriget/
 
 **Notes** (App Review, max 4,000)
 ```
-0) New in 1.3: all graphics are redrawn by us and the app has a new name, Crowd Runner: Math Gates War (previously Add & Conquer), in the App Store, on the device and in the game. The gameplay, levels and purchases are unchanged. The attached recording may show the earlier graphics and name.
+0) New in 1.4: shorter levels, a gentler penalty for a wrong gate, upgrades split into smaller steps, and more reliable purchase handling. The in-app purchases and their prices are unchanged. The attached recording may show the earlier graphics and name (Add & Conquer).
 1) Screen recording: attached. It shows the game from launch: the menu, starting level 1, choosing gates, the long column of +1 gates beside a red army, running into a weapon crate (the soldiers pay for the weapon), and the boss at the end of the level.
 2) Purpose and audience: a casual arcade game for everyone 9+. The player steers a squad of cartoon soldiers along a road; gates add, subtract, multiply or divide the squad, and the squad fights cartoon red soldiers and a boss. No blood; defeated soldiers simply disappear.
 3) How to use: tap PLAY, then drag a finger left and right to steer. The squad fires automatically. Coins earned in levels buy upgrades in the menu, and weapons won from crates can be chosen as the starting weapon in the menu. No login, no account. The gear button in the menu opens Settings (sound, reminders, a Rate link to the App Store page, Restore Purchases); "More games from 8bitcat" lists our other apps and opens their App Store pages. The menu also has MISSIONS (three daily missions paying in-game coins), COLLECTION (12 medals earned by playing, and uniforms = colours for your troops), SHOP, and a trophy button that opens Game Center. Levels 101–130 (the second world) open after level 100; to see them quickly, the level list (map button) shows them locked until then.

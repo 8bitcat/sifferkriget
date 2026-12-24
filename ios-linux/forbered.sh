@@ -49,6 +49,11 @@ for p in @capacitor-community/in-app-review @capacitor/local-notifications @capa
   done
 done
 
+# ett köp som blir klart innan sidan har laddat ska ligga kvar tills js lyssnar (APPLE-FEL.md, avsnitt D)
+KOP="$UT/plugins/native-purchases/ios/Sources/NativePurchasesPlugin/NativePurchasesPlugin.swift"
+sed -i 's/notifyListeners("transactionUpdated", data: payload)/notifyListeners("transactionUpdated", data: payload, retainUntilConsumed: true)/' "$KOP"
+grep -q 'transactionUpdated", data: payload, retainUntilConsumed: true' "$KOP" || { echo "STOPP: transactionUpdated kunde inte ändras i native-purchases"; exit 1; }
+
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
 # cap sync skriver packageClassList ur npm-pluginerna; Game Center-pluginet finns bara i appen, så det läggs till här

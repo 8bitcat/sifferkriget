@@ -48,12 +48,12 @@ Kjemp over byen, gjennom ørkenen, jungelen, snøfjellene, over en havbro og inn
 
 **What's New** (max 4,000)
 ```
-Nytt utseende og nytt navn: Add & Conquer heter nå Crowd Runner!
-– All grafikk er tegnet på nytt: soldatene, bossene, våpnene og alle åtte steder
-– Nye ikoner og tydeligere menyer
-– Nytt appikon
-– Butikken og andre lister får plass på mindre telefoner
-– Banene, myntene og kjøpene dine er der fortsatt
+Smidigere og raskere å spille:
+– Kortere baner: en runde tar omtrent to minutter på det meste
+– Én feil port ødelegger ikke lenger hele runden
+– Oppgraderingene kommer i mindre steg, så du blir sterkere oftere
+– Gikk du glipp av en dag? Rekken med daglige gaver fortsetter
+– Kjøp er mer pålitelige, og du kan prøve igjen hvis noe går galt
 ```
 
 **Keywords** (max 100)
