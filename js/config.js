@@ -29,9 +29,16 @@ export const C = {
 };
 
 // uppgraderingar mellan banorna: nivå 0.., priset växer med step per nivå (rakt, inte gånger), verkan gånger
-export const upgradeCost = (u, l) => Math.round(u.base * Math.pow(u.step, l));
+// Balansrundan: från nivå 5 köps varje nivå i två halvor. Halvorna kostar tillsammans exakt lika mycket och ger exakt lika mycket
+// som hela nivån gjorde förut, men något går att köpa ungefär dubbelt så ofta. Gamla sparningar har hela nivåer och påverkas inte.
+export const HALV_FRAN = 5;
+export const upgradeStep = l => l >= HALV_FRAN ? 0.5 : 1;
+export const upgradeCost = (u, l) => {
+  const hel = Math.floor(l), pris = Math.round(u.base * Math.pow(u.step, hel)), forsta = Math.floor(pris / 2);
+  return hel < HALV_FRAN ? pris : l > hel ? pris - forsta : forsta;
+};
 export const UPGRADES = [
-  { id: 'start', name: 'Fler soldater', icon: '🪖', desc: 'Börja banan med fler', base: 30, step: 1.25, val: l => 3 + l * 3, fmt: v => `${v} vid start` },
+  { id: 'start', name: 'Fler soldater', icon: '🪖', desc: 'Börja banan med fler', base: 30, step: 1.25, val: l => Math.round(3 + l * 3), fmt: v => `${v} vid start` },
   { id: 'dmg', name: 'Skärpa', icon: '💥', desc: 'Skotten gör mer skada', base: 40, step: 1.25, val: l => Math.pow(1.18, l), fmt: v => `${v.toFixed(2)}× skada` },
   { id: 'rate', name: 'Eldtakt', icon: '⚡', desc: 'Fler skott per sekund', base: 40, step: 1.25, val: l => Math.pow(1.1, l), fmt: v => `${v.toFixed(2)}× skott` },
 ];

@@ -186,3 +186,13 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - **Grundreglerna:** avbockade som i 1.2. Avvikelse som finns kvar: ljudet är syntetiserat i koden, eftersom AI-ljudet (gpu:53) är pausat.
 - **Inskickad:** 1.3 bygge 14, inskick 04d2614b-b95c-4394-9525-464661b96e03, WAITING_FOR_REVIEW 22 dec 18:00. AFTER_APPROVAL, 174 länder, Kina av. Bygget är IN_BETA_TESTING i TestFlight. Köpen är oförändrade och redan godkända.
 - **APPLE-FEL.md:** inskickskoll 0 fel. Varningen om iPad är kollad: 7 iPad-bilder finns på en-US och sv.
+
+## Balansrundan 23 dec 2026 (grenen `balans`, på rel/1.3 + sjalvupp)
+- **Banornas längd** (`DELAR` i js/level.js): 8 delar på bana 1–3 och sedan en halv till per bana, högst 13. Förut växte det till 44. Gäller karriären, dagens strid och eventet.
+- **Räknefel** (`K.FORLAT` 0,3): avståndet till den tänkta truppen minskar med 30 % vid varje rad portar. Matten avgör fortfarande, men ett fel fäller inte hela försöket.
+- **Halva uppgraderingar** (`upgradeStep` i js/config.js): från nivå 5 köps varje nivå i två halvor. Pris och verkan är tillsammans exakt som förut.
+- **Inga stopp i minuter:** jättearméer (över 600) möts på högst 15 s, och en tunna håller truppen högst 6 s.
+- **Dagens gåva:** en missad dag kostar inget, sviten fortsätter där den var. Två nya texter på 15 språk, `giftBroken` borttagen.
+- **Butiken:** märket «Bästa köpet» är borta, eftersom det saknade siffror. Tidserbjudandet på 48 timmar är äkta och finns kvar.
+- **Mätning:** js/balans8.js skickar speltid till nivåer och första gången mynten inte räcker.
+- **Oförändrat:** marschen och bossrusningen har samma banor och regler, så att rekorden går att jämföra. Priserna i App Store är oförändrade.

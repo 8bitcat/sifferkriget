@@ -5,13 +5,13 @@ import { tune } from '../js/level.js';
 // knappar: KNOB='{"STR":1.2,"GROW":1.06}' (banorna), CK='{"COIN_G":1.08}' (mynten)
 if (process.env.KNOB) tune(JSON.parse(process.env.KNOB));
 if (process.env.CK) Object.assign(C, JSON.parse(process.env.CK));
-import { C, UPGRADES, WEAPONS, weaponById, levelKind, upgradeCost } from '../js/config.js';
+import { C, UPGRADES, WEAPONS, weaponById, levelKind, upgradeCost, upgradeStep } from '../js/config.js';
 const LAST = +(process.argv[2] || 100);
 const save = { coins: 0, up: { start: 0, dmg: 0, rate: 0 }, weapons: ['gevar'] };
 const upVal = id => UPGRADES.find(u => u.id === id).val(save.up[id]);
 const upCost = u => upgradeCost(u, save.up[u.id]);
 function buy() {
-  for (;;) { const u = UPGRADES.reduce((a, b) => upCost(a) <= upCost(b) ? a : b); if (save.coins < upCost(u)) return; save.coins -= upCost(u); save.up[u.id]++; }
+  for (;;) { const u = UPGRADES.reduce((a, b) => upCost(a) <= upCost(b) ? a : b); if (save.coins < upCost(u)) return; save.coins -= upCost(u); save.up[u.id] += upgradeStep(save.up[u.id]); }
 }
 // banorna slumpas varje försök; SEED ger en annan (men upprepbar) karriär
 const SEED = +(process.env.SEED || 1);

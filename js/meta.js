@@ -91,8 +91,9 @@ export async function loadPrices() {
   if (prices) return prices;
   try {
     const r = await P.getProducts({ productIdentifiers: Object.values(IAP).map(p => p.sku), productType: 'inapp' });
-    prices = {};
-    for (const x of r?.products || []) if (x?.identifier) prices[x.identifier] = String(x.priceString || '');
+    const m = {};
+    for (const x of r?.products || []) if (x?.identifier) m[x.identifier] = String(x.priceString || '');
+    prices = Object.keys(m).length ? m : null;   // tomt svar: fråga igen nästa gång
   } catch { prices = null; }
   return prices;
 }
@@ -108,6 +109,21 @@ export function grant(save, key) {
   if (p.skin) save.skin = p.skin;
   return true;
 }
+// en transaktion från Apple bokförs en gång: köpet kommer både som svar från köprutan och som transactionUpdated
+function book(save, tx) {
+  const key = Object.keys(IAP).find(k => IAP[k].sku === tx?.productIdentifier);
+  if (!key || tx.revocationDate) return null;
+  const id = String(tx.transactionId || '');
+  save.tx = Array.isArray(save.tx) ? save.tx : [];
+  if (id && save.tx.includes(id)) return null;
+  if (id) save.tx = [...save.tx, id].slice(-200);
+  return grant(save, key) ? key : null;
+}
+// köp som blir klara senare (en förälder godkänner, kortet byts, appen stängdes mitt i köpet)
+export function listenPurchases(save, onBought) {
+  const P = plug('NativePurchases');
+  try { P?.addListener?.('transactionUpdated', tx => { const key = book(save, tx); if (key) onBought(key); }); } catch { /* äldre app */ }
+}
 // köp: 'ok' | 'cancel' | 'pending' | 'fail' | 'web' | 'owned'
 export async function buy(save, key) {
   const P = plug('NativePurchases');
@@ -116,7 +132,8 @@ export async function buy(save, key) {
   try {
     const tx = await P.purchaseProduct({ productIdentifier: IAP[key].sku, productType: 'inapp', quantity: 1, isConsumable: !IAP[key].once });
     if (tx && tx.productIdentifier && tx.productIdentifier !== IAP[key].sku) return 'fail';
-    grant(save, key); stat('kop');
+    if (tx?.transactionId) book(save, tx); else grant(save, key);
+    stat('kop');
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');

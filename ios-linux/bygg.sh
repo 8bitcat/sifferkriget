@@ -140,6 +140,11 @@ for c in $(grep -oE '[A-Za-z]+Plugin\.self' "$HAR/mall/XtoolPluginer.swift" | se
   n=$(strings -a "$APPD/$APPNAMN" | grep -c "$c" || true)
   [ "$n" -gt 0 ] || stopp "pluginen $c saknas i binären (dead_strip?)"
 done
+# listan ovan kan vara ofullständig (självuppdateringen saknades i den): kolla också allt som appen säger sig ha
+for c in $(python3 -c "import json,sys; print(*json.load(open(sys.argv[1])).get('packageClassList', []))" "$APPD/capacitor.config.json"); do
+  n=$(strings -a "$APPD/$APPNAMN" | grep -c "$c" || true)
+  [ "$n" -gt 0 ] || stopp "pluginen $c står i packageClassList men saknas i binären – lägg den i mall/XtoolPluginer.swift"
+done
 echo "pluginerna finns kvar i binären"
 # Apples kända fel (D:\GamesProjects\APPLE-FEL.md): den gemensamma kollen i mobilfabriken, så nya kontroller gäller direkt
 python3 /mnt/d/GamesProjects/mobilfabriken/ios-linux/inskickskoll.py "$APPD" || stopp "inskickskoll.py hittade fel som Apple avvisar (se ovan och APPLE-FEL.md)"

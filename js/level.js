@@ -20,16 +20,21 @@ export const REF = 5;
 // S = en röd soldats styrka, mätt i den blå soldatens skada. Den växer med GROW per bana, lite fortare än skadan hos en
 // spelare som köper för mynten (varje skadeuppgradering ger ×1.18). Förr eller senare faller truppen, köper en
 // uppgradering för mynten och kommer ett par banor längre (Carl 2026-12-08). RATE = samma spelares eldtakt.
-export const K = { STR: 3.3, GROW: 1.062, EARLY: 0.14, BOSS: 0.7, RATE: 1.031, ARMY: 1.0, FORT: 2.6, LEN: 4, FOE: 0.8 };
+export const K = { STR: 3.3, GROW: 1.062, EARLY: 0.14, BOSS: 0.7, RATE: 1.031, ARMY: 1.0, FORT: 2.6, LEN: 4, FOE: 0.8, FORLAT: 0.3 };
 // de första banorna är snällare (man har inget bra vapen än): full styrka från bana 15
 export const strength = level => K.STR * Math.pow(K.GROW, level - 1) * Math.min(1, K.EARLY + (1 - K.EARLY) * (level - 1) / 14);
 export const rateRef = level => Math.pow(K.RATE, level - 1);
 export const tune = o => Object.assign(K, o);
 // 1.3 lägena (rapportens s1–s9): sätts av js/modes.js före varje bana och nollas i karriären
 //   kind: tvinga bansort (normal i ändlösa marschen, en boss i bossrusningen)   math: svårare tal (÷3, ×4, tre portar)
+//   gammal: banlängden och reglerna från före balansrundan (marschen och bossrusningen, så att rekorden går att jämföra)
 //   x5: eventveckans ×5-portar   len: banans längd gånger detta
-export const MODE = { kind: null, math: false, x5: false, len: 1 };
-export const setMode = (o = {}) => Object.assign(MODE, { kind: null, math: false, x5: false, len: 1 }, o);
+export const MODE = { kind: null, math: false, x5: false, len: 1, gammal: false };
+export const setMode = (o = {}) => Object.assign(MODE, { kind: null, math: false, x5: false, len: 1, gammal: false }, o);
+// Balansrundan 23 dec 2026: banans delar (portar, arméer …) i karriären, dagens strid och eventet. Bana 1–3 tar ungefär en minut
+// och från bana 13 ungefär två. Förut växte det till 44 delar (fem minuter), och en förlust sent kostade hela passet.
+export const DELAR = { min: 8, per: 0.5, max: 13 };
+export const delar = level => Math.min(DELAR.max, DELAR.min + Math.max(0, level - 3) * DELAR.per);
 // Truppen ska hålla sig kring en lagom storlek, annars skenar den på de långa banorna: är den stor kommer det fler
 // dåliga val och färre gånger-portar, är den liten tvärtom.
 export const target = level => 40 + level * 12;
@@ -184,7 +189,7 @@ export function makeLevel(level, seed = Math.floor(Math.random() * 2147483647)) 
   const kind = MODE.kind || levelKind(level);
   // 1.3 (rapporten m14): bana 1–3 på 45–60 sekunder (bana 1 tog 109 s), sedan växer längden tillbaka till den gamla vid bana 8
   const SHORT = level === 3 ? 0.35 : level <= 2 ? 0.42 : Math.min(1, 0.42 + (level - 3) * 0.116);
-  const segs = Math.max(6, Math.round(K.LEN * (5 + Math.min(6, Math.floor(level / 3))) * SHORT * MODE.len));
+  const segs = Math.max(6, Math.round((MODE.gammal ? K.LEN * (5 + Math.min(6, Math.floor(level / 3))) * SHORT : delar(level)) * MODE.len));
   const heavy = new Set([army, horde, triple]);
   const pool = [[gatePair, 30], [gauntlet, level >= 2 ? 10 : 0], [army, 15], [horde, level >= 5 ? 8 : 0], [barrels, 11], [triple, 11]];
   const wsum = pool.reduce((s, p) => s + p[1], 0);
