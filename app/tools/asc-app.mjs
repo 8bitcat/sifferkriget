@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Add & Conquer (Sifferkriget) i App Store Connect (kopierad från jupiter-incident/app/tools/asc-app.mjs 2026-12-07).
 // Mobilfabriken i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager – samma som
 // snabbfilen/app/tools/asc-iap.mjs). Själva appen måste Carl skapa i App Store Connect (New App) – det finns inget

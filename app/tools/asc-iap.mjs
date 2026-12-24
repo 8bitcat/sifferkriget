@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // ADD & CONQUER-appens köp i App Store Connect via API (1.2, expansionen E4) – kopierad från imperium/app/tools/asc-iap.mjs.
 // Spelets sida av köpen: js/config.js (IAP) och js/meta.js. Nyckelfilen läses bara här för att signera anropen – skrivs aldrig ut.
 //   node app/tools/asc-iap.mjs lista | prispunkter | allt | sprak | bild <fil> [del av produkt-ID]
