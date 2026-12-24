@@ -8,8 +8,12 @@
 - **Servern** är driftsatt med notisrubriken Crowd Runner.
 - **Inget pågår:** ingen vakt, inget bakgrundsjobb och inget eget jobb i kön. Provservern är stoppad.
 
+## Klart
+- 1.4 med självuppdatering i appen, balans, köpskydd och ny statistik: byggd, kontrollerad, i TestFlight och inskickad. Tornet har fått KLAR.
+
 ## Vad som väntar och på vad
-- **Apple:** granskningen av 1.4. Släpp ingen självuppdatering under tiden. Nya ändringar byggs som bygge 16 av 1.4 till TestFlight, utan att bygget i granskningen byts.
+- Inget väntar på byggkön eller grafikkortet för 1.4.
+- **Apple:** granskningen av 1.4. Tornet väcker en session här när läget ändras. Släpp ingen självuppdatering under tiden. Nya ändringar byggs som bygge 16 av 1.4 till TestFlight, utan att bygget i granskningen byts.
 
 ## När Apple har godkänt 1.4
 1. Släpp nästa rättning som självuppdatering från `main`: `node tools/slapp.mjs 1.4.1 "…"`. Kolla på en iPhone med 1.4 att versionen byts efter två starter. Det är aldrig provat på riktigt.
