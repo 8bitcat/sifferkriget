@@ -204,3 +204,5 @@ Gjort i Carls ordning med rapportens id. Commit-meddelandena före 0dc0f7b har e
 - **Rekommenderat val:** sena köp sparas tills spelet lyssnar (`retainUntilConsumed`, läggs in av ios-linux/forbered.sh). Inte provat med ett riktigt köp.
 - **Servern** är driftsatt med notisrubriken Crowd Runner.
 - **Prov:** ui-efter 38/38, ui-koll 405 rutor utan fel, i18n-koll, ljud-status0, dela-test, webkit-koll, boten bana 1–30 och köpkollen 5/5.
+- **Inskickad:** 1.4 bygge 15, inskick d1a01085-9adb-4893-a796-ce69d5fda8a2, WAITING_FOR_REVIEW 24 dec 05:30. AFTER_APPROVAL, 174 länder, Kina av. TestFlight: IN_BETA_TESTING. App Privacy har fått Other Diagnostic Data och Purchase History.
+- **Kontrollerat i ipa-filen:** alla sex tilläggen finns i binären, även CapacitorUpdaterPlugin.
